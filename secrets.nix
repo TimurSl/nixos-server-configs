@@ -1,0 +1,11 @@
+let
+  recipients = [
+    "age1d2mlattzw5nup2j0704hmpusuu2lqw5uwq8v2r0tlg2k6mh40alqekja7w"
+    "age18khk3ykxlq9cxsp0kgpzgcv3r9uvjvzy50e280jlykl08nf2lgqqx3vkkm"
+    "age1jhpl24ky3puppstf668edcu3kn9w32vczw0klevaz8lrrqjdnaxqx66eu2"
+    "age1dt95ejq7w8flyeu9gkpfl75lkv37e84gdvrsfr20t6wa6fkreszs42hh9d"
+  ];
+in
+{
+  "secrets/shultedav.passwd.age".publicKeys = recipients;
+}
