@@ -6,15 +6,22 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
   };
 
-  outputs = { self, agenix, nixpkgs, inputs, ... }:
+  outputs = { self, agenix, nixpkgs, ... }:
     let
       system = "x86_64-linux";
     in
     {
       nixosConfigurations.pidorserver = nixpkgs.lib.nixosSystem {
-        inherit system inputs;
+        inherit system;
         modules = [
           agenix.nixosModules.default
+
+          ({ pkgs, ... }: {
+            environment.systemPackages = [
+              agenix.packages.${system}.default
+            ];
+          })
+                    
           ./configuration.nix
         ];
       };
