@@ -7,5 +7,6 @@
     ./shultegame.nix
     ./mediastack.nix
     ./lastfmwrapperapi.nix
+	./n8n.nix
   ];
 }
