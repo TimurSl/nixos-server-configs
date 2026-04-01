@@ -7,4 +7,5 @@
 	clean.extraArgs = "--keep-since 4d --keep 3";
 	flake = "/var/nixos-config";
   };
+  nixpkgs.config.allowUnfree = true;  
 }

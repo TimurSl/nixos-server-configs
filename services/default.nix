@@ -7,6 +7,7 @@
     ./shultegame.nix
     ./mediastack.nix
     ./lastfmwrapperapi.nix
-	./n8n.nix
+#	./n8n.nix # disabled due to axios hack
+	./p4.nix
   ];
 }
