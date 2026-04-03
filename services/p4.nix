@@ -1,7 +1,8 @@
 { config, libs, pkgs, ... }:
 {
 	environment.systemPackages = with pkgs; [
-		perforce
+		p4d
+		p4
 	];
 
 	users.users.perforce = {
@@ -28,7 +29,7 @@
 	    Group = "perforce";
 	
 	    ExecStart = ''
-	      ${pkgs.perforce}/bin/p4d \
+	      ${pkgs.p4d}/bin/p4d \
 	        -r /var/lib/perforce \
 	        -p 1666 \
 	        -L log \

@@ -9,5 +9,6 @@
     ./lastfmwrapperapi.nix
 #	./n8n.nix # disabled due to axios hack
 	./p4.nix
+	./beszel.nix
   ];
 }
