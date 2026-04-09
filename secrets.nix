@@ -7,5 +7,11 @@ let
   ];
 in
 {
-  "secrets/shultedav.passwd.age".publicKeys = recipients;
+  "secrets/coolpug.env.age".publicKeys = recipients;
+
+  age.secrets."coolpugenv" = {
+    file = ./secrets/coolpug.env.age;
+    owner = "coolpug";
+    mode = "0400";
+  };
 }

@@ -4,9 +4,11 @@
   inputs = {
     agenix.url = "github:ryantm/agenix";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    cool-pug-bot.url = "git+https://codeberg.org/melvi/cool-pug-telegram-bot-remastered";
+   
   };
 
-  outputs = { self, agenix, nixpkgs, ... }:
+  outputs = { self, agenix, nixpkgs, cool-pug-bot, ... }:
     let
       system = "x86_64-linux";
     in
@@ -15,6 +17,7 @@
         inherit system;
         modules = [
           agenix.nixosModules.default
+          cool-pug-bot.nixosModules.default
 
           ({ pkgs, ... }: {
             environment.systemPackages = [
@@ -24,6 +27,7 @@
                     
           ./configuration.nix
         ];
+        specialArgs = { inherit cool-pug-bot; };
       };
     };
 }

@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, config, pkgs, ... }:
 let
   mkProxy = port: extraConfig: {
     forceSSL = true;
@@ -21,7 +21,6 @@ in
   services.sonarr = {
     openFirewall = false;
   };
-
   services.radarr = {
     openFirewall = false;
   };
@@ -37,15 +36,30 @@ in
     group = "media";
   };
 
-  users.users.sonarr.extraGroups = [ "media" ];
-  users.users.radarr.extraGroups = [ "media" ];
+  systemd.tmpfiles.rules = [
+    "d /media/downloads 0775 licking media -"
+    "d /media/tv        0775 licking media -"
+  ];
 
+  systemd.services.sonarr.serviceConfig.User = "sonarr";
+  systemd.services.radarr.serviceConfig.User = "radarr";
+  systemd.services.jellyfin.serviceConfig.User = "jellyfin";
+  
+  users.users.sonarr.extraGroups = [ "sonarr" "media" ];
+  users.users.radarr.extraGroups = [ "radarr" "media" ];
+  users.users.jellyfin.extraGroups = [ "jellyfin" "media" ];
+  users.users.qbittorrent.extraGroups = [ "qbittorrent" "media" ];
+  users.users.qbittorrent.group = "qbittorrent";
+  users.groups.qbittorrent = {};
+  users.users.qbittorrent.isSystemUser = true;
+  
   services.nginx = {
     virtualHosts = {
       "sonarr.zenisoft.net.ua" = mkProxy 8989 "";
       "radarr.zenisoft.net.ua" = mkProxy 7878 "";
       "prowlarr.zenisoft.net.ua" = mkProxy 9696 "";
       "jelly.zenisoft.net.ua" = mkProxy 8096 "";
+      "ttv.zenisoft.net.ua" = mkProxy 8766 "";
       "qq.zenisoft.net.ua" = mkProxy 8080 ''
         proxy_cookie_path / "/; Secure; HttpOnly; SameSite=None";
       '';

@@ -10,4 +10,10 @@
     8989
     9696
   ] ++ config.services.openssh.ports;
+  networking.firewall.extraCommands = ''
+    iptables -N DOCKER || true
+    iptables -N DOCKER-USER || true
+    iptables -N DOCKER-FORWARD || true
+  '';
+	
 }
