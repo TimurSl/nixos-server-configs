@@ -19,7 +19,7 @@
     environmentFile = config.age.secrets."coolpugenv".path;
   };
   age.secrets."coolpugenv" = {
-    file = ./secrets/coolpug.env.age;
+    file = ../secrets/coolpug.env.age;
     owner = "coolpug";
     mode  = "0400";
   };
