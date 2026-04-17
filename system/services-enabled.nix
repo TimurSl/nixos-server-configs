@@ -14,4 +14,5 @@
   services.flake-cd.enable = true;
   services.flake-cd.flakePath = "/var/nixos-config";
   services.flake-cd.dates = "*:*:00";
+  services.flake-cd.user = "licking";
 }
