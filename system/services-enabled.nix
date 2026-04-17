@@ -10,4 +10,8 @@
   services.radarr.enable = true;
   services.sonarr.enable = true;
   virtualisation.docker.enable = true;
+  system.autoUpgrade.enable = true;
+  services.flake-cd.enable = true;
+  services.flake-cd.flakePath = "/var/nixos-config";
+  services.flake-cd.dates = "*:*:00";
 }

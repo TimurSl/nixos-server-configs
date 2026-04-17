@@ -20,6 +20,7 @@
           agenix.nixosModules.default
           cool-pug-bot.nixosModules.default
           larp-fm.nixosModules.default
+          ./modules/flake-cd.nix
 
           ({ pkgs, ... }: {
             environment.systemPackages = [
