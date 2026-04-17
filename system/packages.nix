@@ -5,5 +5,7 @@
     wget
     curl
     fastfetch
+    ffmpeg
+    imagemagick
   ];
 }

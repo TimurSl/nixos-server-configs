@@ -9,4 +9,5 @@ let
 in
 {
   "secrets/coolpug.env.age".publicKeys = recipients;
+  "secrets/larpfm.secret.age".publicKeys = recipients;
 }
