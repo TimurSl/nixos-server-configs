@@ -10,4 +10,5 @@ in
 {
   "secrets/coolpug.env.age".publicKeys = recipients;
   "secrets/larpfm.secret.age".publicKeys = recipients;
+  "secrets/larpfm.env.age".publicKeys = recipients;
 }
