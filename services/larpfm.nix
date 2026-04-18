@@ -6,12 +6,19 @@
 	  user  = "larpfm";
 	  group = "larpfm";
 	  secretKeyFile = config.age.secrets."larpfm-secret".path;
+	  environmentFile = config.age.secrets."larpfm-env".path;
 	};
 
 	age.secrets."larpfm-secret" = {
 	  file = ../secrets/larpfm.secret.age;
 	  owner = "larpfm";
 	  mode  = "0400";
+	};
+
+	age.secrets."larpfm-env" = {
+		file = ../secrets/larpfm.env.age;
+		owner = "larpfm";
+		mode = "0400";
 	};
 
 	services.nginx = {
