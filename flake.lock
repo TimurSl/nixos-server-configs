@@ -125,11 +125,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1776522985,
-        "narHash": "sha256-qO7I6r0emfM9CTTp2e7vHCHvySmIMG5gTRHFeo1w3J0=",
+        "lastModified": 1776523876,
+        "narHash": "sha256-nLV/xxxSKdYEFjJR/q/85caqhRIinyS10pnjKI71KPg=",
         "ref": "refs/heads/master",
-        "rev": "b393ff89b5903ca7ce1e7a1edefe7a4c5bf3ccb8",
-        "revCount": 53,
+        "rev": "11a97832aae9db25aeb230d537624b4bc9c4b0f3",
+        "revCount": 54,
         "type": "git",
         "url": "https://codeberg.org/larpdHQ/larp.fm"
       },
