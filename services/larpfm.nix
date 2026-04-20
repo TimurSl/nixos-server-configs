@@ -5,6 +5,7 @@
 	  port = 5000;
 	  user  = "larpfm";
 	  group = "larpfm";
+	  hostname = "fm.larpdhq.org";
 	  secretKeyFile = config.age.secrets."larpfm-secret".path;
 	  environmentFile = config.age.secrets."larpfm-env".path;
 	};
