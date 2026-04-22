@@ -3,16 +3,15 @@ let
   mkProxy = port: extraConfig: {
     forceSSL = true;
     enableACME = true;
-
     locations."/" = {
       proxyPass = "http://127.0.0.1:${toString port}";
       proxyWebsockets = true;
-
       extraConfig = ''
         proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_buffering off;
       '' + extraConfig;
     };
   };
@@ -30,7 +29,7 @@ in
   };
 
   users.groups.media = {};
-  
+
   users.users.media = {
     isSystemUser = true;
     group = "media";
@@ -44,14 +43,16 @@ in
   systemd.services.sonarr.serviceConfig.User = "sonarr";
   systemd.services.radarr.serviceConfig.User = "radarr";
   systemd.services.jellyfin.serviceConfig.User = "jellyfin";
-  
+
   users.users.sonarr.extraGroups = [ "sonarr" "media" ];
   users.users.radarr.extraGroups = [ "radarr" "media" ];
   users.users.jellyfin.extraGroups = [ "jellyfin" "media" ];
-  users.users.qbittorrent.extraGroups = [ "qbittorrent" "media" ];
-  users.users.qbittorrent.group = "qbittorrent";
+  users.users.qbittorrent = {
+    isSystemUser = true;
+    group = "qbittorrent";
+    extraGroups = [ "media" ];
+  };
   users.groups.qbittorrent = {};
-  users.users.qbittorrent.isSystemUser = true;
   
   services.nginx = {
     virtualHosts = {

@@ -1,11 +1,16 @@
-{ ... }:
+{ config, ... }:
 {
 	services.beszel.hub.enable = true;
 	services.beszel.hub.port = 3002;
 	services.beszel.agent = {
 		enable = true;
 		openFirewall = true;
-		environment.KEY = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE5t2xCGjHtNTKUOegApIM9fLpMPFvkAiCqBa0d4eP+W";
+		environment.KEY_FILE = config.age.secrets."beszel-agent-key".path;
+	};
+
+	age.secrets."beszel-agent-key" = {
+		file = ../secrets/beszel-agent-key.age;
+		mode = "0400";
 	};
 
 	services.nginx = {
@@ -26,5 +31,5 @@
 	        };
 	      };
 	    };
-	  };	
+	  };
 }

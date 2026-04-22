@@ -1,12 +1,15 @@
 { pkgs, ... }:
+let
+  user = "pelican";
+in
 {
-  users.users.pelican = {
+  users.users.${user} = {
     isSystemUser = true;
-    group = "pelican";
-    home = "/var/lib/pelican";
+    group = user;
+    home = "/var/lib/${user}";
     createHome = true;
   };
-  users.groups.pelican = {};
+  users.groups.${user} = {};
 
   environment.systemPackages = with pkgs; [
     php82
@@ -17,9 +20,9 @@
     "d /run/php 0755 nginx nginx -"
   ];
 
-  services.phpfpm.pools.pelican = {
-    user = "pelican";
-    group = "pelican";
+  services.phpfpm.pools.${user} = {
+    inherit user;
+    group = user;
     phpPackage = pkgs.php82.withExtensions ({ all, ... }: with all; [
       bcmath ctype curl dom fileinfo gd gettext filter
       intl mbstring openssl pdo pdo_mysql session

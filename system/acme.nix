@@ -1,5 +1,5 @@
-{ ... }:
+{ config, ... }:
 {
   security.acme.acceptTerms = true;
-  security.acme.defaults.email = "melvi@lardphq.org";
+  security.acme.defaults.email = "lardphq-acme@localhost";
 }

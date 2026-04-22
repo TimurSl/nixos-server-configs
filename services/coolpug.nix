@@ -1,10 +1,14 @@
 { config, cool-pug-bot, pkgs, ... }:
+let
+  user = "coolpug";
+  group = "coolpug";
+in
 {
   services.postgresql = {
-    ensureDatabases = [ "coolpug" ];
+    ensureDatabases = [ user ];
     ensureUsers = [
       {
-        name = "coolpug";
+        name = user;
         ensureDBOwnership = true;
       }
     ];
@@ -12,15 +16,14 @@
 
   services.cool-pug-bot = {
     enable = true;
-    user  = "coolpug";
-    group = "coolpug";
+    inherit user group;
     package = cool-pug-bot.packages.${pkgs.system}.default;
-
-    environmentFile = config.age.secrets."coolpugenv".path;
+    environmentFile = config.age.secrets."${user}-env".path;
   };
-  age.secrets."coolpugenv" = {
+
+  age.secrets."${user}-env" = {
     file = ../secrets/coolpug.env.age;
-    owner = "coolpug";
-    mode  = "0400";
+    owner = user;
+    mode = "0400";
   };
 }
