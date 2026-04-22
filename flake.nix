@@ -12,6 +12,7 @@
   outputs = { self, agenix, nixpkgs, cool-pug-bot, larp-fm, ... }:
     let
       system = "x86_64-linux";
+      customLib = (import ./lib/default.nix { lib = nixpkgs.lib; });
     in
     {
       nixosConfigurations.pidorserver = nixpkgs.lib.nixosSystem {
@@ -30,7 +31,7 @@
 
           ./configuration.nix
         ];
-        specialArgs = { inherit cool-pug-bot; };
+        specialArgs = { inherit cool-pug-bot; lib = nixpkgs.lib // { inherit (customLib) nginx sshKeys systemUser; }; };
       };
     };
 }
