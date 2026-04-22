@@ -1,21 +1,4 @@
-{ config, ... }:
-let
-  mkProxy = port: {
-    forceSSL = true;
-    enableACME = true;
-    locations."/" = {
-      proxyPass = "http://127.0.0.1:${toString port}";
-      proxyWebsockets = true;
-      extraConfig = ''
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_buffering off;
-      '';
-    };
-  };
-in
+{ config, lib, ... }:
 {
 	services.larpfm = {
 	  enable = true;
@@ -39,7 +22,7 @@ in
 		mode = "0400";
 	};
 
-	services.nginx.virtualHosts."fm.larpdhq.org" = mkProxy 5000;
+	services.nginx.virtualHosts."fm.larpdhq.org" = lib.nginx.mkProxy 5000 "";
 
 	services.flake-cd = {
 	  inputs = [ "larp-fm" ];

@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 {
   services.openssh.ports = [ 2267 ];
 
@@ -9,9 +9,7 @@
     UsePAM = false;
   };
 
-  users.users."licking".openssh.authorizedKeys.keys = [
-  ];
+  users.users."licking".openssh.authorizedKeys.keys = lib.sshKeys.melviKeys;
 
-  users.users."shulteweb".openssh.authorizedKeys.keys = [
-  ];
+  users.users."shulteweb".openssh.authorizedKeys.keys = lib.sshKeys.melviKeys;
 }
