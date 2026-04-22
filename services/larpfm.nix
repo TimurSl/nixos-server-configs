@@ -1,9 +1,22 @@
 { config, lib, ... }:
+let
+  user = "larpfm";
+in
 {
+	services.postgresql = {
+	  ensureDatabases = [ user ];
+	  ensureUsers = [
+	    {
+	      name = user;
+	      ensureDBOwnership = true;
+	    }
+	  ];
+	};
+
 	services.larpfm = {
 	  enable = true;
 	  port = 5000;
-	  user  = "larpfm";
+	  user  = user;
 	  group = "larpfm";
 	  hostname = "fm.larpdhq.org";
 	  secretKeyFile = config.age.secrets."larpfm-secret".path;
