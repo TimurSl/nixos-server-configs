@@ -15,7 +15,7 @@
       customLib = (import ./lib/default.nix { lib = nixpkgs.lib; });
     in
     {
-      nixosConfigurations.pidorserver = nixpkgs.lib.nixosSystem {
+      nixosConfigurations.pussy = nixpkgs.lib.nixosSystem {
         inherit system;
         modules = [
           agenix.nixosModules.default
