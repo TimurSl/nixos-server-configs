@@ -8,6 +8,8 @@ let
       sha256 = "bc2e86eca848e9c059892129ee8786d015738d1115c4dd8f697b0604d50b3772";
     };
 
+    sourceRoot = ".";
+
     installPhase = ''
       mkdir -p $out/opt/ts6
       cp -r ./* $out/opt/ts6/
