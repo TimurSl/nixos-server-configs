@@ -11,5 +11,6 @@
 	./p4.nix
 	./beszel.nix
 	./larpfm.nix
+	./teamspeak.nix
   ];
 }
