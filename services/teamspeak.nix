@@ -37,6 +37,10 @@ in
       WorkingDirectory = "/var/lib/ts6";
       ExecStart = "${ts6}/opt/ts6/tsserver";
       Restart = "always";
+      Environment = [
+            "TSSERVER_LICENSE_ACCEPTED=accept"
+          ];
+      
     };
   };
 
