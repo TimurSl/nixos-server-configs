@@ -35,6 +35,9 @@ in
       User = "ts6";
       Group = "ts6";
       WorkingDirectory = "/var/lib/ts6";
+      ExecStartPre = ''
+            ${pkgs.coreutils}/bin/ln -sfn ${ts6}/opt/ts6/sql /var/lib/ts6/sql
+          '';
       ExecStart = "${ts6}/opt/ts6/tsserver";
       Restart = "always";
       Environment = [
