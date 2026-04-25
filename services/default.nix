@@ -12,5 +12,6 @@
 	./beszel.nix
 	./larpfm.nix
 	./teamspeak.nix
+	./syncthing.nix
   ];
 }

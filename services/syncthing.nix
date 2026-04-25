@@ -1,4 +1,4 @@
-{...}
+{lib,...}:
 {
   services.syncthing = {
     enable = true;
@@ -22,5 +22,5 @@
 
   users.groups.syncthing = {};
 
-  services.nginx.virtualHosts."sync.larpdhq.org" = lib.nginx.mkProxy 8384 "";
+  services.nginx.virtualHosts."sync.zenisoft.net.ua" = lib.nginx.mkProxy 8384 "";
 }
