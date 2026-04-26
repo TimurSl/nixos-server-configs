@@ -22,8 +22,20 @@
 
   users.groups.syncthing = {};
 
-  services.nginx.virtualHosts."sync.zenisoft.net.ua" =
-    lib.nginx.mkProxy 8384 ''
-      proxy_set_header Host 127.0.0.1:8384;
-    '';
+  services.nginx.virtualHosts."sync.zenisoft.net.ua" = {
+    forceSSL = true;
+    enableACME = true;
+  
+    locations."/" = {
+      proxyPass = "http://127.0.0.1:8384";
+      proxyWebsockets = true;
+      extraConfig = ''
+        proxy_set_header Host 127.0.0.1:8384;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_buffering off;
+      '';
+    };
+  };
 }
