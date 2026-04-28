@@ -1,6 +1,6 @@
-{config,...}:
+{config,pkgs,...}:
 {
-	services.netbird.clients.default = {
+	services.netbird.clients.netbird = {
 	    autoStart = true;
 		port = 1488;
 
@@ -21,4 +21,7 @@
     		group = "netbird";
       		mode = "0400";
   	};
+	environment.systemPackages = with pkgs; [
+	  netbird
+	];
 }
