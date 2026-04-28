@@ -13,5 +13,6 @@
 	./larpfm.nix
 	./teamspeak.nix
 	./syncthing.nix
+	./netbirdclient.nix
   ];
 }

@@ -5,10 +5,12 @@ let
     "age1jhpl24ky3puppstf668edcu3kn9w32vczw0klevaz8lrrqjdnaxqx66eu2"
     "age1dt95ejq7w8flyeu9gkpfl75lkv37e84gdvrsfr20t6wa6fkreszs42hh9d"
 	"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJpB0lyFq9491BDcHPHm/CqwaeQw34IYiAlKRR2LMGzL"
+	"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG4TIg8z9gUu8eTM23DUpH6zGc6Qmt3gk6XVFadn3mFF"
   ];
 in
 {
   "secrets/coolpug.env.age".publicKeys = recipients;
   "secrets/larpfm.secret.age".publicKeys = recipients;
   "secrets/larpfm.env.age".publicKeys = recipients;
+  "secrets/yarosh.netbird.setup.key.age".publicKeys = recipients;
 }
