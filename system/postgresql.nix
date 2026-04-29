@@ -1,8 +1,8 @@
-{ ... }:
+{lib, ... }:
 {
   services.postgresql = {
     enableTCPIP = true;
-    settings.listen_addresses = "127.0.0.1";
+    settings.listen_addresses = lib.mkForce "127.0.0.1";
     authentication = ''
       local all all peer
       host all all 127.0.0.1/32 md5
