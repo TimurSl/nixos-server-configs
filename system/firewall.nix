@@ -25,10 +25,9 @@ in
   ] ++ config.services.openssh.ports;
 
   networking.firewall.extraInputRules = ''
-    tcp dport 25565 ip saddr { ${lib.concatStringsSep ", " blockedMinecraftIPs} } reject with tcp reset
     tcp dport 25565 ct state new log prefix "MC_CONNECT: " level info
+    tcp dport 25565 ip saddr { ${lib.concatStringsSep ", " blockedMinecraftIPs} } reject with tcp reset
+    ip saddr 164.68.104.150 drop
+    ip saddr 109.86.17.252 drop
   '';
-
-  systemd.sockets.minecraft-ip-logger = lib.mkForce {};
-  systemd.services."minecraft-ip-logger@" = lib.mkForce {};
 }
