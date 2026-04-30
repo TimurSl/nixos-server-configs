@@ -1,4 +1,4 @@
-{...}
+{...}:
 {
   services.nginx = {
     virtualHosts."static.zenisoft.net.ua" = {
