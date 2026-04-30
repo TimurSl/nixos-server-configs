@@ -14,5 +14,6 @@
 	./teamspeak.nix
 	./syncthing.nix
 	./netbirdclient.nix
+	./static.nix
   ];
 }

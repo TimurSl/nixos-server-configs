@@ -1,7 +1,7 @@
 {...}
 {
   services.nginx = {
-    virtualHosts."files.example.com" = {
+    virtualHosts."static.zenisoft.net.ua" = {
       forceSSL = true;
       enableACME = true;
 
