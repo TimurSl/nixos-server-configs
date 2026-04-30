@@ -17,8 +17,7 @@ in
     80
     443
     2022
-    22565
-    #25565
+    25565
     5432
     7878
     8989
@@ -27,28 +26,9 @@ in
 
   networking.firewall.extraInputRules = ''
     tcp dport 25565 ip saddr { ${lib.concatStringsSep ", " blockedMinecraftIPs} } reject with tcp reset
+    tcp dport 25565 ct state new log prefix "MC_CONNECT: " level info
   '';
 
-  systemd.sockets.minecraft-ip-logger = {
-    description = "Minecraft IP logger socket";
-    wantedBy = [ "sockets.target" ];
-    listenStreams = [ "22565" ];
-    socketConfig = {
-      Accept = true;
-      NoDelay = true;
-    };
-  };
-
-  systemd.services."minecraft-ip-logger@" = {
-    description = "Minecraft IP logger connection handler";
-    serviceConfig = {
-      StandardInput = "socket";
-      StandardOutput = "journal";
-      StandardError = "journal";
-      PrivateTmp = true;
-    };
-    script = ''
-      echo "minecraft-ip-logger connection from $REMOTE_ADDR:$REMOTE_PORT"
-    '';
-  };
+  systemd.sockets.minecraft-ip-logger = lib.mkForce {};
+  systemd.services."minecraft-ip-logger@" = lib.mkForce {};
 }
