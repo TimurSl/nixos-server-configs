@@ -15,5 +15,6 @@
 	./syncthing.nix
 	./netbirdclient.nix
 	./static.nix
+	./obsidian-livesync.nix
   ];
 }
