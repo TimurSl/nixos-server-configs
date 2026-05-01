@@ -16,5 +16,6 @@
 	./netbirdclient.nix
 	./static.nix
 	./obsidian-livesync.nix
+	./docmost.nix
   ];
 }

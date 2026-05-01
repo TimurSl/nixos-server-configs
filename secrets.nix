@@ -14,4 +14,6 @@ in
   "secrets/larpfm.env.age".publicKeys = recipients;
   "secrets/yarosh.netbird.setup.key.age".publicKeys = recipients;
   "secrets/obsidian.env.age".publicKeys = recipients;
+  "secrets/docmost.secret.age".publicKeys = recipients;
+  "secrets/docmost.db-pass.age".publicKeys = recipients;
 }
