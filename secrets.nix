@@ -16,4 +16,5 @@ in
   "secrets/obsidian.env.age".publicKeys = recipients;
   "secrets/docmost.secret.age".publicKeys = recipients;
   "secrets/docmost.db-pass.age".publicKeys = recipients;
+  "secrets/docmost.smtp-pass.age".publicKeys = recipients;
 }
