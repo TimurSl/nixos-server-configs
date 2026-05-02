@@ -62,7 +62,7 @@ in
         "PORT=${toString storagePort}"
         "NODE_ENV=production"
         "STORAGE_URI=redis://127.0.0.1:6379"
-        "STORAGE_TTL=2592000000" 
+        "STORAGE_TTL=3153600000000"
       ];
       Restart = "always";
       RestartSec = "5s";
@@ -74,6 +74,7 @@ in
     forceSSL = true;
     enableACME = true;
     root = webroot;
+    http2 = false;
 
     locations."/" = {
       tryFiles = "$uri $uri/ /index.html";
@@ -101,7 +102,6 @@ in
       '';
     };
 
-    # Room — websocket для live-коллаба
     locations."/socket.io" = {
       proxyPass = "http://127.0.0.1:${toString roomPort}";
       proxyWebsockets = true;
