@@ -17,5 +17,6 @@
 	./static.nix
 	./obsidian-livesync.nix
 	./docmost.nix
+	./excalidraw.nix
   ];
 }
