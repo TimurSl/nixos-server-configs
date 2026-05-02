@@ -16,8 +16,8 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
   };
 
   yarnOfflineCache = pkgs.fetchYarnDeps {
-    yarnLock = finalAttrs.src + "/yarn.lock";
-    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="; # заменить
+    inherit (finalAttrs) src;
+    hash = "sha256-zbJQMsvDjh6543rKtnRm3S41Q9Zcgh1nDut4xJRnmSE=";
   };
 
   nativeBuildInputs = with pkgs; [

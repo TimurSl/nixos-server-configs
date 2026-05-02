@@ -3,7 +3,7 @@
 let
   domain = "board.larpdhq.org";
   webroot = "/var/www/excalidraw";
-  roomPort = 3002;
+  roomPort = 3003;
   storagePort = 8765;
 
   excalidraw = pkgs.callPackage ../packages/excalidraw.nix { inherit lib; };

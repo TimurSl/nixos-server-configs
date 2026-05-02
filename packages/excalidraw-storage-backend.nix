@@ -11,24 +11,35 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
   src = pkgs.fetchFromGitHub {
     owner = "alswl";
     repo = "excalidraw-storage-backend";
-    rev = "fork"; 
+    rev = "cf5bb8689b7f0666a3cd174b49a16b198268dced";
     hash = "sha256-CFxakdEd1rDZpQvVBxUedzSHz7XsNhPQ1MeSOeVOm4I=";
   };
 
-  yarnOfflineCache = pkgs.fetchYarnDeps {
-    yarnLock = finalAttrs.src + "/yarn.lock";
-    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="; # заменить
+  npmDeps = pkgs.fetchNpmDeps {
+    inherit (finalAttrs) src;
+    hash = "sha256-C5nIzl8XvYKkbDLbm7Pm/6r2J/ppQkYXoN8acutbq5w=";
   };
 
   nativeBuildInputs = with pkgs; [
     nodejs
-    yarn
-    yarnConfigHook
-    yarnBuildHook
+    npmHooks.npmConfigHook
     python3
+    pkg-config
+    sqlite
   ];
 
-  yarnBuildScript = "build";
+  npmInstallFlags = [ "--ignore-scripts" ];
+
+  buildPhase = ''
+    runHook preBuild
+    # Пересобираем sqlite3 нативно
+    npm rebuild sqlite3 --build-from-source \
+      --sqlite=${pkgs.sqlite.dev} \
+      --sqlite_libname=sqlite3
+    # Собираем TypeScript
+    npm run build
+    runHook postBuild
+  '';
 
   installPhase = ''
     runHook preInstall
@@ -37,9 +48,9 @@ pkgs.stdenv.mkDerivation (finalAttrs: {
     cp -r node_modules $out/lib/excalidraw-storage-backend/
     cp package.json $out/lib/excalidraw-storage-backend/
     mkdir -p $out/bin
-    cat > $out/bin/excalidraw-storage-backend <<EOF
+    cat > $out/bin/excalidraw-storage-backend << EOF
     #!/bin/sh
-    exec ${nodejs}/bin/node $out/lib/excalidraw-storage-backend/dist/index.js "\$@"
+    exec ${nodejs}/bin/node $out/lib/excalidraw-storage-backend/dist/main.js "\$@"
     EOF
     chmod +x $out/bin/excalidraw-storage-backend
     runHook postInstall
