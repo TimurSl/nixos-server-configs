@@ -18,4 +18,5 @@ in
   "secrets/docmost.db-pass.age".publicKeys = recipients;
   "secrets/docmost.smtp-pass.age".publicKeys = recipients;
   "secrets/excalidash.env.age".publicKeys = recipients;
+  "secrets/lasttg.env.age".publicKeys = recipients;
 }

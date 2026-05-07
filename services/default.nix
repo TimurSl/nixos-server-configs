@@ -18,5 +18,8 @@
 	./obsidian-livesync.nix
 	./docmost.nix
 	./excalidraw.nix
+	./excalidash.nix
+	./why-nix-matters-web.nix
+	./lasttg.nix
   ];
 }

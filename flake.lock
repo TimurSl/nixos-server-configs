@@ -138,6 +138,24 @@
         "url": "https://codeberg.org/larpdHQ/larp.fm"
       }
     },
+    "lasttg": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_4"
+      },
+      "locked": {
+        "lastModified": 1778181901,
+        "narHash": "sha256-AekqAp9gAyjFktnL6D3aOGqQnHKYPfOanwTEzjbkZXY=",
+        "ref": "refs/heads/master",
+        "rev": "1d8ed4e82595dfb48cbfa9daddba65fb5790f1d4",
+        "revCount": 1,
+        "type": "git",
+        "url": "https://codeberg.org/larpdHQ/lastTG"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://codeberg.org/larpdHQ/lastTG"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1754028485,
@@ -188,6 +206,22 @@
     },
     "nixpkgs_4": {
       "locked": {
+        "lastModified": 1777954456,
+        "narHash": "sha256-hGdgeU2Nk87RAuZyYjyDjFL6LK7dAZN5RE9+hrDTkDU=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "549bd84d6279f9852cae6225e372cc67fb91a4c1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_5": {
+      "locked": {
         "lastModified": 1775036866,
         "narHash": "sha256-ZojAnPuCdy657PbTq5V0Y+AHKhZAIwSIT2cb8UgAz/U=",
         "owner": "NixOS",
@@ -207,7 +241,8 @@
         "agenix": "agenix",
         "cool-pug-bot": "cool-pug-bot",
         "larp-fm": "larp-fm",
-        "nixpkgs": "nixpkgs_4"
+        "lasttg": "lasttg",
+        "nixpkgs": "nixpkgs_5"
       }
     },
     "systems": {
