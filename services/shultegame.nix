@@ -14,7 +14,7 @@ in
   };
 
   systemd.tmpfiles.rules = [
-    "d ${dir} 0775 ${user} nginx -"
+    "d ${dir} 0775 nginx nginx -"
   ];
 
   users.users.${user} = {
@@ -22,4 +22,6 @@ in
     home = dir;
     createHome = true;
   };
+
+  
 }

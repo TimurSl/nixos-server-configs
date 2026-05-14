@@ -7,9 +7,10 @@
 	larp-fm.url = "git+https://codeberg.org/larpdHQ/larp.fm";
     cool-pug-bot.url = "git+https://codeberg.org/melvi/cool-pug-telegram-bot-remastered";
     lasttg.url = "git+https://codeberg.org/larpdHQ/lastTG";
+    because-bot.url = "git+https://codeberg.org/melvi/because-bot";
   };
 
-  outputs = { self, agenix, nixpkgs, cool-pug-bot, larp-fm, lasttg, ... }:
+  outputs = { self, agenix, nixpkgs, cool-pug-bot, larp-fm, lasttg, because-bot, ... }:
     let
       system = "x86_64-linux";
       customLib = (import ./lib/default.nix { lib = nixpkgs.lib; });
@@ -22,6 +23,8 @@
           cool-pug-bot.nixosModules.default
           larp-fm.nixosModules.default
           lasttg.nixosModules.default
+          because-bot.nixosModules.default
+
           ./lib/flake-cd.nix
 
           ({ pkgs, ... }: {

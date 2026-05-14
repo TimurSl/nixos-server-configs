@@ -143,11 +143,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1778183006,
-        "narHash": "sha256-JN0rRWYCQO7lkWsdRBi7PKcurFvVx/5BeOoNtog5wBg=",
+        "lastModified": 1778357546,
+        "narHash": "sha256-VtO9+sgqisZTcgbkvcw9fOL7zBSh1uV+dfOSdfDTJfw=",
         "ref": "refs/heads/master",
-        "rev": "afce15016bbb2a9ba7faacf6e77223723918b420",
-        "revCount": 3,
+        "rev": "7dfde51b8b2e0c7b3cdbdfac019f1d0c847a08f8",
+        "revCount": 4,
         "type": "git",
         "url": "https://codeberg.org/larpdHQ/lastTG"
       },
