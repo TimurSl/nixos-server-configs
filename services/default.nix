@@ -21,6 +21,6 @@
     ./why-nix-matters-web.nix
     ./lasttg.nix
     ./because-bot.nix
-	./poctikbot.nix
+    ./poctikbot.nix
   ];
 }
