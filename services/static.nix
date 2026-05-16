@@ -1,5 +1,4 @@
-{...}:
-{
+{...}: {
   services.nginx = {
     virtualHosts."static.zenisoft.net.ua" = {
       forceSSL = true;
@@ -16,5 +15,4 @@
       };
     };
   };
-
 }

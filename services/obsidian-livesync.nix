@@ -1,11 +1,14 @@
-{ lib, config, pkgs, ... }:
-let
+{
+  lib,
+  config,
+  pkgs,
+  ...
+}: let
   domain = "obsidian.zenisoft.net.ua";
   port = 5984;
   dbName = "obsidian";
   adminUser = "admin";
-in
-{
+in {
   age.secrets."obsidian.env" = {
     file = ../secrets/obsidian.env.age;
     owner = "couchdb";
@@ -36,8 +39,8 @@ in
     };
   };
 
-  systemd.services.couchdb.serviceConfig.ExecStartPre =
-    let script = pkgs.writeShellScript "couchdb-inject-pass" ''
+  systemd.services.couchdb.serviceConfig.ExecStartPre = let
+    script = pkgs.writeShellScript "couchdb-inject-pass" ''
       set -eu
       PASS=$(cat ${config.age.secrets."obsidian.env".path})
       # nixos модуль пишет ini в /etc/couchdb/local.ini — патчим его
@@ -46,13 +49,13 @@ in
         ${pkgs.gnused}/bin/sed -i "s|^${adminUser} = .*|${adminUser} = $PASS|" "$INI"
       fi
     '';
-    in [ "+${script}" ];
+  in ["+${script}"];
 
   systemd.services.couchdb-setup = {
     description = "CouchDB initial setup for Obsidian LiveSync";
-    after = [ "couchdb.service" ];
-    requires = [ "couchdb.service" ];
-    wantedBy = [ "multi-user.target" ];
+    after = ["couchdb.service"];
+    requires = ["couchdb.service"];
+    wantedBy = ["multi-user.target"];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;

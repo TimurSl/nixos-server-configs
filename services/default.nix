@@ -1,5 +1,4 @@
-{ ... }:
-{
+{...}: {
   imports = [
     ./pelican-panel.nix
     ./wings.nix
@@ -7,20 +6,20 @@
     ./shultegame.nix
     ./mediastack.nix
     ./lastfmwrapperapi.nix
-#	./n8n.nix # disabled due to axios hack
-	./p4.nix
-	./beszel.nix
-	./larpfm.nix
-	./teamspeak.nix
-	./syncthing.nix
-	./netbirdclient.nix
-	./static.nix
-	./obsidian-livesync.nix
-	./docmost.nix
-	./excalidraw.nix
-	./excalidash.nix
-	./why-nix-matters-web.nix
-	./lasttg.nix
-	./because-bot.nix
+    #	./n8n.nix # disabled due to axios hack
+    ./p4.nix
+    ./beszel.nix
+    ./larpfm.nix
+    ./teamspeak.nix
+    ./syncthing.nix
+    ./netbirdclient.nix
+    ./static.nix
+    ./obsidian-livesync.nix
+    ./docmost.nix
+    ./excalidraw.nix
+    ./excalidash.nix
+    ./why-nix-matters-web.nix
+    ./lasttg.nix
+    ./because-bot.nix
   ];
 }

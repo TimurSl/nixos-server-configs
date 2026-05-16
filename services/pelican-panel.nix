@@ -1,8 +1,6 @@
-{ pkgs, ... }:
-let
+{pkgs, ...}: let
   user = "pelican";
-in
-{
+in {
   users.users.${user} = {
     isSystemUser = true;
     group = user;
@@ -23,13 +21,31 @@ in
   services.phpfpm.pools.${user} = {
     inherit user;
     group = user;
-    phpPackage = pkgs.php82.withExtensions ({ all, ... }: with all; [
-      bcmath ctype curl dom fileinfo gd gettext filter
-      intl mbstring openssl pdo pdo_mysql session
-      tokenizer xml zip zlib pgsql pdo_pgsql
-      pdo_sqlite
-      sqlite3
-    ]);
+    phpPackage = pkgs.php82.withExtensions ({all, ...}:
+      with all; [
+        bcmath
+        ctype
+        curl
+        dom
+        fileinfo
+        gd
+        gettext
+        filter
+        intl
+        mbstring
+        openssl
+        pdo
+        pdo_mysql
+        session
+        tokenizer
+        xml
+        zip
+        zlib
+        pgsql
+        pdo_pgsql
+        pdo_sqlite
+        sqlite3
+      ]);
 
     settings = {
       "listen" = "/run/php/php-fpm.sock";
@@ -44,7 +60,7 @@ in
   };
 
   services.postgresql = {
-    ensureDatabases = [ "pelican" ];
+    ensureDatabases = ["pelican"];
     ensureUsers = [
       {
         name = "pelican";

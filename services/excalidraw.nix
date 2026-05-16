@@ -1,16 +1,18 @@
-{ pkgs, lib, config, ... }:
-
-let
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}: let
   domain = "board.larpdhq.org";
   webroot = "/var/www/excalidraw";
   roomPort = 3003;
   storagePort = 8765;
 
-  excalidraw = pkgs.callPackage ../packages/excalidraw.nix { inherit lib; };
-  excalidrawRoom = pkgs.callPackage ../packages/excalidraw-room.nix { inherit lib; };
-  excalidrawStorage = pkgs.callPackage ../packages/excalidraw-storage-backend.nix { inherit lib; };
-in
-{
+  excalidraw = pkgs.callPackage ../packages/excalidraw.nix {inherit lib;};
+  excalidrawRoom = pkgs.callPackage ../packages/excalidraw-room.nix {inherit lib;};
+  excalidrawStorage = pkgs.callPackage ../packages/excalidraw-storage-backend.nix {inherit lib;};
+in {
   users.users.excalidraw-room = lib.systemUser.mkSystemUser "excalidraw-room" {};
   users.groups.excalidraw-room = {};
 
@@ -31,8 +33,8 @@ in
 
   systemd.services.excalidraw-room = {
     description = "Excalidraw Room (collaboration websocket)";
-    after = [ "network.target" ];
-    wantedBy = [ "multi-user.target" ];
+    after = ["network.target"];
+    wantedBy = ["multi-user.target"];
     serviceConfig = {
       Type = "simple";
       User = "excalidraw-room";
@@ -50,9 +52,9 @@ in
 
   systemd.services.excalidraw-storage = {
     description = "Excalidraw Storage Backend";
-    after = [ "network.target" "redis.service" ];
-    wants = [ "redis.service" ];
-    wantedBy = [ "multi-user.target" ];
+    after = ["network.target" "redis.service"];
+    wants = ["redis.service"];
+    wantedBy = ["multi-user.target"];
     serviceConfig = {
       Type = "simple";
       User = "excalidraw-storage";

@@ -1,5 +1,4 @@
-{ ... }:
-{
+{...}: {
   networking.hostName = "pussy";
   networking.networkmanager.enable = false;
   networking.useDHCP = false;
@@ -18,5 +17,5 @@
     interface = "ens18";
   };
 
-  networking.nameservers = [ "1.1.1.1" "8.8.8.8" ];
+  networking.nameservers = ["1.1.1.1" "8.8.8.8"];
 }

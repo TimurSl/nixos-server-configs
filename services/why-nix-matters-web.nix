@@ -1,8 +1,9 @@
-{ config, pkgs, ... }:
-
 {
+  config,
+  pkgs,
+  ...
+}: {
   services.nginx = {
-
     virtualHosts."nix.zenisoft.net.ua" = {
       enableACME = true;
       forceSSL = true;

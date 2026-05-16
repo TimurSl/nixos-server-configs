@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   nixpkgs.overlays = [
     (final: prev: {
       pterodactyl-wings = prev.stdenv.mkDerivation {
@@ -28,8 +27,8 @@
 
   systemd.services.wings = {
     description = "Pelican Wings";
-    after = [ "network.target" "docker.service" ];
-    wantedBy = [ "multi-user.target" ];
+    after = ["network.target" "docker.service"];
+    wantedBy = ["multi-user.target"];
     restartIfChanged = false;
     serviceConfig = {
       ExecStart = "${pkgs.pterodactyl-wings}/bin/wings";
@@ -53,5 +52,4 @@
       '';
     };
   };
-
 }

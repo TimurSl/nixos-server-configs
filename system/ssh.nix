@@ -1,6 +1,5 @@
-{ lib, ... }:
-{
-  services.openssh.ports = [ 2267 ];
+{lib, ...}: {
+  services.openssh.ports = [2267];
 
   services.openssh.settings = {
     PasswordAuthentication = false;

@@ -1,11 +1,14 @@
-{ config, cool-pug-bot, pkgs, ... }:
-let
+{
+  config,
+  cool-pug-bot,
+  pkgs,
+  ...
+}: let
   user = "coolpug";
   group = "coolpug";
-in
-{
+in {
   services.postgresql = {
-    ensureDatabases = [ user ];
+    ensureDatabases = [user];
     ensureUsers = [
       {
         name = user;

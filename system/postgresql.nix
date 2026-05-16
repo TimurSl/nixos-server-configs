@@ -1,5 +1,4 @@
-{lib, ... }:
-{
+{lib, ...}: {
   services.postgresql = {
     enableTCPIP = true;
     settings.listen_addresses = lib.mkForce "127.0.0.1";

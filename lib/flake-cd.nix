@@ -1,7 +1,12 @@
 # modules/flake-cd.nix
-{ config, pkgs, lib, ... }:
-with lib;
-let cfg = config.services.flake-cd;
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+with lib; let
+  cfg = config.services.flake-cd;
 in {
   options.services.flake-cd = {
     enable = mkEnableOption "flake CD";
@@ -13,7 +18,7 @@ in {
     inputs = mkOption {
       type = types.listOf types.str;
       default = [];
-      example = [ "larp-fm" "cool-pug-bot" ];
+      example = ["larp-fm" "cool-pug-bot"];
       description = "inputs которые обновлять";
     };
     dates = mkOption {
@@ -44,18 +49,22 @@ in {
   };
 
   config = mkIf cfg.enable {
-    security.sudo.extraRules = [{
-      users = [ cfg.user ];
-      commands = [{
-        command = "${pkgs.nixos-rebuild}/bin/nixos-rebuild";
-        options = [ "NOPASSWD" "SETENV" ];
-      }];
-    }];
+    security.sudo.extraRules = [
+      {
+        users = [cfg.user];
+        commands = [
+          {
+            command = "${pkgs.nixos-rebuild}/bin/nixos-rebuild";
+            options = ["NOPASSWD" "SETENV"];
+          }
+        ];
+      }
+    ];
 
     systemd.services.flake-cd = {
       description = "CD for ${concatStringsSep ", " cfg.inputs}";
-      after = [ "network-online.target" ];
-      wants = [ "network-online.target" ];
+      after = ["network-online.target"];
+      wants = ["network-online.target"];
 
       serviceConfig = {
         Type = "oneshot";
@@ -111,25 +120,26 @@ in {
         UPDATED_INPUTS=""
 
         ${concatMapStringsSep "\n" (input: ''
-          log "проверяю ${input}..."
-          OLD=$(get_hash "${input}" || echo "")
-          if [ -z "$OLD" ]; then
-            log "WARNING: не найден input '${input}' в flake.lock, пропускаю"
-          else
-            if ! nix flake update ${input} --flake ${cfg.flakePath} 2>&1; then
-              log "ERROR: nix flake update ${input} упал"
-              exit 1
-            fi
-            NEW=$(get_hash "${input}" || echo "")
-            if [ "$OLD" != "$NEW" ] && [ -n "$NEW" ]; then
-              log "${input}: изменён ($OLD -> $NEW)"
-              CHANGED=1
-              UPDATED_INPUTS="$UPDATED_INPUTS ${input}"
+            log "проверяю ${input}..."
+            OLD=$(get_hash "${input}" || echo "")
+            if [ -z "$OLD" ]; then
+              log "WARNING: не найден input '${input}' в flake.lock, пропускаю"
             else
-              log "${input}: без изменений"
+              if ! nix flake update ${input} --flake ${cfg.flakePath} 2>&1; then
+                log "ERROR: nix flake update ${input} упал"
+                exit 1
+              fi
+              NEW=$(get_hash "${input}" || echo "")
+              if [ "$OLD" != "$NEW" ] && [ -n "$NEW" ]; then
+                log "${input}: изменён ($OLD -> $NEW)"
+                CHANGED=1
+                UPDATED_INPUTS="$UPDATED_INPUTS ${input}"
+              else
+                log "${input}: без изменений"
+              fi
             fi
-          fi
-        '') cfg.inputs}
+          '')
+          cfg.inputs}
 
         if [ "$CHANGED" = "0" ]; then
           if ! git diff --quiet flake.lock; then
@@ -161,7 +171,7 @@ in {
     };
 
     systemd.timers.flake-cd = {
-      wantedBy = [ "timers.target" ];
+      wantedBy = ["timers.target"];
       timerConfig = {
         OnCalendar = cfg.dates;
         Persistent = true;

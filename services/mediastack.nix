@@ -1,22 +1,27 @@
-{ lib, config, pkgs, ... }:
-let
+{
+  lib,
+  config,
+  pkgs,
+  ...
+}: let
   mkProxy = port: extraConfig: {
     forceSSL = true;
     enableACME = true;
     locations."/" = {
       proxyPass = "http://127.0.0.1:${toString port}";
       proxyWebsockets = true;
-      extraConfig = ''
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_buffering off;
-      '' + extraConfig;
+      extraConfig =
+        ''
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+          proxy_buffering off;
+        ''
+        + extraConfig;
     };
   };
-in
-{
+in {
   services.sonarr = {
     openFirewall = false;
   };
@@ -44,16 +49,16 @@ in
   systemd.services.radarr.serviceConfig.User = "radarr";
   systemd.services.jellyfin.serviceConfig.User = "jellyfin";
 
-  users.users.sonarr.extraGroups = [ "sonarr" "media" ];
-  users.users.radarr.extraGroups = [ "radarr" "media" ];
-  users.users.jellyfin.extraGroups = [ "jellyfin" "media" ];
+  users.users.sonarr.extraGroups = ["sonarr" "media"];
+  users.users.radarr.extraGroups = ["radarr" "media"];
+  users.users.jellyfin.extraGroups = ["jellyfin" "media"];
   users.users.qbittorrent = {
     isSystemUser = true;
     group = "qbittorrent";
-    extraGroups = [ "media" ];
+    extraGroups = ["media"];
   };
   users.groups.qbittorrent = {};
-  
+
   services.nginx = {
     virtualHosts = {
       "sonarr.zenisoft.net.ua" = mkProxy 8989 "";

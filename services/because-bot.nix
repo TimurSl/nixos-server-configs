@@ -1,22 +1,17 @@
-{config,...}:
-let
-  user = "because-bot";
-  group = "because-bot";
-in
+{config, ...}: let
+  puser = "because-bot";
+  pgroup = "because-bot";
+in {
+  services.because-bot = {
+    enable = true;
+    environmentFile = config.age.secrets."${puser}-env".path;
+    user = puser;
+    group = pgroup;
+  };
 
-{
-	services.because-bot = {
-	    enable = true;
-	    environmentFile = config.age.secrets."${user}-env".path;
-	    inherit user group;
-	    user = user;
-	    group = group;
-	  };
-
-	  age.secrets."${user}-env" = {
-	    file = ../secrets/becausebot.env.age;
-	    owner = user;
-	    mode = "0400";
-	  };
-
+  age.secrets."${puser}-env" = {
+    file = ../secrets/becausebot.env.age;
+    owner = puser;
+    mode = "0400";
+  };
 }

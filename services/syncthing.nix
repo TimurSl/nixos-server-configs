@@ -1,5 +1,4 @@
-{lib,...}:
-{
+{lib, ...}: {
   services.syncthing = {
     enable = true;
 
@@ -25,7 +24,7 @@
   services.nginx.virtualHosts."sync.zenisoft.net.ua" = {
     forceSSL = true;
     enableACME = true;
-  
+
     locations."/" = {
       proxyPass = "http://127.0.0.1:8384";
       proxyWebsockets = true;

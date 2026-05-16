@@ -1,9 +1,7 @@
-{ ... }:
-let
+{...}: let
   user = "shulteweb";
   dir = "/var/www/shulte";
-in
-{
+in {
   services.nginx.virtualHosts."shulte.zenisoft.net.ua" = {
     root = dir;
     enableACME = true;
@@ -22,6 +20,4 @@ in
     home = dir;
     createHome = true;
   };
-
-  
 }
