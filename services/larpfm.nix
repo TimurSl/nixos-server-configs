@@ -40,6 +40,24 @@ in {
   services.nginx.virtualHosts."fm.larpdhq.org" = lib.nginx.mkProxy 5000 "";
 
   services.flake-cd = {
-    inputs = ["larp-fm"];
+    # flake-cd instances define what to update. Webhook projects only map
+    # token files to instances.
+    instances.larpfm = {
+      flakePath = "/var/nixos-config";
+      flakeRef = null;
+      user = "licking";
+      inputs = ["larp-fm"];
+      dates = "*:*:00";
+      push = false;
+      remote = "origin";
+      branch = null;
+      gitUserName = "flake-cd";
+      gitUserEmail = "flake-cd@localhost";
+      randomizedDelaySec = "0";
+      persistent = true;
+      nixConfig = ''
+        accept-flake-config = false
+      '';
+    };
   };
 }

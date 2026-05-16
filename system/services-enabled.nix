@@ -11,9 +11,6 @@
   virtualisation.docker.enable = true;
   system.autoUpgrade.enable = true;
   services.flake-cd.enable = true;
-  services.flake-cd.flakePath = "/var/nixos-config";
-  services.flake-cd.dates = "*:*:00";
-  services.flake-cd.user = "licking";
   services.couchdb.enable = true;
   services.redis.enable = true;
 }
