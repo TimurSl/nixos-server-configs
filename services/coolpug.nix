@@ -20,7 +20,7 @@ in {
   services.cool-pug-bot = {
     enable = true;
     inherit user group;
-    package = cool-pug-bot.packages.${pkgs.system}.default;
+    package = cool-pug-bot.packages.${pkgs.stdenv.hostPlatform.system}.default;
     environmentFile = config.age.secrets."${user}-env".path;
   };
 

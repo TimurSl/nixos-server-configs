@@ -47,7 +47,7 @@ in {
       flakeRef = null;
       user = "licking";
       inputs = ["larp-fm"];
-      dates = "*:*:00";
+      dates = "hourly";
       push = false;
       remote = "origin";
       branch = null;

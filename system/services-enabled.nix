@@ -12,5 +12,5 @@
   system.autoUpgrade.enable = true;
   services.flake-cd.enable = true;
   services.couchdb.enable = true;
-  services.redis.enable = true;
+  services.redis.servers."".enable = true;
 }
