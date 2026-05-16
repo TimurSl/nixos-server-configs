@@ -32,6 +32,7 @@ in
 
     nativeBuildInputs = with pkgs; [
       nodejs
+      pnpm
       pnpmConfigHook
       python3
       jq
