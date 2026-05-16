@@ -19,4 +19,5 @@ in {
   "secrets/excalidash.env.age".publicKeys = recipients;
   "secrets/lasttg.env.age".publicKeys = recipients;
   "secrets/becausebot.env.age".publicKeys = recipients;
+  "secrets/poctikbot.token.age".publicKeys = recipients;
 }

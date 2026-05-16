@@ -8,6 +8,7 @@
     cool-pug-bot.url = "git+https://codeberg.org/melvi/cool-pug-telegram-bot-remastered";
     lasttg.url = "git+https://codeberg.org/larpdHQ/lastTG";
     because-bot.url = "git+https://codeberg.org/melvi/because-bot";
+    poctik-bot.url = "git+https://github.com/TimurSl/poctik-gif-bot";
   };
 
   outputs = {
@@ -18,6 +19,7 @@
     larp-fm,
     lasttg,
     because-bot,
+    poctik-bot,
     ...
   }: let
     system = "x86_64-linux";
@@ -33,12 +35,23 @@
         larp-fm.nixosModules.default
         lasttg.nixosModules.default
         because-bot.nixosModules.default
+        poctik-bot.nixosModules.default
 
         ./lib/flake-cd.nix
 
         ({pkgs, ...}: {
           environment.systemPackages = [
             agenix.packages.${system}.default
+          ];
+          nixpkgs.overlays = [
+            (final: prev: {
+              p4d = prev.p4d.overrideAttrs (_old: {
+                src = final.fetchurl {
+                  url = "https://ftp.perforce.com/perforce/r23.1/bin.linux26x86_64/helix-core-server.tgz";
+                  sha256 = "13wp18v54aabaw3h7xghvzv0h1wj3y3h61bdqki3lpmnb81fgk1v";
+                };
+              });
+            })
           ];
         })
 

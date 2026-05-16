@@ -5,6 +5,7 @@
   pname = "docmost";
   version = "0.80.1";
   nodejs = pkgs.nodejs_22;
+  pnpm = pkgs.pnpm_10;
 
   src = pkgs.fetchFromGitHub {
     owner = "docmost";
@@ -13,18 +14,10 @@
     hash = "sha256-FoNM/YnyAjHr/pdLiq3RAfwAe+McMnsKYbdejApUE9g=";
   };
 
-  pnpmDeps = pkgs.fetchPnpmDeps {
+  pnpmDeps = pnpm.fetchDeps {
     inherit pname version src;
     fetcherVersion = 1;
     hash = "sha256-VRCuz/EGBHyGFFRitJtlyCH5wmzzpBYOJaxxwCUnYAA=";
-  };
-
-  pnpmProdDeps = pkgs.fetchPnpmDeps {
-    pname = "${pname}-prod";
-    inherit version src;
-    fetcherVersion = 1;
-    pnpmInstallFlags = ["--prod"];
-    hash = "sha256-PZd2QZbgyQiJwvzOgeyovBQrZHkC9vfOsmMHTHG2Taw=";
   };
 in
   pkgs.stdenv.mkDerivation {
@@ -33,7 +26,7 @@ in
     nativeBuildInputs = with pkgs; [
       nodejs
       pnpm
-      pnpmConfigHook
+      pnpm.configHook
       python3
       jq
     ];
