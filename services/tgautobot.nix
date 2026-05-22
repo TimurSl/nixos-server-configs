@@ -27,22 +27,21 @@ in {
     mode = "0400";
   };
   age.secrets."tgautobot-cd-token" = {
-  	file = ../secrets/tgautobot.cd.age;
-  	owner = guser;
-  	mode = "0400";
+    file = ../secrets/tgautobot.cd.age;
+    owner = guser;
+    mode = "0400";
   };
 
-	services.flake-cd.instances.tgautobot = {
-		flakePath = "/var/nixos-config";
-		        flakeRef = "/var/nixos-config#pussy";
-		        user = "deploy";
-		        inputs = [ "telegram-automation-bot" ];
-		        dates = "daily"; 
-		 
-	};
-		
+  services.flake-cd.instances.tgautobot = {
+    flakePath = "/var/nixos-config";
+    flakeRef = "/var/nixos-config#pussy";
+    user = "deploy";
+    inputs = ["telegram-automation-bot"];
+    dates = "daily";
+  };
+
   services.flake-cd.webhook.projects.tgautobot = {
-  	tokenFile = config.age.secrets."tgautobot-cd-token".path;
-  	instance = "tgautobot";
+    tokenFile = config.age.secrets."tgautobot-cd-token".path;
+    instance = "tgautobot";
   };
 }
