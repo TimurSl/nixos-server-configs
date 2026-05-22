@@ -382,11 +382,11 @@
         "nixpkgs": "nixpkgs_8"
       },
       "locked": {
-        "lastModified": 1779458076,
-        "narHash": "sha256-HswZOq4Y4Er0xDkCXed3n2UYP5SvC2TWGfeBxeqypXw=",
+        "lastModified": 1779459631,
+        "narHash": "sha256-S1ZrAkrWDb25AhVIbOzstR9cMr0kIDxHXTMuhbUwGyY=",
         "ref": "refs/heads/main",
-        "rev": "9235aa44ba642c48f02227981171fa52d0608e3e",
-        "revCount": 8,
+        "rev": "2102669a9bccf0a5c946b370e0d4cc299cad1788",
+        "revCount": 10,
         "type": "git",
         "url": "https://codeberg.org/melvi/telegram-guest-automation-bot"
       },

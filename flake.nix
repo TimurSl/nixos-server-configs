@@ -10,7 +10,6 @@
     because-bot.url = "git+https://codeberg.org/melvi/because-bot";
     poctik-bot.url = "git+https://github.com/TimurSl/poctik-gif-bot";
     telegram-automation-bot.url = "git+https://codeberg.org/melvi/telegram-guest-automation-bot";
-    
   };
 
   outputs = {
@@ -39,7 +38,7 @@
         lasttg.nixosModules.default
         because-bot.nixosModules.default
         poctik-bot.nixosModules.default
-           telegram-automation-bot.nixosModules.default
+        telegram-automation-bot.nixosModules.default
 
         ./lib/flake-cd.nix
 
