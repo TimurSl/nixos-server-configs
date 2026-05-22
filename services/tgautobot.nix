@@ -35,7 +35,7 @@ in {
   services.flake-cd.instances.tgautobot = {
     flakePath = "/var/nixos-config";
     flakeRef = "/var/nixos-config#pussy";
-    user = "deploy";
+    user = "licking";
     inputs = ["telegram-automation-bot"];
     dates = "daily";
   };
