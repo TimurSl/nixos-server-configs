@@ -1,6 +1,5 @@
-{...}:
-{
-	services.flake-cd = {
+{...}: {
+  services.flake-cd = {
     enable = true;
 
     webhook = {
@@ -13,13 +12,13 @@
   };
 
   services.nginx.virtualHosts."cd.zenisoft.net.ua" = {
-      locations."/flake-cd" = {
-        proxyPass = "http://127.0.0.1:8787/flake-cd";
-  
-        extraConfig = ''
-          proxy_set_header Host $host;
-          proxy_set_header X-Real-IP $remote_addr;
-        '';
-      };
+    locations."/flake-cd" = {
+      proxyPass = "http://127.0.0.1:8787/flake-cd";
+
+      extraConfig = ''
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+      '';
     };
+  };
 }

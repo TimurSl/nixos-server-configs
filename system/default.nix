@@ -16,6 +16,6 @@
     ./postgresql.nix
     ./acme.nix
     ./nixld.nix
-	./flakecd.nix
+    ./flakecd.nix
   ];
 }
