@@ -286,6 +286,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_8": {
+      "locked": {
+        "lastModified": 1778869304,
+        "narHash": "sha256-30sZNZoA1cqF5JNO9fVX+wgiQYjB7HJqqJ4ztCDeBZE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "d233902339c02a9c334e7e593de68855ad26c4cb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "poctik-bot": {
       "inputs": {
         "nixpkgs": "nixpkgs_7"
@@ -312,7 +328,8 @@
         "larp-fm": "larp-fm",
         "lasttg": "lasttg",
         "nixpkgs": "nixpkgs_6",
-        "poctik-bot": "poctik-bot"
+        "poctik-bot": "poctik-bot",
+        "telegram-automation-bot": "telegram-automation-bot"
       }
     },
     "systems": {
@@ -358,6 +375,24 @@
         "owner": "nix-systems",
         "repo": "default",
         "type": "github"
+      }
+    },
+    "telegram-automation-bot": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_8"
+      },
+      "locked": {
+        "lastModified": 1779453882,
+        "narHash": "sha256-RfN2U3Ys8YiVpG7+v3sFEWxInG8f4fpHxpTqnCm/8SI=",
+        "ref": "refs/heads/main",
+        "rev": "0b55d7402ac5ae32a1ff353e9917ff9cf42bf6da",
+        "revCount": 3,
+        "type": "git",
+        "url": "https://codeberg.org/melvi/telegram-guest-automation-bot"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://codeberg.org/melvi/telegram-guest-automation-bot"
       }
     }
   },

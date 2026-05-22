@@ -20,4 +20,5 @@ in {
   "secrets/lasttg.env.age".publicKeys = recipients;
   "secrets/becausebot.env.age".publicKeys = recipients;
   "secrets/poctikbot.token.age".publicKeys = recipients;
+  "secrets/tguatobot.env.age".publicKeys = recipients;
 }

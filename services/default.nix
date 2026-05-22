@@ -22,5 +22,6 @@
     ./lasttg.nix
     ./because-bot.nix
     ./poctikbot.nix
+	./tgautobot.nix
   ];
 }
