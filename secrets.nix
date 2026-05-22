@@ -29,4 +29,5 @@ in {
   "secrets/poctikbot.token.age".publicKeys = groups.all;
   "secrets/tguatobot.env.age".publicKeys = groups.all;
   "secrets/tgautobot.c.age".publicKeys = groups.all;
+  "secrets/tgautobot.cd.age".publicKeys = groups.all;
 }
