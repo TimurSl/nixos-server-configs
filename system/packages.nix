@@ -11,5 +11,8 @@
     fastfetch
     ffmpeg
     imagemagick
+    ripgrep
+    zoxide
+    eza
   ];
 }
