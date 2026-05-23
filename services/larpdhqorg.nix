@@ -1,4 +1,4 @@
-{larpdhqdotorg,...}: {
+{larpdhqdotorg, ...}: {
   services.nginx.virtualHosts."larpdhq.org" = {
     root = "${larpdhqdotorg}";
     enableACME = true;

@@ -1,12 +1,11 @@
-{...}:
-{
-	 programs.bash = {
+{pkgs, ...}: {
+  programs.bash = {
     enable = true;
     enableCompletion = true;
 
-    initExtra = ''
+    interactiveShellInit = ''
       source ${pkgs.git}/share/bash-completion/completions/git
-      eval "$(${pkgs.xodide}/bin/xodide init bash)"
+      eval "$(${pkgs.zoxide}/bin/xodide init bash)"
     '';
-	};
+  };
 }

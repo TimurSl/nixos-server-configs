@@ -17,6 +17,6 @@
     ./acme.nix
     ./nixld.nix
     ./flakecd.nix
-	./shell.nix
+    ./shell.nix
   ];
 }
