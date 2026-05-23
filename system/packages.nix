@@ -14,5 +14,6 @@
     ripgrep
     zoxide
     eza
+    cloc
   ];
 }

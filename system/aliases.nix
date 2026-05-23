@@ -14,5 +14,8 @@
     gpl = "git pull";
     gl = "git log --oneline --graph --decorate | nl";
     lines = "cloc --exclude-dir=.git .";
+    cd = "z";
+    ls = "eza -la -T -L 1";
+    lsd = "eza -la -T -L 2";
   };
 }
