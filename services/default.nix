@@ -23,5 +23,6 @@
     ./because-bot.nix
     ./poctikbot.nix
     ./tgautobot.nix
+	./larpdhqorg.nix
   ];
 }

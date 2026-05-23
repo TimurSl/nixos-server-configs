@@ -10,6 +10,8 @@
     because-bot.url = "git+https://codeberg.org/melvi/because-bot";
     poctik-bot.url = "git+https://github.com/TimurSl/poctik-gif-bot";
     telegram-automation-bot.url = "git+https://codeberg.org/melvi/telegram-guest-automation-bot";
+    larpdhqdotorg.url = "git+https://codeberg.org/larpdHQ/larpdhqdotorg";
+    larpdhqdotorg.flake = false;
   };
 
   outputs = {
@@ -22,6 +24,7 @@
     because-bot,
     poctik-bot,
     telegram-automation-bot,
+    larpdhqdotorg,
     ...
   }: let
     system = "x86_64-linux";
@@ -61,7 +64,7 @@
         ./configuration.nix
       ];
       specialArgs = {
-        inherit cool-pug-bot;
+        inherit cool-pug-bot larpdhqdotorg;
         lib = nixpkgs.lib // {inherit (customLib) nginx sshKeys systemUser;};
       };
     };

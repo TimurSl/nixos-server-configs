@@ -156,6 +156,22 @@
         "url": "https://codeberg.org/larpdHQ/larp.fm"
       }
     },
+    "larpdhqdotorg": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1774049900,
+        "narHash": "sha256-i/XeWFxV6ozsle4fN+upsm+AW1FLi66zOMacN10rfcw=",
+        "ref": "refs/heads/main",
+        "rev": "0b06c6ac30a15e77465416a64fb6d98c8e0615ce",
+        "revCount": 9,
+        "type": "git",
+        "url": "https://codeberg.org/larpdHQ/larpdhqdotorg"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://codeberg.org/larpdHQ/larpdhqdotorg"
+      }
+    },
     "lasttg": {
       "inputs": {
         "nixpkgs": "nixpkgs_5"
@@ -326,6 +342,7 @@
         "because-bot": "because-bot",
         "cool-pug-bot": "cool-pug-bot",
         "larp-fm": "larp-fm",
+        "larpdhqdotorg": "larpdhqdotorg",
         "lasttg": "lasttg",
         "nixpkgs": "nixpkgs_6",
         "poctik-bot": "poctik-bot",
