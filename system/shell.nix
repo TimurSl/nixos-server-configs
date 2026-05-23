@@ -1,7 +1,7 @@
 {pkgs, ...}: {
   programs.bash = {
     enable = true;
-    enableCompletion = true;
+    completion.enable = true;
 
     interactiveShellInit = ''
       source ${pkgs.git}/share/bash-completion/completions/git
