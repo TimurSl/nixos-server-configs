@@ -5,7 +5,7 @@
 
     interactiveShellInit = ''
       source ${pkgs.git}/share/bash-completion/completions/git
-      eval "$(${pkgs.zoxide}/bin/xodide init bash)"
+      eval "$(${pkgs.zoxide}/bin/zoxide init bash)"
     '';
   };
 }
