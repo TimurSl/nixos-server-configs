@@ -12,7 +12,6 @@ in {
       {
         name = user;
         ensureDBOwnership = true;
-        passwordFile = config.age.secrets."${user}-db-passwd".path;
       }
     ];
   };
@@ -35,11 +34,6 @@ in {
     mode = "0400";
   };
 
-  age.secrets."${user}-db-passwd" = {
-    file = ../secrets/coolrubypug.db.age;
-    owner = user;
-    mode = "0400";
-  };
 
   services.flake-cd = {
     instances.coolrubypug = {

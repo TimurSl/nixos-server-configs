@@ -24,5 +24,6 @@
     ./poctikbot.nix
     ./tgautobot.nix
     ./larpdhqorg.nix
+	./coolrubypug.nix
   ];
 }
