@@ -34,7 +34,6 @@ in {
     mode = "0400";
   };
 
-
   services.flake-cd = {
     instances.coolrubypug = {
       flakePath = "/var/nixos-config";
