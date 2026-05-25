@@ -30,4 +30,7 @@ in {
   "secrets/tguatobot.env.age".publicKeys = groups.all;
   "secrets/tgautobot.c.age".publicKeys = groups.all;
   "secrets/tgautobot.cd.age".publicKeys = groups.all;
+  "secrets/coolrubypug.env.age".publicKeys = groups.all;
+  "secrets/coolrubypug.token.age".publicKeys = groups.all;
+  "secrets/coolrubypug.db.age".publicKeys = groups.all;
 }

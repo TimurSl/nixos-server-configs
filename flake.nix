@@ -12,6 +12,7 @@
     telegram-automation-bot.url = "git+https://codeberg.org/melvi/telegram-guest-automation-bot";
     larpdhqdotorg.url = "git+https://codeberg.org/larpdHQ/larpdhqdotorg";
     larpdhqdotorg.flake = false;
+    cool-ruby-pug.url = "git+ssh://git@codeberg.org/melvi/cool-ruby-pug.git";
   };
 
   outputs = {
@@ -25,6 +26,7 @@
     poctik-bot,
     telegram-automation-bot,
     larpdhqdotorg,
+    cool-ruby-pug,
     ...
   }: let
     system = "x86_64-linux";
@@ -42,6 +44,7 @@
         because-bot.nixosModules.default
         poctik-bot.nixosModules.default
         telegram-automation-bot.nixosModules.default
+        cool-ruby-pug.nixosModules.default
 
         ./lib/flake-cd.nix
 
