@@ -64,11 +64,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1779809844,
-        "narHash": "sha256-nobL2YChtJzcRw6/fTYLlg0VI0T3gUMd0YKud5k7COc=",
+        "lastModified": 1779810939,
+        "narHash": "sha256-RT47JIQz6TwBGB3hTrcbicX20wKaqe6DR3vN0xt2AKk=",
         "ref": "refs/heads/master",
-        "rev": "72fd620b84b62c4d1bc459dd3009fdeda9acd273",
-        "revCount": 43,
+        "rev": "31391e10503f33521f209bf1ca65cc7e965210cd",
+        "revCount": 44,
         "type": "git",
         "url": "ssh://git@codeberg.org/melvi/cool-ruby-pug.git"
       },
