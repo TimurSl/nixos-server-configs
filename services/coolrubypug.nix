@@ -38,7 +38,7 @@ in {
     instances.coolrubypug = {
       flakePath = "/var/nixos-config";
       flakeRef = "/etc/nixos#pussy";
-      user = "deploy";
+      user = "licking";
       inputs = ["cool-ruby-pug"];
       dates = "hourly";
     };
