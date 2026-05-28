@@ -39,7 +39,7 @@ in {
         exec ${pkgs.telegram-bot-api}/bin/telegram-bot-api \
           --api-id="$API_ID" \
           --api-hash="$API_HASH" \
-          --http-address=127.0.0.1 \
+          --http-ip-address=127.0.0.1 \
           --http-port=${toString port} \
           --dir=/var/lib/telegram-bot-api \
           --local

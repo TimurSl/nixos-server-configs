@@ -13,6 +13,7 @@ in {
     user = guser;
     group = ggroup;
     maxUploadMB = 1900;
+    botApiBase = "tg.zenisoft.net.ua";
   };
 
   age.secrets."tgautobot-env" = {
