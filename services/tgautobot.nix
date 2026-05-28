@@ -12,7 +12,7 @@ in {
     cookiesFile = config.age.secrets."tgautobot-c".path;
     user = guser;
     group = ggroup;
-    maxUploadMB = 1024;
+    maxUploadMB = 1900;
   };
 
   age.secrets."tgautobot-env" = {
