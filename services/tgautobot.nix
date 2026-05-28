@@ -13,7 +13,12 @@ in {
     user = guser;
     group = ggroup;
     maxUploadMB = 1900;
-    botApiBase = "tg.zenisoft.net.ua";
+    botApiBase = "https://tg.zenisoft.net.ua";
+  };
+
+  systemd.services.telegram-automation-bot = {
+    after = ["telegram-bot-api.service"];
+    wants = ["telegram-bot-api.service"];
   };
 
   age.secrets."tgautobot-env" = {
