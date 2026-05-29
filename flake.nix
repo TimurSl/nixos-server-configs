@@ -15,6 +15,7 @@
     cool-ruby-pug.url = "git+ssh://git@codeberg.org/melvi/cool-ruby-pug.git";
     shulte-game.url = "git+https://codeberg.org/melvi/shulte-game-web";
     shulte-game.flake = false;
+    proftpd-flake.url = "git+https://codeberg.org/melvi/satori-ftp";
   };
 
   outputs = {
@@ -30,6 +31,7 @@
     larpdhqdotorg,
     cool-ruby-pug,
     shulte-game,
+    proftpd-flake,
     ...
   }: let
     system = "x86_64-linux";
@@ -48,6 +50,7 @@
         poctik-bot.nixosModules.default
         telegram-automation-bot.nixosModules.default
         cool-ruby-pug.nixosModules.default
+        proftpd-flake.nixosModules.proftpd
 
         ./lib/flake-cd.nix
 

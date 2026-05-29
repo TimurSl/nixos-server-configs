@@ -9,6 +9,4 @@
   };
 
   users.users."licking".openssh.authorizedKeys.keys = lib.sshKeys.melviKeys;
-
-  users.users."shulteweb".openssh.authorizedKeys.keys = lib.sshKeys.melviKeys;
 }

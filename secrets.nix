@@ -33,4 +33,6 @@ in {
   "secrets/coolrubypug.env.age".publicKeys = groups.all;
   "secrets/coolrubypug.token.age".publicKeys = groups.all;
   "secrets/tg-bot-api.env.age".publicKeys = groups.all;
+  "secrets/ftp.key.age".publicKeys = groups.all;
+  "secrets/ftp.cert.age".publicKeys = groups.all;
 }
