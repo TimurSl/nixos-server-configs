@@ -400,7 +400,24 @@
         "lasttg": "lasttg",
         "nixpkgs": "nixpkgs_7",
         "poctik-bot": "poctik-bot",
+        "shulte-game": "shulte-game",
         "telegram-automation-bot": "telegram-automation-bot"
+      }
+    },
+    "shulte-game": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1780071652,
+        "narHash": "sha256-5Hx6Y+A72j/CxujMvy+iH4qfhmAMkbppLy3jzUQ70SE=",
+        "ref": "refs/heads/master",
+        "rev": "cd8f9e95cf0f3b3542631dd2a145538a8473922c",
+        "revCount": 1,
+        "type": "git",
+        "url": "https://codeberg.org/melvi/shulte-game-web"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://codeberg.org/melvi/shulte-game-web"
       }
     },
     "systems": {

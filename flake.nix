@@ -13,6 +13,8 @@
     larpdhqdotorg.url = "git+https://codeberg.org/larpdHQ/larpdhqdotorg";
     larpdhqdotorg.flake = false;
     cool-ruby-pug.url = "git+ssh://git@codeberg.org/melvi/cool-ruby-pug.git";
+    shulte-game.url = "git+https://codeberg.org/melvi/shulte-game-web";
+    shulte-game.flake = false;
   };
 
   outputs = {
@@ -27,6 +29,7 @@
     telegram-automation-bot,
     larpdhqdotorg,
     cool-ruby-pug,
+    shulte-game,
     ...
   }: let
     system = "x86_64-linux";
@@ -67,7 +70,7 @@
         ./configuration.nix
       ];
       specialArgs = {
-        inherit cool-pug-bot larpdhqdotorg;
+        inherit cool-pug-bot larpdhqdotorg shulte-game;
         lib = nixpkgs.lib // {inherit (customLib) nginx sshKeys systemUser;};
       };
     };
