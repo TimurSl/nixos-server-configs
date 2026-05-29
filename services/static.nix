@@ -1,4 +1,4 @@
-{...}: {
+{config,...}: {
   services.nginx = {
     virtualHosts."files.zenisoft.net.ua" = {
       forceSSL = true;
@@ -19,25 +19,31 @@
     };
   };
 
+  systemd.tmpfiles.rules = [
+    "d /srv/files 0755 koishi nginx -"
+  ];
+
   services.proftpd = {
     ftpUsers.koishi = {
-      home = "/srv/files/koishi";
+      home = "/srv/files/";
+      hashedPasswordFile = config.age.secrets."koishi-pass".path;
     };
 
-    virtualHosts."ftp.zenisoft.net.ua" = {
-      serverName = "Palace Archives";
-      port = 2121;
-
-      directories."/srv/files" = {
-        limits."ALL" = {
-          allowUser = ["koishi"];
-          denyAll = true;
-          extraConfig = ''
-            Order Allow,Deny
-            DenyAll
-          '';
-        };
+    globalConfig.directories."/srv/files" = {
+      limits."ALL" = {
+        allowUser = ["koishi"];
+        extraConfig = ''
+          Order Allow,Deny
+          DenyAll
+        '';
       };
     };
   };
+
+  age.secrets."koishi-pass" = {
+    file = ../secrets/ftp.koishi.pass.age;
+    owner = "proftpd";
+    mode = "0400";
+  };
+
 }

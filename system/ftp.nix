@@ -1,5 +1,6 @@
 {config, ...}: {
   services.proftpd = {
+    port = 21;
     enable = true;
     globalConfig = {
       extraConfig = "TimeoutIdle 600";
@@ -25,4 +26,7 @@
     owner = "proftpd";
     mode = "0400";
   };
+
+  networking.firewall.allowedTCPPorts = [21];
+  networking.firewall.allowedUDPPorts = [21];
 }

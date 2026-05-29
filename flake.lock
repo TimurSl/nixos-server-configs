@@ -410,11 +410,11 @@
         "nixpkgs": "nixpkgs_9"
       },
       "locked": {
-        "lastModified": 1780076906,
-        "narHash": "sha256-xvI6yK8Kuw0nva+RFiu+/VaxOFLnQEghuUKv4UB9aCA=",
+        "lastModified": 1780080185,
+        "narHash": "sha256-Gt6sdIxe66W2jd5IoESxecHoz9ABaxzjIjTUqkELqys=",
         "ref": "refs/heads/master",
-        "rev": "11349831a55afaf46515ffdf4cdd854ecbcdca8a",
-        "revCount": 3,
+        "rev": "24939d89691c34a975c25047eab15283ca5c4414",
+        "revCount": 5,
         "type": "git",
         "url": "https://codeberg.org/melvi/satori-ftp"
       },
