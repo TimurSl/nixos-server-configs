@@ -1,4 +1,4 @@
-{config, ...}: {
+{config,pkgs, ...}: {
   services.nginx = {
     virtualHosts.${config.mailserver.fqdn}.enableACME = true;
   };
@@ -50,5 +50,40 @@
     file = ../secrets/mail.b1u3.pass.age;
     owner = "dovecot2";
     mode = "0400";
+  };
+
+  services.roundcube = {
+    enable = true;
+    hostName = "webmail.larpdhq.org";
+    package = pkgs.roundcube.withPlugins (
+      plugins:
+        with plugins; [
+          persistent_login
+        ]
+    );
+
+    plugins = [
+      "persistent_login"
+      "managesieve"
+    ];
+    dicts = with pkgs.aspellDicts; [
+      en
+    ];
+    maxAttachmentSize = config.mailserver.messageSizeLimit / 1024 / 1024;
+    extraConfig = ''
+      $config['imap_host'] = "ssl://${config.mailserver.fqdn}";
+      $config['smtp_host'] = "ssl://${config.mailserver.fqdn}";
+      $config['smtp_user'] = "%u";
+      $config['smtp_pass'] = "%p";
+
+      $config['managesieve_host'] = "tls://${config.mailserver.fqdn}";
+      $config['managesieve_port'] = 4190;
+      $config['managesieve_usetls'] = true;
+    '';
+  };
+
+  services.nginx.virtualHosts.${config.services.roundcube.hostName} = {
+    enableACME = true;
+    forceSSL = true;
   };
 }
