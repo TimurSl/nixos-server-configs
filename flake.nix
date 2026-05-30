@@ -16,6 +16,7 @@
     shulte-game.url = "git+https://codeberg.org/melvi/shulte-game-web";
     shulte-game.flake = false;
     proftpd-flake.url = "git+https://codeberg.org/melvi/satori-ftp";
+    mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver";
   };
 
   outputs = {
@@ -32,6 +33,7 @@
     cool-ruby-pug,
     shulte-game,
     proftpd-flake,
+    mailserver,
     ...
   }: let
     system = "x86_64-linux";
@@ -51,6 +53,7 @@
         telegram-automation-bot.nixosModules.default
         cool-ruby-pug.nixosModules.default
         proftpd-flake.nixosModules.proftpd
+        mailserver.nixosModules.default
 
         ./lib/flake-cd.nix
 

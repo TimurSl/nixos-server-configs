@@ -26,5 +26,6 @@
     ./larpdhqorg.nix
     ./coolrubypug.nix
     ./telegram-bot-api.nix
+	./mail.nix
   ];
 }
