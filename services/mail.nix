@@ -1,4 +1,8 @@
-{config,pkgs, ...}: {
+{
+  config,
+  pkgs,
+  ...
+}: {
   services.nginx = {
     virtualHosts.${config.mailserver.fqdn}.enableACME = true;
   };
@@ -28,11 +32,20 @@
         hashedPasswordFile = config.age.secrets."b1u3rchie-pass".path;
         aliases = ["cutie@larpdhq.org" "contact@larpdhq.org"];
       };
+      "magicbearbo@larpdhq.org" = {
+        hashedPasswordFile = config.age.secrets."bear-pass".path;
+        aliases = ["bear@larpdhq.org" "contact@larpdhq.org"];
+      };
     };
   };
 
   age.secrets."neko-pass" = {
     file = ../secrets/mail.neko.pass.age;
+    owner = "dovecot2";
+    mode = "0400";
+  };
+  age.secrets."bear-pass" = {
+    file = ../secrets/mail.bear.pass.age;
     owner = "dovecot2";
     mode = "0400";
   };
