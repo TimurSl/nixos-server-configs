@@ -41,4 +41,5 @@ in {
   "secrets/mail.b1u3.pass.age".publicKeys = groups.all;
   "secrets/mail.dinx.pass.age".publicKeys = groups.all;
   "secrets/mail.bear.pass.age".publicKeys = groups.all;
+  "secrets/fireshare.env.age".publicKeys = groups.all;
 }

@@ -17,6 +17,7 @@
     shulte-game.flake = false;
     proftpd-flake.url = "git+https://codeberg.org/melvi/satori-ftp";
     mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver";
+    fireshare.url = "git+https://github.com/TimurSl/fireshare";
   };
 
   outputs = {
@@ -34,6 +35,7 @@
     shulte-game,
     proftpd-flake,
     mailserver,
+    fireshare,
     ...
   }: let
     system = "x86_64-linux";
@@ -54,6 +56,7 @@
         cool-ruby-pug.nixosModules.default
         proftpd-flake.nixosModules.proftpd
         mailserver.nixosModules.default
+        fireshare.nixosModules.default
 
         ./lib/flake-cd.nix
 

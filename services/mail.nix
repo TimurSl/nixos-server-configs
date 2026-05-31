@@ -12,6 +12,22 @@
     stateVersion = 5;
     fqdn = "mail.larpdhq.org";
     domains = ["larpdhq.org"];
+    dkim = {
+      enable = true;
+      domains."larpdhq.org".selectors = {
+        "${config.mailserver.dkim.defaults.selector}" = {};
+      };
+    };
+    srs = {
+      enable = true;
+      domain = "srs.larpdhq.org";
+    };
+
+    fullTextSearch = {
+      enable = true;
+      autoIndex = true;
+      fallback = false;
+    };
 
     x509.useACMEHost = config.mailserver.fqdn;
 
