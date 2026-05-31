@@ -52,11 +52,20 @@
         hashedPasswordFile = config.age.secrets."bear-pass".path;
         aliases = ["bear@larpdhq.org" "contact@larpdhq.org"];
       };
+      "m1lkydev@larpdhq.org" = {
+        hashedPasswordFile = config.age.secrets."momer-pass".path;
+        aliases = ["themomer@larpdhq.org" "contact@larpdhq.org"];
+      };
     };
   };
 
   age.secrets."neko-pass" = {
     file = ../secrets/mail.neko.pass.age;
+    owner = "dovecot2";
+    mode = "0400";
+  };
+  age.secrets."momer-pass" = {
+    file = ../secrets/mail.momer.pass.age;
     owner = "dovecot2";
     mode = "0400";
   };

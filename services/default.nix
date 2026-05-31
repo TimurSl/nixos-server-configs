@@ -27,5 +27,6 @@
     ./coolrubypug.nix
     ./telegram-bot-api.nix
     ./mail.nix
+    ./fireshare.nix
   ];
 }
