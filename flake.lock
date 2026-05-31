@@ -120,11 +120,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1780242239,
-        "narHash": "sha256-I6aJD8KHrvJ/aUTJVx8d1XlVTZ1mTaCqKg13t2Y8Jgc=",
+        "lastModified": 1780249036,
+        "narHash": "sha256-XDqdoguHc/K+fZzczB7TRUamuc63vVxIy3x+J9wfzzo=",
         "ref": "refs/heads/main",
-        "rev": "4584022a067d8b50c5f438c47d4477bb43b4ecfb",
-        "revCount": 1609,
+        "rev": "e53da22fc426bdca4fc9e5e641c7d246869e0ece",
+        "revCount": 1619,
         "type": "git",
         "url": "https://github.com/TimurSl/fireshare"
       },
@@ -673,11 +673,11 @@
         "nixpkgs": "nixpkgs_12"
       },
       "locked": {
-        "lastModified": 1779995957,
-        "narHash": "sha256-IzouSNImcH4Fc7z/dmDLQ/t8fxE87mne7TJCnRXPgpc=",
+        "lastModified": 1780246703,
+        "narHash": "sha256-UMGGgzxouTmsx2Q20ZJrUntWmJSnFvUlVJu+HGy13N4=",
         "ref": "refs/heads/main",
-        "rev": "814d8f9a71340f927636261f7a401ac61327abfd",
-        "revCount": 20,
+        "rev": "2f4d2371c4e2e36c4a7351045da48700e48e4142",
+        "revCount": 22,
         "type": "git",
         "url": "https://codeberg.org/melvi/telegram-guest-automation-bot"
       },

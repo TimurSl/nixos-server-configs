@@ -9,6 +9,7 @@
     enable = true;
     domain = "clips.zenisoft.net.ua";
     environmentFiles = [config.age.secrets."fireshare-env".path];
+    port = 9203;
   };
 
   services.nginx.virtualHosts.${config.services.fireshare.domain} = {

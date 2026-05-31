@@ -26,7 +26,7 @@
 
   systemd.tmpfiles.rules = [
     "d /srv/files 2755 koishi nginx -"
-    "z /srv/files 2755 koishi nginx -"
+    "Z /srv/files 2755 koishi nginx -"
     "d /run/proftpd 0750 proftpd proftpd -"
   ];
 
@@ -59,6 +59,10 @@
 
       ${pkgs.coreutils}/bin/chown root:proftpd /run/proftpd/koishi.passwd /run/proftpd/koishi.group
       ${pkgs.coreutils}/bin/chmod 0640 /run/proftpd/koishi.passwd /run/proftpd/koishi.group
+
+      ${pkgs.coreutils}/bin/mkdir -p /srv/files
+      ${pkgs.coreutils}/bin/chown koishi:nginx /srv/files
+      ${pkgs.coreutils}/bin/chmod 2755 /srv/files
     '';
   };
 
@@ -69,6 +73,7 @@
     };
 
     globalConfig.directories."/srv/files" = {
+      extraConfig = "Umask 022 022";
       limits."ALL" = {
         allowUser = ["koishi"];
         denyAll = true;
