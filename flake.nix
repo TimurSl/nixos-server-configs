@@ -18,6 +18,7 @@
     proftpd-flake.url = "git+https://codeberg.org/melvi/satori-ftp";
     mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver";
     fireshare.url = "git+https://github.com/TimurSl/fireshare";
+    mdgh.url = "git+https://codeberg.org/melvi/marisa-declarative-game-host";
   };
 
   outputs = {
@@ -36,6 +37,7 @@
     proftpd-flake,
     mailserver,
     fireshare,
+    mdgh,
     ...
   }: let
     system = "x86_64-linux";
@@ -57,6 +59,7 @@
         proftpd-flake.nixosModules.proftpd
         mailserver.nixosModules.default
         fireshare.nixosModules.default
+        mdgh.nixosModules.marisa-game-host
 
         ./lib/flake-cd.nix
 
@@ -65,6 +68,8 @@
             agenix.packages.${system}.default
           ];
           nixpkgs.overlays = [
+            mdgh.overlays.minecraft
+
             (final: prev: {
               p4d = prev.p4d.overrideAttrs (_old: {
                 src = final.fetchurl {

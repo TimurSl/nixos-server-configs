@@ -13,4 +13,5 @@
   services.flake-cd.enable = true;
   services.couchdb.enable = true;
   services.redis.servers."".enable = true;
+  services.marisaGameHost.enable = true;
 }

@@ -42,7 +42,7 @@
       };
       "melvi@larpdhq.org" = {
         hashedPasswordFile = config.age.secrets."melvi-pass".path;
-        aliases = ["contact@larpdhq.org"];
+        aliases = ["nigger@larpdhq.org" "contact@larpdhq.org"];
       };
       "b1u3rchie@larpdhq.org" = {
         hashedPasswordFile = config.age.secrets."b1u3rchie-pass".path;
