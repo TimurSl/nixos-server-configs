@@ -84,7 +84,7 @@
         ./configuration.nix
       ];
       specialArgs = {
-        inherit cool-pug-bot larpdhqdotorg shulte-game;
+        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh;
         lib = nixpkgs.lib // {inherit (customLib) nginx sshKeys systemUser;};
       };
     };

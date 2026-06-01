@@ -368,11 +368,11 @@
         "nixpkgs": "nixpkgs_9"
       },
       "locked": {
-        "lastModified": 1780311712,
-        "narHash": "sha256-dupt30Gi+88s8ZI8O+lKsxXSKW+cLLoH0jFg8AFfxDA=",
+        "lastModified": 1780313047,
+        "narHash": "sha256-uf3s6z/+nlZ6X+TxGMs3l6VQJ0utoKpN0B8itPNfyL8=",
         "ref": "refs/heads/master",
-        "rev": "67bf1813b3fea7209022061716627e8c6664cb35",
-        "revCount": 1144,
+        "rev": "2f3fe911bba6d999f1f2e1173348d3c7cee766eb",
+        "revCount": 1145,
         "type": "git",
         "url": "https://codeberg.org/melvi/marisa-declarative-game-host"
       },
