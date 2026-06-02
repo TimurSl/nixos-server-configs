@@ -7,7 +7,7 @@
     name = "teamspeak6-server";
     src = pkgs.fetchurl {
       url = "https://github.com/teamspeak/teamspeak6-server/releases/download/v6.0.0-beta10/teamspeak6-server-linux-amd64.tar.xz";
-      sha256 = "bc2e86eca848e9c059892129ee8786d015738d1115c4dd8f697b0604d50b3772";
+      sha256 = "161gzfqynj98kkms6983sv9dhw89fv9brvf9fkzh1qvmsnvikby1";
     };
 
     sourceRoot = ".";
@@ -43,10 +43,13 @@ in {
       Restart = "always";
       Environment = [
         "TSSERVER_LICENSE_ACCEPTED=accept"
+        "TSSERVER_SFU_ENABLED=1"
+        "TSSERVER_SFU_PORT=9988"
+        "TSSERVER_SFU_PUBLIC_IP=185.229.119.209"
       ];
     };
   };
 
-  networking.firewall.allowedUDPPorts = [9987];
-  networking.firewall.allowedTCPPorts = [30033 10011];
+  networking.firewall.allowedUDPPorts = [9987 9988];
+  networking.firewall.allowedTCPPorts = [30033 10011 10080 10443];
 }
