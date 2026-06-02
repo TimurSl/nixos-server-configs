@@ -365,14 +365,15 @@
     "mdgh": {
       "inputs": {
         "nix-minecraft": "nix-minecraft",
-        "nixpkgs": "nixpkgs_9"
+        "nixpkgs": "nixpkgs_9",
+        "satori-ftp": "satori-ftp"
       },
       "locked": {
-        "lastModified": 1780313047,
-        "narHash": "sha256-uf3s6z/+nlZ6X+TxGMs3l6VQJ0utoKpN0B8itPNfyL8=",
+        "lastModified": 1780411022,
+        "narHash": "sha256-OIC5dfrp+tdTJ6p5aj0AorM4OfaoilO8pdO8jCV+u6I=",
         "ref": "refs/heads/master",
-        "rev": "2f3fe911bba6d999f1f2e1173348d3c7cee766eb",
-        "revCount": 1145,
+        "rev": "e6c4b12290aa68c5a09f81d172530d1c9268e8dd",
+        "revCount": 1163,
         "type": "git",
         "url": "https://codeberg.org/melvi/marisa-declarative-game-host"
       },
@@ -617,11 +618,11 @@
         "nixpkgs": "nixpkgs_11"
       },
       "locked": {
-        "lastModified": 1778959617,
-        "narHash": "sha256-jkI+JOcz4+kdJAB7ucrNdBHqWJxkZLnnI4HRgcRuVrY=",
+        "lastModified": 1780342153,
+        "narHash": "sha256-01epn+EM6ZEt0ksnS2sAmKA0vqm3DVWDUf1vJrBXfAM=",
         "ref": "refs/heads/master",
-        "rev": "51cfa80414fee44011204af5f8b1dab621e241b0",
-        "revCount": 2,
+        "rev": "496ac1d721b4f2b856e654e3f46457139336d57d",
+        "revCount": 3,
         "type": "git",
         "url": "https://github.com/TimurSl/poctik-gif-bot"
       },
@@ -665,6 +666,27 @@
         "proftpd-flake": "proftpd-flake",
         "shulte-game": "shulte-game",
         "telegram-automation-bot": "telegram-automation-bot"
+      }
+    },
+    "satori-ftp": {
+      "inputs": {
+        "nixpkgs": [
+          "mdgh",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1780080185,
+        "narHash": "sha256-Gt6sdIxe66W2jd5IoESxecHoz9ABaxzjIjTUqkELqys=",
+        "ref": "refs/heads/master",
+        "rev": "24939d89691c34a975c25047eab15283ca5c4414",
+        "revCount": 5,
+        "type": "git",
+        "url": "https://codeberg.org/melvi/satori-ftp"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://codeberg.org/melvi/satori-ftp"
       }
     },
     "shulte-game": {
