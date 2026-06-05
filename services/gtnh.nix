@@ -15,6 +15,7 @@
     owner = "root";
     mode = "0400";
   };
+
   services.marisaGameHost = {
     users.yarosh.hashedPasswordFile = config.age.secrets."mc-yarosh-pass".path;
     users.bearbobo.hashedPasswordFile = config.age.secrets."mc-bear-pass".path;
@@ -28,6 +29,7 @@
       openFirewall = true;
       port = 25569;
       dataDir = "/srv/minecraft/gtnh";
+      ftp.dataDir = "/srv/minecraft/gtnh";
 
       resources = {
         memoryMax = "8G";
