@@ -10,10 +10,12 @@
     locations."/" = {
       proxyPass = "http://127.0.0.1:${toString port}";
       proxyWebsockets = true;
+      recommendedProxySettings = false;
       extraConfig =
         ''
-          proxy_set_header Host 127.0.0.1:${toString port};
+          proxy_set_header Host $host;
           proxy_set_header X-Forwarded-Host $host;
+          proxy_set_header X-Forwarded-Server $hostname;
           proxy_set_header X-Real-IP $remote_addr;
           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
           proxy_set_header X-Forwarded-Proto $scheme;
@@ -45,6 +47,7 @@ in {
   services.qbittorrent = {
     enable = true;
     openFirewall = false;
+    webuiPort = 8082;
     serverConfig = {
       LegalNotice.Accepted = true;
       Preferences.WebUI = {
@@ -87,7 +90,7 @@ in {
       "prowlarr.zenisoft.net.ua" = mkProxy 9696 "";
       "jelly.zenisoft.net.ua" = mkProxy 8096 "";
       "ttv.zenisoft.net.ua" = mkProxy 8766 "";
-      "qq.zenisoft.net.ua" = mkProxy 8080 ''
+      "qq.zenisoft.net.ua" = mkProxy 8082 ''
         proxy_cookie_path / "/; Secure; HttpOnly; SameSite=None";
       '';
     };
