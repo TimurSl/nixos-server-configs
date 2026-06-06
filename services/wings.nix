@@ -36,16 +36,6 @@
       User = "root";
     };
   };
-
-  services.nginx.commonHttpConfig = ''
-     proxy_headers_hash_max_size 1024;
-    proxy_headers_hash_bucket_size 128;
-     map $http_upgrade $connection_upgrade {
-         default upgrade;
-         ""      close;
-     }
-  '';
-
   services.nginx.virtualHosts."node1.zenisoft.net.ua" = {
     forceSSL = true;
     enableACME = true;

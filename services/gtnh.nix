@@ -29,8 +29,7 @@
       openFirewall = true;
       port = 25569;
       dataDir = "/srv/minecraft/gtnh";
-      ftp.dataDir = "/srv/minecraft/gtnh";
-
+      
       resources = {
         memoryMax = "8G";
         cpuQuota = "400%";

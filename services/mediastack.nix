@@ -12,7 +12,8 @@
       proxyWebsockets = true;
       extraConfig =
         ''
-          proxy_set_header Host $host;
+          proxy_set_header Host 127.0.0.1:${toString port};
+          proxy_set_header X-Forwarded-Host $host;
           proxy_set_header X-Real-IP $remote_addr;
           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
           proxy_set_header X-Forwarded-Proto $scheme;
@@ -23,14 +24,34 @@
   };
 in {
   services.sonarr = {
+    enable = true;
     openFirewall = false;
   };
   services.radarr = {
+    enable = true;
     openFirewall = false;
   };
 
   services.prowlarr = {
+    enable = true;
     openFirewall = false;
+  };
+
+  services.jellyfin = {
+    enable = true;
+    openFirewall = false;
+  };
+
+  services.qbittorrent = {
+    enable = true;
+    openFirewall = false;
+    serverConfig = {
+      LegalNotice.Accepted = true;
+      Preferences.WebUI = {
+        HostHeaderValidation = false;
+        SecureCookie = true;
+      };
+    };
   };
 
   users.groups.media = {};
