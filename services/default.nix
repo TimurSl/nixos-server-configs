@@ -29,5 +29,6 @@
     ./mail.nix
     ./fireshare.nix
     ./gtnh.nix
+	./wikijs.nix
   ];
 }
