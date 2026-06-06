@@ -18,6 +18,6 @@
     ./nixld.nix
     ./flakecd.nix
     ./shell.nix
-	./marisa.nix
+    ./marisa.nix
   ];
 }

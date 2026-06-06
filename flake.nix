@@ -19,6 +19,7 @@
     mailserver.url = "gitlab:simple-nixos-mailserver/nixos-mailserver";
     fireshare.url = "git+https://github.com/TimurSl/fireshare";
     mdgh.url = "git+https://codeberg.org/melvi/marisa-declarative-game-host";
+    wikijs.url = "git+https://codeberg.org/melvi/wikijsfork";
   };
 
   outputs = {
@@ -38,6 +39,7 @@
     mailserver,
     fireshare,
     mdgh,
+    wikijs,
     ...
   }: let
     system = "x86_64-linux";
@@ -60,6 +62,7 @@
         mailserver.nixosModules.default
         fireshare.nixosModules.default
         mdgh.nixosModules.marisa-game-host
+        wikijs.nixosModules.default
 
         ./lib/flake-cd.nix
 
