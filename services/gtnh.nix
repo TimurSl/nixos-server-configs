@@ -49,7 +49,43 @@
         environment.GTNH_FORGE_JAR = "forge-1.7.10-10.13.4.1614-1.7.10-universal.jar";
         serverProperties = {
           server-port = config.services.marisaGameHost.minecraftServers.gtnh.port;
-          motd = "GregTech New Horizons";
+
+          motd = "MelviCraft: New Sosed Sverhu";
+
+          online-mode = true;
+          white-list = true;
+          max-players = 5;
+
+          difficulty = 3;
+          hardcore = false;
+          gamemode = 0;
+          force-gamemode = false;
+
+          allow-flight = true;
+          allow-nether = true;
+          pvp = true;
+          enable-command-block = true;
+
+          spawn-protection = 1;
+          view-distance = 8;
+          max-build-height = 256;
+
+          level-name = "World";
+          level-type = "rwg";
+          generate-structures = true;
+
+          spawn-monsters = true;
+          spawn-animals = true;
+          spawn-npcs = true;
+
+          op-permission-level = 4;
+
+          pause-when-empty-seconds = 60;
+
+          max-tick-time = 0;
+
+          enable-query = false;
+          enable-rcon = false;
         };
       };
 
