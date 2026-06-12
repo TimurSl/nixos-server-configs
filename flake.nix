@@ -20,6 +20,7 @@
     fireshare.url = "git+https://github.com/TimurSl/fireshare";
     mdgh.url = "git+https://codeberg.org/melvi/marisa-declarative-game-host";
     wikijs.url = "git+https://codeberg.org/melvi/wikijsfork";
+    ttvdropbot.url = "git+https://codeberg.org/melvi/ttvdropminer";
   };
 
   outputs = {
@@ -40,6 +41,7 @@
     fireshare,
     mdgh,
     wikijs,
+    ttvdropbot,
     ...
   }: let
     system = "x86_64-linux";
@@ -63,6 +65,7 @@
         fireshare.nixosModules.default
         mdgh.nixosModules.marisa-game-host
         wikijs.nixosModules.default
+        ttvdropbot.nixosModules.default
 
         ./lib/flake-cd.nix
 

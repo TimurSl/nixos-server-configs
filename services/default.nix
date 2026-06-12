@@ -30,5 +30,6 @@
     ./fireshare.nix
     ./gtnh.nix
     ./wikijs.nix
+    ./ttvdropbot.nix
   ];
 }
