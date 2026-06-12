@@ -7,4 +7,5 @@
     };
     umask = "007";
   };
+  services.nginx.virtualHosts."panel.zenisoft.net.ua" = lib.nginx.mkProxy 8080 "";
 }

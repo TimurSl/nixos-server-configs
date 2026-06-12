@@ -27,7 +27,7 @@
       allowedCommands = ["*"];
       blockedCommands = [];
       openFirewall = true;
-      port = 25569;
+      port = 25565;
       dataDir = "/srv/minecraft/gtnh";
 
       resources = {
@@ -36,11 +36,11 @@
       };
       backups = {
         enable = true;
-        schedule = "02:00:00";
+        schedule = "*-*-* *:00:00";
         stopServer = false;
         keepCount = 3;
         includes = ["World" "server.properties"];
-        excludes = ["logs" "*.tmp"];
+        excludes = ["logs" "*.tmp" "backups"];
       };
 
       settings = {
@@ -61,6 +61,4 @@
       };
     };
   };
-
-  services.nginx.virtualHosts."panel.zenisoft.net.ua" = lib.nginx.mkProxy 8080 "";
 }
