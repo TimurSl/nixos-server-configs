@@ -871,11 +871,11 @@
         "nixpkgs": "nixpkgs_14"
       },
       "locked": {
-        "lastModified": 1781277341,
-        "narHash": "sha256-1PmQTRAP1bvT9eAzgTf4VDnIRvzWdkStwci+QWvIogM=",
+        "lastModified": 1781283670,
+        "narHash": "sha256-d4Jae9VFMQXLJRTHtsGe/92AQXyTqV4e0drdlUQ+gno=",
         "ref": "refs/heads/main",
-        "rev": "5170f0cda707dece47d95d321501646d5a33820d",
-        "revCount": 1006,
+        "rev": "e222428e072c94262f8439e661283793e394de91",
+        "revCount": 1007,
         "type": "git",
         "url": "https://codeberg.org/melvi/ttvdropminer"
       },
