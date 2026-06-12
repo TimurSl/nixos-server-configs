@@ -10,7 +10,7 @@
   };
 
   age.secrets."ttv-auth" = {
-    file = ./secrets/ttv-auth.age;
+    file = ../secrets/ttv-auth.age;
     owner = "nginx";
     group = "nginx";
     mode = "0400";
