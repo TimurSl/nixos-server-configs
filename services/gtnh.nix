@@ -45,7 +45,7 @@
 
       settings = {
         package = mdgh.packages.${pkgs.stdenv.hostPlatform.system}.gtnh-forge-1_7_10;
-        jvmOpts = "-Xms6G -Xmx8G";
+        jvmOpts = "-Xms6G -Xmx8G -Dfml.queryResult=confirm";
         environment.GTNH_FORGE_JAR = "forge-1.7.10-10.13.4.1614-1.7.10-universal.jar";
         serverProperties = {
           server-port = config.services.marisaGameHost.minecraftServers.gtnh.port;
