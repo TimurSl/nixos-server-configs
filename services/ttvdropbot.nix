@@ -16,7 +16,7 @@
     mode = "0400";
   };
 
-  services.nginx.virtualHosts."ttv.zenisoft.net.ua" = {
+  services.nginx.virtualHosts."ttvbot.zenisoft.net.ua" = {
     forceSSL = true;
     enableACME = true;
 
