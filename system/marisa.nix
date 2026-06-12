@@ -1,4 +1,4 @@
-{...}: {
+{lib, ...}: {
   services.marisaGameHost.ftp = {
     enable = true;
     passivePorts = {
