@@ -13,7 +13,7 @@ in {
     user = guser;
     group = ggroup;
     maxUploadMB = 1900;
-    botApiBase = "https://tg.zenisoft.net.ua";
+    botApiBase = "http://127.0.0.1:8086";
   };
 
   systemd.services.telegram-automation-bot = {
