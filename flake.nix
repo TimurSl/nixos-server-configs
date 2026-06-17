@@ -21,6 +21,7 @@
     mdgh.url = "git+https://codeberg.org/melvi/marisa-declarative-game-host";
     wikijs.url = "git+https://codeberg.org/melvi/wikijsfork";
     ttvdropbot.url = "git+https://codeberg.org/melvi/ttvdropminer";
+    lore.url = "github:TimurSl/lore-nixxed";
   };
 
   outputs = {
@@ -42,6 +43,7 @@
     mdgh,
     wikijs,
     ttvdropbot,
+    lore,
     ...
   }: let
     system = "x86_64-linux";
@@ -66,6 +68,7 @@
         mdgh.nixosModules.marisa-game-host
         wikijs.nixosModules.default
         ttvdropbot.nixosModules.default
+        lore.nixosModules.lore
 
         ./lib/flake-cd.nix
 
@@ -75,6 +78,7 @@
           ];
           nixpkgs.overlays = [
             mdgh.overlays.minecraft
+            lore.overlays.default
 
             (final: prev: {
               p4d = prev.p4d.overrideAttrs (_old: {
