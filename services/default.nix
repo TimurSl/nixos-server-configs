@@ -32,5 +32,6 @@
     ./beammp.nix
     ./wikijs.nix
     ./ttvdropbot.nix
+    ./authentik.nix
   ];
 }

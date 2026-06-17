@@ -28,6 +28,12 @@
         port = 41337;
         verify_client_certs = false;
       };
+
+      server.auth = {
+        jwk.endpoint = "https://auth.zenisoft.net.ua/application/o/lore/jwks/";
+        jwt_issuer = "https://auth.zenisoft.net.ua/application/o/lore/";
+        jwt_audience = ["lore"];
+      };
     };
 
     environmentFile = config.age.secrets."lore-secret".path;

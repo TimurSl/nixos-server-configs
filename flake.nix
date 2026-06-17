@@ -22,6 +22,7 @@
     wikijs.url = "git+https://codeberg.org/melvi/wikijsfork";
     ttvdropbot.url = "git+https://codeberg.org/melvi/ttvdropminer";
     lore.url = "github:TimurSl/lore-nixxed";
+    authentik-nix.url = "github:nix-community/authentik-nix";
   };
 
   outputs = {
@@ -44,6 +45,7 @@
     wikijs,
     ttvdropbot,
     lore,
+    authentik-nix,
     ...
   }: let
     system = "x86_64-linux";
@@ -70,6 +72,7 @@
         ttvdropbot.nixosModules.default
         lore.nixosModules.lore
         lore.nixosModules.lore-server
+        authentik-nix.nixosModules.default
 
         ./lib/flake-cd.nix
 

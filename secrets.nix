@@ -50,4 +50,5 @@ in {
   "secrets/beammp.void77.pass.age".publicKeys = groups.all;
   "secrets/ttv-auth.age".publicKeys = groups.all;
   "secrets/lore.secret.age".publicKeys = groups.all;
+  "secrets/authentik.env.age".publicKeys = groups.all;
 }
