@@ -46,5 +46,7 @@ in {
   "secrets/fireshare.env.age".publicKeys = groups.all;
   "secrets/mc.yarosh.pass.age".publicKeys = groups.all;
   "secrets/mc.bear.pass.age".publicKeys = groups.all;
+  "secrets/beammp.authkey.age".publicKeys = groups.all;
+  "secrets/beammp.void77.pass.age".publicKeys = groups.all;
   "secrets/ttv-auth.age".publicKeys = groups.all;
 }

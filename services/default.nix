@@ -29,6 +29,7 @@
     ./mail.nix
     ./fireshare.nix
     ./gtnh.nix
+    ./beammp.nix
     ./wikijs.nix
     ./ttvdropbot.nix
   ];
