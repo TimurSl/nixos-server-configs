@@ -69,7 +69,7 @@
         wikijs.nixosModules.default
         ttvdropbot.nixosModules.default
         lore.nixosModules.lore
-        lore.nixosModules.lore-server 
+        lore.nixosModules.lore-server
 
         ./lib/flake-cd.nix
 
