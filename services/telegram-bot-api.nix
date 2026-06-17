@@ -6,7 +6,7 @@
 }: let
   user = "telegram-bot-api";
   port = 8086;
- # domain = "tg.zenisoft.net.ua";
+  # domain = "tg.zenisoft.net.ua";
 in {
   age.secrets."tg-bot-api.env" = {
     file = ../secrets/tg-bot-api.env.age;
@@ -49,5 +49,5 @@ in {
     };
   };
 
-#  services.nginx.virtualHosts.${domain} = lib.nginx.mkProxy port "";
+  #  services.nginx.virtualHosts.${domain} = lib.nginx.mkProxy port "";
 }
