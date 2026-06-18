@@ -21,7 +21,6 @@
   };
 
   services.nginx.virtualHosts."auth.zenisoft.net.ua" = lib.nginx.mkProxy 9000 ''
-    proxy_http_version 1.1;
     proxy_set_header X-Forwarded-Host $host;
   '';
 }
