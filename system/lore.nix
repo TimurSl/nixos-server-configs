@@ -2,7 +2,17 @@
   lib,
   config,
   ...
-}: {
+}: let
+  grpcLocation = {
+    extraConfig = ''
+      grpc_pass grpc://127.0.0.1:41337;
+      grpc_set_header Host $host;
+      grpc_set_header X-Real-IP $remote_addr;
+      grpc_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      grpc_set_header X-Forwarded-Proto $scheme;
+    '';
+  };
+in {
   programs.lore = {
     enable = true;
     settings.pager = "less -FRX";
@@ -32,7 +42,7 @@
       server.auth = {
         jwk.endpoint = "https://auth.zenisoft.net.ua/application/o/lore/jwks/";
         jwt_issuer = "https://auth.zenisoft.net.ua/application/o/lore/";
-        jwt_audience = ["lore"];
+        jwt_audience = ["lore.zenisoft.net.ua"];
       };
     };
 
@@ -45,5 +55,17 @@
   };
 
   # Reverse proxy for the HTTP API/UI
-  services.nginx.virtualHosts."lore.zenisoft.net.ua" = lib.nginx.mkProxy 41339 "";
+  services.nginx.virtualHosts."lore.zenisoft.net.ua" = lib.recursiveUpdate (lib.nginx.mkProxy 41339 "") {
+    locations."/lore." = grpcLocation;
+    locations."/urc." = grpcLocation;
+    locations."/epic_urc." = grpcLocation;
+  };
+
+  # Reverse proxy for the Lore CLI gRPC API.
+  services.nginx.virtualHosts."lore-grpc.zenisoft.net.ua" = {
+    forceSSL = true;
+    enableACME = true;
+
+    locations."/" = grpcLocation;
+  };
 }
