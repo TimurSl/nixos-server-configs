@@ -33,5 +33,6 @@
     ./wikijs.nix
     ./ttvdropbot.nix
     ./authentik.nix
+	./duneadmin.nix
   ];
 }
