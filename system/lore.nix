@@ -40,17 +40,48 @@ in {
       };
 
       server.auth = {
-        jwk.endpoint = "https://auth.zenisoft.net.ua/application/o/lore/jwks/";
-        jwt_issuer = "https://auth.zenisoft.net.ua/application/o/lore/";
+        jwt_issuer = "https://auth.lore.zenisoft.net.ua";
         jwt_audience = ["lore.zenisoft.net.ua"];
+        jwk.endpoint = "https://auth.lore.zenisoft.net.ua/.well-known/jwks.json";
       };
+
+      environment.endpoint.auth_url = "ucs-auth://auth.lore.zenisoft.net.ua";
     };
 
     environmentFile = config.age.secrets."lore-secret".path;
   };
+
+  services.lore-auth-bridge = {
+    enable = true;
+    publicBaseUrl = "https://auth.lore.zenisoft.net.ua";
+    authentik = {
+      issuer = "https://auth.zenisoft.net.ua/application/o/lore/";
+      clientId = "lore.zenisoft.net.ua";
+      flow = "device";
+    };
+    jwt = {
+      issuer = "https://auth.lore.zenisoft.net.ua";
+      audience = ["lore.zenisoft.net.ua"];
+      privateKeyPemFile = config.age.secrets."lore-auth-private-key".path;
+      publicJwksJsonFile = config.age.secrets."lore-auth-jwks".path;
+    };
+  };
+
   age.secrets."lore-secret" = {
     file = ../secrets/lore.secret.age;
     owner = "lore";
+    mode = "0400";
+  };
+
+  age.secrets."lore-auth-private-key" = {
+    file = ../secrets/lore-auth-private.pem.age;
+    owner = "lore-auth-bridge";
+    mode = "0400";
+  };
+
+  age.secrets."lore-auth-jwks" = {
+    file = ../secrets/lore-auth-jwks.json.age;
+    owner = "lore-auth-bridge";
     mode = "0400";
   };
 
@@ -68,4 +99,7 @@ in {
 
     locations."/" = grpcLocation;
   };
+
+  # Reverse proxy for the UCS Auth Bridge.
+  services.nginx.virtualHosts."auth.lore.zenisoft.net.ua" = lib.nginx.mkProxy 4180 "";
 }

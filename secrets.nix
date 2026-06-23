@@ -51,4 +51,6 @@ in {
   "secrets/ttv-auth.age".publicKeys = groups.all;
   "secrets/lore.secret.age".publicKeys = groups.all;
   "secrets/authentik.env.age".publicKeys = groups.all;
+  "secrets/lore-auth-private.pem.age".publicKeys = groups.all;
+  "secrets/lore-auth-jwks.json.age".publicKeys = groups.all;
 }

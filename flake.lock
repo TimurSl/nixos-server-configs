@@ -482,11 +482,11 @@
         "nixpkgs": "nixpkgs_9"
       },
       "locked": {
-        "lastModified": 1781717893,
-        "narHash": "sha256-mkMeDfL6n9HZDWMS3YLN7ajpJ+BoWm33AipEpGTPLbs=",
+        "lastModified": 1781791257,
+        "narHash": "sha256-R28mkx541/L2KcVLdX/etIjyEH2jA1c+gHmYTKnXP7I=",
         "owner": "TimurSl",
         "repo": "lore-nixxed",
-        "rev": "0f657a0347427dd710e1d2dedda30a70fff78364",
+        "rev": "f2b88d536164c7a445f321c24c1e44169c50ba74",
         "type": "github"
       },
       "original": {

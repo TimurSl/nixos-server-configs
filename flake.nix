@@ -72,6 +72,7 @@
         ttvdropbot.nixosModules.default
         lore.nixosModules.lore
         lore.nixosModules.lore-server
+        lore.nixosModules.lore-auth-bridge
         authentik-nix.nixosModules.default
 
         ./lib/flake-cd.nix
