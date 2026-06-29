@@ -20,7 +20,7 @@
     ./excalidash.nix
     ./why-nix-matters-web.nix
     ./lasttg.nix
-#    ./because-bot.nix
+    #    ./because-bot.nix
     ./poctikbot.nix
     ./tgautobot.nix
     ./larpdhqorg.nix
@@ -29,10 +29,11 @@
     ./mail.nix
     ./fireshare.nix
     ./gtnh.nix
+    ./minecraft-forge-1_20_1.nix
     ./beammp.nix
     ./wikijs.nix
     ./ttvdropbot.nix
     ./authentik.nix
-	./duneadmin.nix
+    ./duneadmin.nix
   ];
 }

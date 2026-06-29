@@ -22,7 +22,7 @@
 
     minecraft.eula = true;
     minecraftServers.gtnh = {
-      enable = true;
+      enable = false;
       accessUsers = ["yarosh" "bearbobo"];
       allowedCommands = ["*"];
       blockedCommands = [];

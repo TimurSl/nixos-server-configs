@@ -1,0 +1,85 @@
+{
+  config,
+  pkgs,
+  ...
+}: let
+  forgeVersion = "1.20.1-47.4.20";
+  forgeInstaller = pkgs.fetchurl {
+    url = "https://maven.minecraftforge.net/net/minecraftforge/forge/${forgeVersion}/forge-${forgeVersion}-installer.jar";
+    hash = "sha256-DrzxmGCfkl4AGIQqeUc+90/aeFNPhtgvLA/bJkScH6Q=";
+  };
+  forgeServer = pkgs.writeShellApplication {
+    name = "minecraft-server";
+    runtimeInputs = [pkgs.jdk17_headless];
+    text = ''
+      forge_args="libraries/net/minecraftforge/forge/${forgeVersion}/unix_args.txt"
+
+      if [ ! -f "$forge_args" ]; then
+        java -jar ${forgeInstaller} --installServer
+      fi
+
+      exec java "$@" @"$forge_args" nogui
+    '';
+  };
+in {
+  services.marisaGameHost.minecraftServers.forge1201 = {
+    enable = true;
+    accessUsers = ["yarosh" "bearbobo"];
+    allowedCommands = ["*"];
+    openFirewall = true;
+    port = 25565;
+    dataDir = "/srv/minecraft/forge1201";
+
+    resources = {
+      memoryMax = "8G";
+      cpuQuota = "400%";
+    };
+
+    settings = {
+      package = forgeServer;
+      jvmOpts = "-Xms6G -Xmx8G";
+      serverProperties = {
+        server-port = config.services.marisaGameHost.minecraftServers.forge1201.port;
+
+        motd = "В Генсокё живём ебаный в рот";
+        level-seed = "gensokyo_youkai";
+
+        online-mode = true;
+        white-list = true;
+        enforce-whitelist = true;
+        max-players = 20;
+
+        difficulty = "normal";
+        hardcore = false;
+        gamemode = "survival";
+        force-gamemode = false;
+
+        allow-flight = true;
+        allow-nether = true;
+        pvp = true;
+        enable-command-block = false;
+
+        spawn-protection = 16;
+        view-distance = 10;
+        simulation-distance = 10;
+        max-build-height = 256;
+
+        level-name = "world";
+        level-type = "minecraft:normal";
+        generate-structures = true;
+
+        spawn-monsters = true;
+        spawn-animals = true;
+        spawn-npcs = true;
+
+        op-permission-level = 4;
+        function-permission-level = 2;
+
+        max-tick-time = 60000;
+
+        enable-query = false;
+        enable-rcon = false;
+      };
+    };
+  };
+}
