@@ -35,6 +35,14 @@ in {
       cpuQuota = "600%";
     };
 
+    ftp = {
+      enable = true;
+      users = null; 
+      path = "/srv/minecraft/forge1201"
+      managePermissions = true;
+      mode = "2770";
+    }
+
     settings = {
       package = forgeServer;
       jvmOpts = "-Xms12G -Xmx16G";
@@ -47,9 +55,9 @@ in {
         online-mode = true;
         white-list = true;
         enforce-whitelist = true;
-        max-players = 20;
+        max-players = 10
 
-        difficulty = "normal";
+        difficulty = "hard"
         hardcore = false;
         gamemode = "survival";
         force-gamemode = false;
@@ -59,10 +67,10 @@ in {
         pvp = true;
         enable-command-block = false;
 
-        spawn-protection = 16;
+        spawn-protection = 0
         view-distance = 10;
         simulation-distance = 10;
-        max-build-height = 256;
+        max-build-height = 512
 
         level-name = "world";
         level-type = "minecraft:normal";
