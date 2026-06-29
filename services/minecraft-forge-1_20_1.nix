@@ -31,13 +31,13 @@ in {
     dataDir = "/srv/minecraft/forge1201";
 
     resources = {
-      memoryMax = "8G";
-      cpuQuota = "400%";
+      memoryMax = "16G";
+      cpuQuota = "600%";
     };
 
     settings = {
       package = forgeServer;
-      jvmOpts = "-Xms6G -Xmx8G";
+      jvmOpts = "-Xms12G -Xmx16G";
       serverProperties = {
         server-port = config.services.marisaGameHost.minecraftServers.forge1201.port;
 
