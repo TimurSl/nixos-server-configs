@@ -57,7 +57,7 @@ in {
         enforce-whitelist = true;
         max-players = 10
 
-        difficulty = "hard"
+        difficulty = "hard";
         hardcore = false;
         gamemode = "survival";
         force-gamemode = false;
@@ -67,7 +67,7 @@ in {
         pvp = true;
         enable-command-block = false;
 
-        spawn-protection = 0
+        spawn-protection = 0;
         view-distance = 10;
         simulation-distance = 10;
         max-build-height = 512
