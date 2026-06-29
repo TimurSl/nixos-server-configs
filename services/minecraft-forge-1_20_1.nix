@@ -38,10 +38,10 @@ in {
     ftp = {
       enable = true;
       users = null; 
-      path = "/srv/minecraft/forge1201"
+      path = "/srv/minecraft/forge1201";
       managePermissions = true;
       mode = "2770";
-    }
+    };
 
     settings = {
       package = forgeServer;
