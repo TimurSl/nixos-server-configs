@@ -35,6 +35,15 @@ in {
       cpuQuota = "600%";
     };
 
+    backups = {
+      enable = true;
+      schedule = "*-*-* *:00:00";
+      keepCount = 4;
+      includes = [ "world" "config" ];
+      excludes = [ "cache" "tmp" "logs" "crash-reports" ];
+      stopServer = false;
+    };
+
     ftp = {
       enable = true;
       users = null; 
