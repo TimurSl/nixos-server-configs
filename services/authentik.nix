@@ -1,7 +1,4 @@
-{
-  config,
-  ...
-}: {
+{config, ...}: {
   services.authentik = {
     enable = true;
     createDatabase = true;

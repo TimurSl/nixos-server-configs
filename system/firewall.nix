@@ -29,11 +29,11 @@ in {
     ]
     ++ config.services.openssh.ports;
   networking.firewall.allowedUDPPortRanges = [
-      {
-        from = 7777;
-        to = 7810;
-      }
-    ];
+    {
+      from = 7777;
+      to = 7810;
+    }
+  ];
 
   networking.firewall.extraInputRules = ''
     tcp dport 25565 ct state new log prefix "MC_CONNECT: " level info

@@ -55,7 +55,7 @@ in {
         online-mode = true;
         white-list = true;
         enforce-whitelist = true;
-        max-players = 10
+        max-players = 10;
 
         difficulty = "hard";
         hardcore = false;
