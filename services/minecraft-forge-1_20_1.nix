@@ -70,7 +70,7 @@ in {
         spawn-protection = 0;
         view-distance = 10;
         simulation-distance = 10;
-        max-build-height = 512
+        max-build-height = 512;
 
         level-name = "world";
         level-type = "minecraft:normal";
