@@ -31,7 +31,7 @@ in {
     dataDir = "/srv/minecraft/forge1201";
 
     resources = {
-      memoryMax = "20G";
+      memoryMax = "16G";
       cpuQuota = "600%";
     };
 
@@ -53,7 +53,7 @@ in {
 
     settings = {
       package = forgeServer;
-      jvmOpts = "-Xms12G -Xmx20G";
+      jvmOpts = "-Xms10G -Xmx12G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=20 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1ReservePercent=20 -XX:G1HeapRegionSize=32m -XX:G1ReservePercent=15 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1";
       serverProperties = {
         server-port = config.services.marisaGameHost.minecraftServers.forge1201.port;
 
