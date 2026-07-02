@@ -31,7 +31,7 @@ in {
     dataDir = "/srv/minecraft/forge1201";
 
     resources = {
-      memoryMax = "16G";
+      memoryMax = "18G";
       cpuQuota = "600%";
     };
 
