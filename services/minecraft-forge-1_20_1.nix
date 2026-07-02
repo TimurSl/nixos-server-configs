@@ -1,4 +1,4 @@
-{
+	{
   config,
   pkgs,
   ...
@@ -53,7 +53,7 @@ in {
 
     settings = {
       package = forgeServer;
-      jvmOpts = "-Xms12G -Xmx16G";
+      jvmOpts = "-Xms12G -Xmx20G";
       serverProperties = {
         server-port = config.services.marisaGameHost.minecraftServers.forge1201.port;
 
