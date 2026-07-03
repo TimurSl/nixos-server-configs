@@ -76,8 +76,8 @@ in {
         enable-command-block = false;
 
         spawn-protection = 0;
-        view-distance = 10;
-        simulation-distance = 10;
+        view-distance = 8;
+        simulation-distance = 6;
         max-build-height = 512;
 
         level-name = "world";
