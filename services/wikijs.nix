@@ -16,7 +16,7 @@
 
     nginx = {
       enable = true;
-      hostName = "wiki.larpdhq.org";
+      hostName = "wiki.larpdev.pro";
       enableACME = true;
       forceSSL = true;
     };

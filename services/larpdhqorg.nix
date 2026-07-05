@@ -1,5 +1,5 @@
 {larpdhqdotorg, ...}: {
-  services.nginx.virtualHosts."larpdhq.org" = {
+  services.nginx.virtualHosts."larpdev.pro" = {
     root = "${larpdhqdotorg}";
     enableACME = true;
     forceSSL = true;

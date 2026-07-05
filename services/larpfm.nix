@@ -37,7 +37,7 @@ in {
     mode = "0400";
   };
 
-  services.nginx.virtualHosts."fm.larpdhq.org" = lib.nginx.mkProxy 5000 "";
+  services.nginx.virtualHosts."fm.larpdev.pro" = lib.nginx.mkProxy 5000 "";
 
   services.flake-cd = {
     # flake-cd instances define what to update. Webhook projects only map

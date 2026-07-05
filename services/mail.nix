@@ -10,17 +10,17 @@
   mailserver = {
     enable = true;
     stateVersion = 5;
-    fqdn = "mail.larpdhq.org";
-    domains = ["larpdhq.org"];
+    fqdn = "mail.larpdev.pro";
+    domains = ["larpdev.pro"];
     dkim = {
       enable = true;
-      domains."larpdhq.org".selectors = {
+      domains."larpdev.pro".selectors = {
         "${config.mailserver.dkim.defaults.selector}" = {};
       };
     };
     srs = {
       enable = true;
-      domain = "srs.larpdhq.org";
+      domain = "srs.larpdev.pro";
     };
 
     fullTextSearch = {
@@ -32,31 +32,31 @@
     x509.useACMEHost = config.mailserver.fqdn;
 
     accounts = {
-      "nekohepott@larpdhq.org" = {
+      "nekohepott@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."neko-pass".path;
-        aliases = ["nigger@larpdhq.org" "contact@larpdhq.org"];
+        aliases = ["nigger@larpdev.pro" "contact@larpdev.pro"];
       };
-      "dinexxl@larpdhq.org" = {
+      "dinexxl@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."dinexxl-pass".path;
-        aliases = ["nigger@larpdhq.org" "fatty@larpdhq.org" "contact@larpdhq.org"];
+        aliases = ["nigger@larpdev.pro" "fatty@larpdev.pro" "contact@larpdev.pro"];
       };
-      "melvi@larpdhq.org" = {
+      "melvi@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."melvi-pass".path;
-        aliases = ["nigger@larpdhq.org" "contact@larpdhq.org"];
+        aliases = ["nigger@larpdev.pro" "contact@larpdev.pro"];
       };
-      "b1u3rchie@larpdhq.org" = {
+      "b1u3rchie@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."b1u3rchie-pass".path;
-        aliases = ["cutie@larpdhq.org" "contact@larpdhq.org"];
+        aliases = ["cutie@larpdev.pro" "contact@larpdev.pro"];
       };
-      "magicbearbo@larpdhq.org" = {
+      "magicbearbo@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."bear-pass".path;
-        aliases = ["bear@larpdhq.org" "contact@larpdhq.org"];
+        aliases = ["bear@larpdev.pro" "contact@larpdev.pro"];
       };
-      "m1lkydev@larpdhq.org" = {
+      "m1lkydev@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."momer-pass".path;
-        aliases = ["themomer@larpdhq.org" "contact@larpdhq.org"];
+        aliases = ["themomer@larpdev.pro" "contact@larpdev.pro"];
       };
-      "no-reply@larpdhq.org" = {
+      "no-reply@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."noreply-pass".path;
       };
     };
@@ -100,7 +100,7 @@
 
   services.roundcube = {
     enable = true;
-    hostName = "webmail.larpdhq.org";
+    hostName = "webmail.larpdev.pro";
     package = pkgs.roundcube.withPlugins (
       plugins:
         with plugins; [
