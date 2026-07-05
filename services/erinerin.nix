@@ -3,7 +3,7 @@
     enable = true;
     apiId = 37560413;
     apiHashFile = config.age.secrets."erinerin-hash".path;
-    targetUserId = 6907472017;
+    targetUserId = [ 6907472017 8572543516 ];
     premiumEmojiId = 5357101129069014739;
   };
   age.secrets."erinerin-hash" = {

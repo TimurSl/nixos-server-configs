@@ -164,11 +164,11 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1783289143,
-        "narHash": "sha256-aby6oKO3oIX4Qu0glWWGECeq9F+f+oVEqUR7q0xHNGU=",
+        "lastModified": 1783290171,
+        "narHash": "sha256-uvZROt5FiLKJcXJn1x8El00J+kxpKzoWvgqVotvk/lc=",
         "ref": "refs/heads/master",
-        "rev": "4f38fb6ff63d1f0678ceee500e10911f57691dda",
-        "revCount": 1,
+        "rev": "ad3bd87bb79c104086e3b7de5fedf9dd89df98a9",
+        "revCount": 2,
         "type": "git",
         "url": "https://codeberg.org/melvi/helpmeerin"
       },
