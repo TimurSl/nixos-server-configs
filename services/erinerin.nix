@@ -1,0 +1,14 @@
+{config, ...}: {
+  services.erinerin = {
+    enable = true;
+    apiId = 37560413;
+    apiHashFile = config.age.secrets."erinerin-hash".path;
+    targetUserId = 6907472017;
+    premiumEmojiId = 5357101129069014739;
+  };
+  age.secrets."erinerin-hash" = {
+    file = ../secrets/erinerin.hash.age;
+    owner = "erinerin";
+    mode = "0400";
+  };
+}

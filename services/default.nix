@@ -10,7 +10,7 @@
     ./p4.nix
     ./beszel.nix
     ./larpfm.nix
-#    ./teamspeak.nix
+    #    ./teamspeak.nix
     ./syncthing.nix
     ./netbirdclient.nix
     ./static.nix
@@ -35,5 +35,6 @@
     ./ttvdropbot.nix
     ./authentik.nix
     ./duneadmin.nix
+    ./erinerin.nix
   ];
 }

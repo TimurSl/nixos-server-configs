@@ -23,6 +23,7 @@
     ttvdropbot.url = "git+https://codeberg.org/melvi/ttvdropminer";
     lore.url = "github:TimurSl/lore-nixxed";
     authentik-nix.url = "github:nix-community/authentik-nix";
+    erinerin.url = "git+https://codeberg.org/melvi/helpmeerin";
   };
 
   outputs = {
@@ -46,6 +47,7 @@
     ttvdropbot,
     lore,
     authentik-nix,
+    erinerin,
     ...
   }: let
     system = "x86_64-linux";
@@ -74,6 +76,7 @@
         lore.nixosModules.lore-server
         lore.nixosModules.lore-auth-bridge
         authentik-nix.nixosModules.default
+        erinerin.nixosModules.default
 
         ./lib/flake-cd.nix
 
