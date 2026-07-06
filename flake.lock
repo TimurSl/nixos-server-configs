@@ -164,11 +164,11 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1783290171,
-        "narHash": "sha256-uvZROt5FiLKJcXJn1x8El00J+kxpKzoWvgqVotvk/lc=",
+        "lastModified": 1783291968,
+        "narHash": "sha256-ahttxT2VOmyuGKZq+1kwzYOpgqTEbDCZZqXPC7SECEM=",
         "ref": "refs/heads/master",
-        "rev": "ad3bd87bb79c104086e3b7de5fedf9dd89df98a9",
-        "revCount": 2,
+        "rev": "a20f27fcbcbf275f36120c87ac51456fe9ace735",
+        "revCount": 4,
         "type": "git",
         "url": "https://codeberg.org/melvi/helpmeerin"
       },
@@ -541,11 +541,11 @@
         "satori-ftp": "satori-ftp"
       },
       "locked": {
-        "lastModified": 1782758959,
-        "narHash": "sha256-49saecGYB/GZpN9Ft1V3B2nmE+5K1XfdGdJ4IteMYZM=",
+        "lastModified": 1783350944,
+        "narHash": "sha256-l5Xj8s1RSi0qJYHXTc/xyo2Ch72x1zuXWXFMLxfRl94=",
         "ref": "refs/heads/master",
-        "rev": "049a8373025cf07bea2252437b746e7a33451bb5",
-        "revCount": 1179,
+        "rev": "5a78f88290a4f2f1fe1fb63e0de4a4dfa48fc149",
+        "revCount": 1180,
         "type": "git",
         "url": "https://codeberg.org/melvi/marisa-declarative-game-host"
       },
