@@ -35,6 +35,6 @@
     ./ttvdropbot.nix
     ./authentik.nix
     ./duneadmin.nix
-    ./erinerin.nix
+#    ./erinerin.nix
   ];
 }
