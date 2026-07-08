@@ -463,11 +463,11 @@
     "larpdhqdotorg": {
       "flake": false,
       "locked": {
-        "lastModified": 1783257484,
-        "narHash": "sha256-TJe605THmsfpHmZlgCO7mnHy0rGtRNpG8TIZrcvpx/g=",
+        "lastModified": 1783503886,
+        "narHash": "sha256-E0CjngCSstcqebHiYQBNsTmX4MrmlsAhlV9tah9RSdI=",
         "ref": "refs/heads/main",
-        "rev": "cc81cc02047039bcfb59ec477f3618a7200c6625",
-        "revCount": 15,
+        "rev": "53244dbe3bf564ccd3629325ebf04e678e15fbc9",
+        "revCount": 17,
         "type": "git",
         "url": "https://codeberg.org/larpdHQ/larpdhqdotorg"
       },
