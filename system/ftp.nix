@@ -4,20 +4,26 @@
   ...
 }: {
   services.proftpd = {
-    port = 21;
     enable = true;
+    port = 21;
+
     package = pkgs.proftpd.overrideAttrs (oldAttrs: {
-      buildInputs = (oldAttrs.buildInputs or []) ++ [pkgs.openssl];
-      configureFlags = (oldAttrs.configureFlags or []) ++ ["--with-modules=mod_tls"];
+      buildInputs = (oldAttrs.buildInputs or []) ++ [ pkgs.openssl ];
+      configureFlags = (oldAttrs.configureFlags or []) ++ [
+        "--with-modules=mod_tls"
+        "--enable-shadow"
+      ];
     });
+
+    passivePorts = {
+      min = 50000;
+      max = 50100;
+    };
+
     globalConfig = {
       extraConfig = ''
         TimeoutIdle 600
-        AuthOrder mod_auth_file.c
-        AuthUserFile /run/proftpd/koishi.passwd
-        AuthGroupFile /run/proftpd/koishi.group
         PersistentPasswd off
-        PassivePorts 40000 40100
       '';
       tls = {
         enable = true;
@@ -38,12 +44,4 @@
     owner = "proftpd";
     mode = "0400";
   };
-
-  networking.firewall.allowedTCPPorts = [21];
-  networking.firewall.allowedTCPPortRanges = [
-    {
-      from = 40000;
-      to = 40100;
-    }
-  ];
 }
