@@ -8,11 +8,13 @@
     port = 21;
 
     package = pkgs.proftpd.overrideAttrs (oldAttrs: {
-      buildInputs = (oldAttrs.buildInputs or []) ++ [ pkgs.openssl ];
-      configureFlags = (oldAttrs.configureFlags or []) ++ [
-        "--with-modules=mod_tls"
-        "--enable-shadow"
-      ];
+      buildInputs = (oldAttrs.buildInputs or []) ++ [pkgs.openssl];
+      configureFlags =
+        (oldAttrs.configureFlags or [])
+        ++ [
+          "--with-modules=mod_tls"
+          "--enable-shadow"
+        ];
     });
 
     passivePorts = {

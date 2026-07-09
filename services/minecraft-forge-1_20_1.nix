@@ -46,6 +46,7 @@ in {
 
     ftp = {
       enable = true;
+      path = "srv/minecraft";
       users = null;
       managePermissions = true;
       mode = "2770";

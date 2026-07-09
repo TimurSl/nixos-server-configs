@@ -39,7 +39,6 @@
   users.groups.koishi = {};
 
   users.users.proftpd.extraGroups = ["shadow"];
-  
 
   services.proftpd = {
     ftpUsers.koishi = {
