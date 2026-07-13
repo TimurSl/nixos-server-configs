@@ -6,7 +6,7 @@
   ...
 }: let
   port = 3001;
-  domain = "docs.larpdhq.org";
+  domain = "docs.larpdev.pro";
   user = "docmost";
   docmost = pkgs.callPackage ../packages/docmost.nix {inherit lib;};
 in {
