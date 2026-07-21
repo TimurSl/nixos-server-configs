@@ -24,6 +24,7 @@
     lore.url = "github:TimurSl/lore-nixxed";
     authentik-nix.url = "github:nix-community/authentik-nix";
     erinerin.url = "git+https://codeberg.org/melvi/helpmeerin";
+    hermes-agent.url = "github:NousResearch/hermes-agent";
   };
 
   outputs = {
@@ -48,6 +49,7 @@
     lore,
     authentik-nix,
     erinerin,
+    hermes-agent,
     ...
   }: let
     system = "x86_64-linux";
@@ -77,6 +79,7 @@
         lore.nixosModules.lore-auth-bridge
         authentik-nix.nixosModules.default
         erinerin.nixosModules.default
+        hermes-agent.nixosModules.default
 
         ./lib/flake-cd.nix
 

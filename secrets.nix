@@ -54,4 +54,5 @@ in {
   "secrets/lore-auth-private.pem.age".publicKeys = groups.all;
   "secrets/lore-auth-jwks.json.age".publicKeys = groups.all;
   "secrets/erinerin.hash.age".publicKeys = groups.all;
+  "secrets/hermes.env.age".publicKeys = groups.all;
 }
