@@ -6,7 +6,7 @@
     environmentFiles = [config.age.secrets."hermes-env".path];
 
     settings = {
-      model = "anthropic/claude-sonnet-4";
+      model = "openai-codex/gpt-5.5";
       display = {
         compact = false;
         personality = "kawaii";
