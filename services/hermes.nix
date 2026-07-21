@@ -4,7 +4,7 @@
     addToSystemPackages = true;
     workingDirectory = "/var/lib/hermes/workspace";
     environmentFiles = [config.age.secrets."hermes-env".path];
-
+    extraDependencyGroups = ["messaging"];
     settings = {
       model = "openai-codex/gpt-5.5";
       display = {
