@@ -3,22 +3,25 @@
   pkgs,
   ...
 }: let
-  forgeVersion = "1.21.1-52.1.16";
-  forgeInstaller = pkgs.fetchurl {
-    url = "https://maven.minecraftforge.net/net/minecraftforge/forge/${forgeVersion}/forge-${forgeVersion}-installer.jar";
-    hash = "sha256-jtqX64VGYhFzBtTpYViYyNdZ+c0op3u5f0N7TJBzXLY=";
+  neoforgeVersion = "21.1.236";
+
+  neoforgeInstaller = pkgs.fetchurl {
+    url = "https://maven.neoforged.net/releases/net/neoforged/neoforge/${neoforgeVersion}/neoforge-${neoforgeVersion}-installer.jar";
+    hash = "PUT_HASH_HERE";
   };
-  forgeServer = pkgs.writeShellApplication {
+
+  neoforgeServer = pkgs.writeShellApplication {
     name = "minecraft-server";
     runtimeInputs = [pkgs.jdk21_headless];
-    text = ''
-      forge_args="libraries/net/minecraftforge/forge/${forgeVersion}/unix_args.txt"
 
-      if [ ! -f "$forge_args" ]; then
-        java -jar ${forgeInstaller} --installServer
+    text = ''
+      neoforge_args="libraries/net/neoforged/neoforge/${neoforgeVersion}/unix_args.txt"
+
+      if [ ! -f "$neoforge_args" ]; then
+        java -jar ${neoforgeInstaller} --installServer
       fi
 
-      exec java "$@" @"$forge_args" nogui
+      exec java "$@" @"$neoforge_args" nogui
     '';
   };
 in {
@@ -54,8 +57,10 @@ in {
     };
 
     settings = {
-      package = forgeServer;
-      jvmOpts = "-Xms32G -Xmx42G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1ReservePercent=20 -XX:G1HeapRegionSize=32m -XX:G1ReservePercent=15 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1";
+      package = neoforgeServer;
+
+      jvmOpts = "-Xms32G -Xmx42G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1ReservePercent=15 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1";
+
       serverProperties = {
         accepts-transfers = false;
         broadcast-console-to-ops = true;
@@ -95,7 +100,7 @@ in {
         level-seed = "";
 
         online-mode = true;
-        white-list = false;
+        white-list = true;
         enforce-whitelist = false;
         max-players = 17;
 
