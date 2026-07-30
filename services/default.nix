@@ -37,6 +37,6 @@
     ./authentik.nix
     ./duneadmin.nix
     ./hermes.nix
-    #    ./erinerin.nix
+    ./erinerin.nix
   ];
 }

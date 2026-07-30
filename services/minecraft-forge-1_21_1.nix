@@ -7,7 +7,7 @@
 
   neoforgeInstaller = pkgs.fetchurl {
     url = "https://maven.neoforged.net/releases/net/neoforged/neoforge/${neoforgeVersion}/neoforge-${neoforgeVersion}-installer.jar";
-    hash = "1kx5ylkv0cz8ap52g7j3dpxbgipmqvz1cwk179hw3nkpcm9r30yj";
+    hash = "sha256-0oORU2V32sFhOmFyFv7G9ca3+m1DnifKVegzsCf1pc8=";
   };
 
   neoforgeServer = pkgs.writeShellApplication {
