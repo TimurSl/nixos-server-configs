@@ -10,7 +10,7 @@
     ./p4.nix
     ./beszel.nix
     ./larpfm.nix
-    #    ./teamspeak.nix
+    ./teamspeak.nix
     ./syncthing.nix
     ./netbirdclient.nix
     ./static.nix
