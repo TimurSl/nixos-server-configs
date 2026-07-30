@@ -8,7 +8,7 @@
     name = "teamspeak6-server";
     src = pkgs.fetchurl {
       url = "https://github.com/teamspeak/teamspeak6-server/releases/download/${version}/teamspeak6-server-linux-amd64.tar.xz";
-      sha256 = "161gzfqynj98kkms6983sv9dhw89fv9brvf9fkzh1qvmsnvikby1";
+      sha256 = "v9lbRuOwU0dSm0U7aRQG4XFWfasH8HTYMHZxXztsuNM=";
     };
 
     sourceRoot = ".";
