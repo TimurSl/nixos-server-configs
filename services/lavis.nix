@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   lavis,
   ...
 }: let
@@ -26,6 +27,10 @@ in {
       }
     ];
   };
+
+  users.users.${luser} = lib.systemUser.mkSystemUser luser {};
+  users.groups.${lgroup} = {};
+
   age.secrets."lavis-env" = {
     file = ../secrets/lavis.env.age;
     owner = luser;
