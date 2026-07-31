@@ -10,6 +10,7 @@ in {
     enable = true;
     user = luser;
     group = lgroup;
+    home = "/var/lib/lavis";
     credentialsEnvironmentFile = config.age.secrets."lavis-env".path;
     fastfetchProfile = {
       version = 1;
