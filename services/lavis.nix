@@ -1,4 +1,8 @@
-{config, ...}: let
+{
+  config,
+  inputs,
+  ...
+}: let
   luser = "lavis";
   lgroup = "lavis";
 in {
@@ -16,7 +20,7 @@ in {
     extensions = [
       {
         id = "gaf";
-        package = lavis.packages.x86_64-linux.lavis-extension-gaf;
+        package = inputs.lavis.packages.x86_64-linux.lavis-extension-gaf;
         enable = true;
       }
     ];
@@ -24,7 +28,7 @@ in {
   age.secrets."lavis-env" = {
     file = ../secrets/lavis.env.age;
     owner = luser;
-    group = lgroup; 
+    group = lgroup;
     mode = "0400";
   };
 }
