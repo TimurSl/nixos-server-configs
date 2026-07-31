@@ -25,6 +25,7 @@
     authentik-nix.url = "github:nix-community/authentik-nix";
     erinerin.url = "git+https://codeberg.org/melvi/helpmeerin";
     hermes-agent.url = "github:NousResearch/hermes-agent";
+    lavis.url = "github:zumuvik/lavis";
   };
 
   outputs = {
@@ -50,6 +51,7 @@
     authentik-nix,
     erinerin,
     hermes-agent,
+    lavis,
     ...
   }: let
     system = "x86_64-linux";
@@ -80,6 +82,7 @@
         authentik-nix.nixosModules.default
         erinerin.nixosModules.default
         hermes-agent.nixosModules.default
+        lavis.nixosModules.default
 
         ./lib/flake-cd.nix
 
