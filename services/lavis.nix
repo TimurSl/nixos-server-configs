@@ -1,6 +1,6 @@
 {
   config,
-  inputs,
+  lavis,
   ...
 }: let
   luser = "lavis";
@@ -20,7 +20,7 @@ in {
     extensions = [
       {
         id = "gaf";
-        package = inputs.lavis.packages.x86_64-linux.lavis-extension-gaf;
+        package = lavis.packages.x86_64-linux.lavis-extension-gaf;
         enable = true;
       }
     ];
