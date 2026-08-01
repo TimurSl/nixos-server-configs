@@ -149,6 +149,9 @@
     cp /srv/files/server-icon.png ${dataDir}/server-icon.png
 
     chown -R --reference=${dataDir} ${dataDir}/mods ${dataDir}/config ${dataDir}/defaultconfigs ${dataDir}/kubejs ${dataDir}/tacz ${dataDir}/server-icon.png
+    find ${dataDir}/config ${dataDir}/defaultconfigs ${dataDir}/kubejs ${dataDir}/tacz -type d -exec chmod u+rwx,g+rwx {} +
+    find ${dataDir}/config ${dataDir}/defaultconfigs ${dataDir}/kubejs ${dataDir}/tacz -type f -exec chmod u+rw,g+rw {} +
+    chmod u+rw,g+rw ${dataDir}/server-icon.png
   '';
 in {
   systemd.tmpfiles.rules = [
