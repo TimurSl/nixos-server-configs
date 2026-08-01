@@ -1,11 +1,43 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }: let
   packVersion = "0.13.6";
   forgeVersion = "1.20.1-47.4.13";
   dataDir = "/srv/minecraft/tfg-modern";
+  iconsDir = "${dataDir}-icons";
+
+  motds = [
+    "Генсокийская дрочка ТФГ"
+    "Я все равно знаю что это никто не читает"
+    "Арирал сиске"
+    "Светлана пойдем на скамейку"
+    "ГТНХ Поставьте"
+    "Махито любит ГТНХ больше чем свою родную мать"
+    "СОЛЬ"
+    "В генсокё живем ебаный рот"
+    "Каппы инженеры Генсокё"
+    "Капитан Тимо на посту!"
+    "РЫБА НЕ МЯСО"
+    "Когда нибудь и НекоМоки зайдет на сервер..."
+    "НЕ ХВАТАЕТ МАНЫ!"
+    "Мукью!"
+    "FUNKY!"
+    "Мариса опять украла все редстоуны"
+    "Рейму требует дань железом"
+    "Пачули не хватает кислорода в шахте"
+    "Юкари открыла разлом прямо в доменной печи"
+    "Сакуя остановила тикрейт"
+    "Чирно посчитала пар до девяти"
+    "Койши уже была у тебя на базе"
+    "Сувако благословила этот чанкер"
+    "Тенши уронила небо на карьер"
+    "Ая принесла новости быстрее сервера"
+  ];
+
+  motdFile = pkgs.writeText "tfg-modern-motds.txt" (lib.concatStringsSep "\n" motds + "\n");
 
   packSrc = pkgs.fetchFromGitHub {
     owner = "TerraFirmaGreg-Team";
@@ -142,19 +174,54 @@
       cp -R "$item" "${dataDir}/config/"
     done
 
-    if [ ! -r /srv/files/server-icon.png ]; then
-      echo "Missing readable /srv/files/server-icon.png" >&2
-      exit 1
-    fi
-    cp /srv/files/server-icon.png ${dataDir}/server-icon.png
-
-    chown -R --reference=${dataDir} ${dataDir}/mods ${dataDir}/config ${dataDir}/defaultconfigs ${dataDir}/kubejs ${dataDir}/tacz ${dataDir}/server-icon.png
+    chown -R --reference=${dataDir} ${dataDir}/mods ${dataDir}/config ${dataDir}/defaultconfigs ${dataDir}/kubejs ${dataDir}/tacz
     find ${dataDir}/config ${dataDir}/defaultconfigs ${dataDir}/kubejs ${dataDir}/tacz -type d -exec chmod u+rwx,g+rwx {} +
     find ${dataDir}/config ${dataDir}/defaultconfigs ${dataDir}/kubejs ${dataDir}/tacz -type f -exec chmod u+rw,g+rw {} +
-    chmod u+rw,g+rw ${dataDir}/server-icon.png
   '';
+
+  rotateBranding = pkgs.writeShellApplication {
+    name = "rotate-tfg-modern-branding";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.findutils
+      pkgs.gnugrep
+      pkgs.gnused
+    ];
+    text = ''
+      set -euo pipefail
+
+      motd="$(shuf -n 1 ${motdFile})"
+      if [ -z "$motd" ]; then
+        echo "Missing MOTD in ${motdFile}" >&2
+        exit 1
+      fi
+
+      if [ ! -f server.properties ]; then
+        echo "Missing server.properties in ${dataDir}" >&2
+        exit 1
+      fi
+
+      escaped_motd="$(printf '%s\n' "$motd" | sed 's/[\/&]/\\&/g')"
+      if grep -q '^motd=' server.properties; then
+        sed -i "s/^motd=.*/motd=$escaped_motd/" server.properties
+      else
+        printf '\nmotd=%s\n' "$motd" >> server.properties
+      fi
+
+      mapfile -d "" icons < <(find ${iconsDir} -maxdepth 1 -type f -iname '*.png' -readable -print0)
+      if [ "''${#icons[@]}" -eq 0 ]; then
+        echo "Missing readable PNG server icons in ${iconsDir}" >&2
+        exit 1
+      fi
+
+      icon_index="$(shuf -i "0-$((''${#icons[@]} - 1))" -n 1)"
+      cp "''${icons[$icon_index]}" server-icon.png
+      chmod u+rw,g+rw server-icon.png
+    '';
+  };
 in {
   systemd.tmpfiles.rules = [
+    "d ${iconsDir} 2770 minecraft mdgh-server-tfg-modern - -"
     "R /srv/minecraft/forge1211/backups - - - - -"
     "R /srv/minecraft/forge1211/logs - - - - -"
     "R /srv/minecraft/forge1211/crash-reports - - - - -"
@@ -243,5 +310,27 @@ in {
     extraServiceConfig.ExecStartPre = [
       "+${pkgs.bash}/bin/bash ${syncPack}"
     ];
+  };
+
+  systemd.services."minecraft-server-tfg-modern".serviceConfig.ExecStartPre = lib.mkAfter [
+    "${rotateBranding}/bin/rotate-tfg-modern-branding"
+  ];
+
+  systemd.services.restart-tfg-modern = {
+    description = "Restart TerraFirmaGreg Modern Minecraft server";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.systemd}/bin/systemctl restart minecraft-server-tfg-modern.service";
+    };
+  };
+
+  systemd.timers.restart-tfg-modern = {
+    description = "Daily TerraFirmaGreg Modern Minecraft server restart";
+    wantedBy = ["timers.target"];
+    timerConfig = {
+      OnCalendar = "*-*-* 04:00:00";
+      Persistent = true;
+      Unit = "restart-tfg-modern.service";
+    };
   };
 }
