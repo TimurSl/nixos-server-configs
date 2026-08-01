@@ -223,7 +223,7 @@ in {
         simulation-distance = 6;
 
         level-name = "world";
-        level-type = "minecraft:normal";
+        level-type = "tfc:overworld";
         generate-structures = true;
 
         spawn-monsters = true;
