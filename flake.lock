@@ -666,11 +666,11 @@
         "nixpkgs": "nixpkgs_16"
       },
       "locked": {
-        "lastModified": 1785738617,
-        "narHash": "sha256-fJR8WRaDs34wTrPAqVrKeKQR+Ef+yBIFwRkYtwvFNTg=",
+        "lastModified": 1785739659,
+        "narHash": "sha256-D+sB9YtBfvm8zGkDgeFkIopHDKU3j5tELzAwoaySO5Y=",
         "ref": "refs/heads/master",
-        "rev": "d638d999a3517bd72c095587b4621bf9be2852c3",
-        "revCount": 6,
+        "rev": "cbf6810d5fddff4dba88d5a8743cc4e2abd9e617",
+        "revCount": 7,
         "type": "git",
         "url": "https://codeberg.org/melvi/gooood-morning-night-city-bot"
       },
