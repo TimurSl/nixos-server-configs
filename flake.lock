@@ -561,11 +561,11 @@
         "nixpkgs": "nixpkgs_11"
       },
       "locked": {
-        "lastModified": 1785791368,
-        "narHash": "sha256-angU1RJ51h4Ljsx60UQElR7nicxEUAOjqbjyGsDxvMw=",
+        "lastModified": 1785792242,
+        "narHash": "sha256-0lzBwN7kQ9Byy4/YkpTNbK12pmVdE9krGAq5kCOiMG4=",
         "owner": "TimurSl",
         "repo": "lavis-nix",
-        "rev": "72a64f6654a30ab9526658ec73c5ca696e968c93",
+        "rev": "4f25324a5a5b2c3343d31603333e5c46d4bebb7c",
         "type": "github"
       },
       "original": {

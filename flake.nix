@@ -25,7 +25,7 @@
     authentik-nix.url = "github:nix-community/authentik-nix";
     erinerin.url = "git+https://codeberg.org/melvi/helpmeerin";
     hermes-agent.url = "github:NousResearch/hermes-agent";
-    lavis.url = "github:TimurSl/lavis-nix";
+    lavis.url = "github:zumuvik/lavis";
     newsbot.url =
       "git+https://codeberg.org/melvi/gooood-morning-night-city-bot";
   };

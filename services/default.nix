@@ -39,6 +39,6 @@
     ./hermes.nix
     ./erinerin.nix
     ./newsbot.nix
-    #    ./lavis.nix
+    ./lavis.nix
   ];
 }
