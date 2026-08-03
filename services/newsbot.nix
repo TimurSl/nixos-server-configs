@@ -11,16 +11,7 @@
 
   services.newsbot = {
     enable = true;
-    package = newsbot.packages.${pkgs.system}.default.overrideAttrs (old: let
-      oldPostPatch = old.postPatch or "";
-    in {
-      patches = (old.patches or []) ++ [./newsbot-fixes.patch];
-      postPatch = oldPostPatch + ''
-        substituteInPlace src/newsbot/app.py \
-          --replace-fail '__import__("zoneinfo").zoneinfo.ZoneInfo' \
-                         '__import__("zoneinfo").ZoneInfo'
-      '';
-    });
+    package = newsbot.packages.${pkgs.system}.default;
     codexPackage = pkgs.codex;
     environmentFile = config.age.secrets."newsbot-env".path;
 
