@@ -24,12 +24,17 @@
         model = "gpt-5.6-luna-low";
       };
 
+      providers.openai = {
+        kind = "openai_compatible";
+        model = "gpt-5-nano";
+      };
+
       groups = [
         {
           sourceChatId = -1003086348774;
           targetChatId = -1003086348774;
           targetThreadId = null;
-          providerChain = ["codex"];
+          providerChain = ["openai" "codex"];
           language = "ru";
           timeZone = "Europe/Kyiv";
           publishTime = "09:00";
