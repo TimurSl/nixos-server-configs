@@ -1,4 +1,9 @@
-{config, pkgs, ...}: {
+{
+  config,
+  newsbot,
+  pkgs,
+  ...
+}: {
   age.secrets."newsbot-env" = {
     file = ../secrets/newsbot.env.age;
     mode = "0400";
@@ -6,6 +11,15 @@
 
   services.newsbot = {
     enable = true;
+    package = newsbot.packages.${pkgs.system}.default.overrideAttrs (old: let
+      oldPostPatch = old.postPatch or "";
+    in {
+      postPatch = oldPostPatch + ''
+        substituteInPlace src/newsbot/app.py \
+          --replace-fail '__import__("zoneinfo").zoneinfo.ZoneInfo' \
+                         '__import__("zoneinfo").ZoneInfo'
+      '';
+    });
     codexPackage = pkgs.codex;
     environmentFile = config.age.secrets."newsbot-env".path;
 
