@@ -25,7 +25,7 @@
     environmentFile = config.age.secrets."newsbot-env".path;
 
     settings = {
-      adminUserIds = [123456789];
+      adminUserIds = [999034568];
       retentionDays = 30;
 
       providers.codex = {
