@@ -26,6 +26,8 @@
     erinerin.url = "git+https://codeberg.org/melvi/helpmeerin";
     hermes-agent.url = "github:NousResearch/hermes-agent";
     lavis.url = "github:zumuvik/lavis";
+    newsbot.url =
+      "git+https://codeberg.org/melvi/gooood-morning-night-city-bot";
   };
 
   outputs = {
@@ -52,6 +54,7 @@
     erinerin,
     hermes-agent,
     lavis,
+    newsbot,
     ...
   }: let
     system = "x86_64-linux";
@@ -83,6 +86,7 @@
         erinerin.nixosModules.default
         hermes-agent.nixosModules.default
         lavis.nixosModules.default
+        newsbot.nixosModules.default
 
         ./lib/flake-cd.nix
 

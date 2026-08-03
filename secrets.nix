@@ -56,4 +56,5 @@ in {
   "secrets/erinerin.hash.age".publicKeys = groups.all;
   "secrets/hermes.env.age".publicKeys = groups.all;
   "secrets/lavis.env.age".publicKeys = groups.all;
+  "secrets/newsbot.env.age".publicKeys = groups.all;
 }

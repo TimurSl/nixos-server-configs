@@ -38,6 +38,7 @@
     ./duneadmin.nix
     ./hermes.nix
     ./erinerin.nix
+    ./newsbot.nix
     #    ./lavis.nix
   ];
 }
