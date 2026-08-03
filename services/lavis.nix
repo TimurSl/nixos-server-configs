@@ -9,7 +9,6 @@
 in {
   services.lavis = {
     enable = true;
-    package = lavis.packages.${pkgs.system}.default;
     user = luser;
     group = lgroup;
     home = "/var/lib/lavis";
