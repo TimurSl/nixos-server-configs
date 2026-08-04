@@ -561,11 +561,11 @@
         "nixpkgs": "nixpkgs_11"
       },
       "locked": {
-        "lastModified": 1785852844,
-        "narHash": "sha256-nEXeQBK9wR3pJPSvCOnYboA1mVrbpQ9bndD3U/c1zW8=",
+        "lastModified": 1785870170,
+        "narHash": "sha256-GKnX01awHa5xsbtlWGf2Hb3QkTHjgCC1NLX0S49YNp4=",
         "owner": "TimurSl",
         "repo": "lavis-nix",
-        "rev": "facf47622061f7090a43012b78328d26a9e70b81",
+        "rev": "ebf8416c3c98170312c6176b99dca939f1af8074",
         "type": "github"
       },
       "original": {
@@ -666,11 +666,11 @@
         "nixpkgs": "nixpkgs_16"
       },
       "locked": {
-        "lastModified": 1785852828,
-        "narHash": "sha256-j76avO8rq/vI2Roz30Mio8C0VrwJ53eCJ1FmDW6oQ4o=",
+        "lastModified": 1785869495,
+        "narHash": "sha256-cZmENiNMmyR5j9hg0TlJ/lu+dY3mY0l0kXtaxtunEUw=",
         "ref": "refs/heads/master",
-        "rev": "067e81b022706a4500fae4302f18d0c918248140",
-        "revCount": 25,
+        "rev": "f1d85128353641c1b66ea1f0375d4055c73f9a0f",
+        "revCount": 26,
         "type": "git",
         "url": "https://codeberg.org/melvi/gooood-morning-night-city-bot"
       },
