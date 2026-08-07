@@ -35,6 +35,10 @@ in {
     }
   ];
 
+  networking.firewall.allowedUDPPorts = [
+  	24454
+  ];
+
   networking.firewall.extraInputRules = ''
     tcp dport 25565 ct state new log prefix "MC_CONNECT: " level info
     tcp dport 25565 ip saddr { ${lib.concatStringsSep ", " blockedMinecraftIPs} } reject with tcp reset
