@@ -106,7 +106,7 @@
 
   forgeServer = pkgs.writeShellApplication {
     name = "minecraft-server";
-    runtimeInputs = [pkgs.jdk17_headless];
+    runtimeInputs = [pkgs.jdk21_headless];
     text = ''
       forge_args="libraries/net/minecraftforge/forge/${forgeVersion}/unix_args.txt"
 
