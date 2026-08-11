@@ -245,7 +245,7 @@ in {
     };
 
     backups = {
-      enable = true;
+      enable = false;
       schedule = "*-*-* *:00:00";
       keepCount = 5;
       includes = ["world" "config" "defaultconfigs" "kubejs" "server.properties" "whitelist.json" "ops.json"];
