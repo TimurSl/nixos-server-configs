@@ -28,6 +28,7 @@
     lavis.url = "github:TimurSl/lavis-nix";
     newsbot.url = "git+https://codeberg.org/melvi/gooood-morning-night-city-bot";
     patchouli.url = "git+https://codeberg.org/melvi/patchouli-deployment";
+    lavis-extensions.url = "github:TimurSl/lavis-extensions";
   };
 
   outputs = {
@@ -56,6 +57,7 @@
     lavis,
     newsbot,
     patchouli,
+    lavis-extensions,
     ...
   }: let
     system = "x86_64-linux";
@@ -114,7 +116,7 @@
         ./configuration.nix
       ];
       specialArgs = {
-        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot;
+        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot lavis-extensions;
         lib = nixpkgs.lib // {inherit (customLib) nginx sshKeys systemUser;};
       };
     };

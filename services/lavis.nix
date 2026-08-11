@@ -2,6 +2,7 @@
   config,
   lib,
   lavis,
+  lavis-extensions,
   ...
 }: let
   luser = "lavis";
@@ -23,6 +24,11 @@ in {
       {
         id = "gaf";
         package = lavis.packages.x86_64-linux.lavis-extension-gaf;
+        enable = true;
+      }
+      {
+        id = "counter";
+        package = lavis-extensions.packages.${pkgs.system}.counter;
         enable = true;
       }
     ];
