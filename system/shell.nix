@@ -56,8 +56,8 @@
 
         (
           while true; do
-            sudo -n true || exit
-            sleep 60
+            sudo -n -v || exit
+            sleep 15
           done
         ) &
         local sudo_keepalive_pid=$!
