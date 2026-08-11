@@ -46,6 +46,39 @@
         '
       }
 
+      latenrs() {
+        sudo -v || return $?
+
+        local log_dir="$HOME/.cache/latenrs"
+        local log_file
+        mkdir -p "$log_dir"
+        log_file="$log_dir/$(date +%Y%m%d-%H%M%S).log"
+
+        (
+          while true; do
+            sudo -n true || exit
+            sleep 60
+          done
+        ) &
+        local sudo_keepalive_pid=$!
+
+        (
+          nh os switch >"$log_file" 2>&1
+          local status=$?
+          kill "$sudo_keepalive_pid" >/dev/null 2>&1 || true
+          exit "$status"
+        ) &
+
+        local pid=$!
+        disown "$pid"
+        disown "$sudo_keepalive_pid"
+
+        echo "started nh os switch in background"
+        echo "pid: $pid"
+        echo "log: $log_file"
+        echo "watch: tail -f $log_file"
+      }
+
       _systemd_unit_completion() {
         local cur
         cur="''${COMP_WORDS[COMP_CWORD]}"
