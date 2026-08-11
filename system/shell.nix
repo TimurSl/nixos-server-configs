@@ -77,8 +77,8 @@
 
               local clean_tail
               clean_tail="$(${pkgs.coreutils}/bin/tail -n 80 "$log_file" 2>/dev/null \
-                | ${pkgs.perl}/bin/perl -pe 's/\e\][^\a]*(\a|\e\\)//g; s/\e\[[0-?]*[ -\/]*[@-~]//g; s/\r/\n/g' \
-                | ${pkgs.gnused}/bin/sed -E 's/[[:cntrl:]]//g; /^[[:space:]]*$/d' \
+                | ${pkgs.perl}/bin/perl -pe 's/\e\][^\a]*(\a|\e\\)//g; s/\e\[[0-?]*[ -\/]*[@-~]//g; s/\[[0-?]*[ -\/]*[@-~]//g; s/\r/\n/g' \
+                | ${pkgs.gnused}/bin/sed -E 's/[[:cntrl:]]//g; s/[[:space:]]+/ /g; s/^ //; s/ $//; /^[[:space:]]*$/d' \
                 | ${pkgs.coreutils}/bin/tail -n 35)"
 
               local message
