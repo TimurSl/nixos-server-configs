@@ -15,6 +15,12 @@
     gpl = "git pull";
     gl = "git log --oneline --graph --decorate | nl";
     lines = "cloc --exclude-dir=.git .";
+    psg = "sudo ps auxww | rg";
+    pg = "pgrep -af";
+    dfh = "df -h";
+    duh = "du -h --max-depth=1";
+    dus = "du -sh";
+    mem = "free -h";
     cd = "z";
     ls = "eza -la -T -L 1";
     lsd = "eza -la -T -L 2";
