@@ -58,6 +58,71 @@
               '
             }
 
+            _latenrs_telegram_notify() {
+              local status="$1"
+              local log_file="$2"
+              local token_file="${config.age.secrets."latenrs-telegram-token".path}"
+              local token
+              local outcome="failed"
+
+              if [[ "$status" = 0 ]]; then
+                outcome="succeeded"
+              fi
+
+              token="$(sudo ${pkgs.coreutils}/bin/cat "$token_file" 2>/dev/null || true)"
+              if [[ -z "$token" ]]; then
+                echo "latenrs telegram: token secret is empty or unreadable: $token_file"
+                return 1
+              fi
+
+              local message
+              message="latenrs: nh os switch $outcome (exit $status)
+      host: $(${pkgs.nettools}/bin/hostname)
+      log: $log_file
+
+      last log lines:
+      $(${pkgs.coreutils}/bin/tail -n 35 "$log_file" 2>/dev/null)"
+
+              local curl_config response_file http_code curl_status
+              curl_config="$(${pkgs.coreutils}/bin/mktemp)" || return 1
+              response_file="$(${pkgs.coreutils}/bin/mktemp)" || {
+                ${pkgs.coreutils}/bin/rm -f "$curl_config"
+                return 1
+              }
+              ${pkgs.coreutils}/bin/chmod 600 "$curl_config" "$response_file"
+              printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$token" >"$curl_config"
+
+              http_code="$(${pkgs.curl}/bin/curl --silent --show-error \
+                --config "$curl_config" \
+                --request POST \
+                --data-urlencode "chat_id=999034568" \
+                --data-urlencode "text=$message" \
+                --output "$response_file" \
+                --write-out '%{http_code}' 2>&1)"
+              curl_status=$?
+              ${pkgs.coreutils}/bin/rm -f "$curl_config"
+
+              if [[ "$curl_status" -ne 0 || ! "$http_code" =~ ^2 ]]; then
+                echo "latenrs telegram: send failed (curl=$curl_status, http=$http_code)"
+                ${pkgs.coreutils}/bin/cat "$response_file" 2>/dev/null || true
+                ${pkgs.coreutils}/bin/rm -f "$response_file"
+                return 1
+              fi
+
+              ${pkgs.coreutils}/bin/rm -f "$response_file"
+              echo "latenrs telegram: notification sent"
+            }
+
+            latenrs-notify-test() {
+              local log_file
+              log_file="$(${pkgs.coreutils}/bin/mktemp)" || return 1
+              printf 'manual latenrs Telegram notification test\n' >"$log_file"
+              _latenrs_telegram_notify 0 "$log_file"
+              local status=$?
+              ${pkgs.coreutils}/bin/rm -f "$log_file"
+              return "$status"
+            }
+
             latenrs() {
               sudo -v || return $?
 
@@ -74,48 +139,11 @@
               ) &
               local sudo_keepalive_pid=$!
 
-              _latenrs_notify() {
-                local status="$1"
-                local token_file="${config.age.secrets."latenrs-telegram-token".path}"
-                local token
-                local outcome="failed"
-
-                if [[ "$status" = 0 ]]; then
-                  outcome="succeeded"
-                fi
-
-                token="$(sudo ${pkgs.coreutils}/bin/cat "$token_file" 2>/dev/null || true)"
-                if [[ -z "$token" ]]; then
-                  return 0
-                fi
-
-                local message
-                message="latenrs: nh os switch $outcome (exit $status)
-      host: $(${pkgs.nettools}/bin/hostname)
-      log: $log_file
-
-      last log lines:
-      $(${pkgs.coreutils}/bin/tail -n 35 "$log_file" 2>/dev/null)"
-
-                local curl_config
-                curl_config="$(${pkgs.coreutils}/bin/mktemp)" || return 0
-                ${pkgs.coreutils}/bin/chmod 600 "$curl_config"
-                printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$token" >"$curl_config"
-
-                ${pkgs.curl}/bin/curl --silent --show-error --fail \
-                  --config "$curl_config" \
-                  --request POST \
-                  --data-urlencode "chat_id=999034568" \
-                  --data-urlencode "text=$message" \
-                  >/dev/null || true
-                ${pkgs.coreutils}/bin/rm -f "$curl_config"
-              }
-
               (
                 nh os switch >"$log_file" 2>&1
                 local status=$?
                 kill "$sudo_keepalive_pid" >/dev/null 2>&1 || true
-                _latenrs_notify "$status"
+                _latenrs_telegram_notify "$status" "$log_file" >>"$log_file" 2>&1 || true
                 exit "$status"
               ) &
 
