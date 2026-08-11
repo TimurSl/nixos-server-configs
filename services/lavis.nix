@@ -3,6 +3,7 @@
   lib,
   lavis,
   lavis-extensions,
+  pkgs,
   ...
 }: let
   luser = "lavis";
