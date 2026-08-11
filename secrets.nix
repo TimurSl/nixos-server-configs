@@ -57,4 +57,5 @@ in {
   "secrets/hermes.env.age".publicKeys = groups.all;
   "secrets/lavis.env.age".publicKeys = groups.all;
   "secrets/newsbot.env.age".publicKeys = groups.all;
+  "secrets/patchouli-newsbot.token.age".publicKeys = groups.all;
 }

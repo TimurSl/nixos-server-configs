@@ -9,6 +9,13 @@
     mode = "0400";
   };
 
+  # The encrypted file is intentionally managed separately; no token value is
+  # stored in this Nix module.
+  age.secrets."patchouli-newsbot-token" = {
+    file = ../secrets/patchouli-newsbot.token.age;
+    mode = "0400";
+  };
+
   services.newsbot = {
     enable = true;
     package = newsbot.packages.${pkgs.system}.default;
@@ -54,6 +61,31 @@
         }
 
       ];
+    };
+  };
+
+  services.patchouli = {
+    enable = true;
+
+    instances.newsbot = {
+      flakePath = "/etc/nixos";
+      flakeRef = "/etc/nixos#pussy";
+      user = "root";
+      inputs = ["newsbot"];
+      dates = "daily";
+      push = false;
+    };
+
+    webhook = {
+      enable = true;
+      host = "127.0.0.1";
+      port = 8788;
+      path = "/patchouli";
+
+      projects.newsbot = {
+        tokenFile = config.age.secrets."patchouli-newsbot-token".path;
+        instance = "newsbot";
+      };
     };
   };
 }

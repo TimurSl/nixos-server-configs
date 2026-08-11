@@ -1090,6 +1090,21 @@
         "type": "github"
       }
     },
+    "patchouli": {
+      "locked": {
+        "lastModified": 1784571284,
+        "narHash": "sha256-Zfckf572sy+LPc6MBtZSjgK1iS2LDbVGIR9x+ZwiLq0=",
+        "ref": "refs/heads/master",
+        "rev": "7c280fb6680de873f9672f0e02da4758a1c8d843",
+        "revCount": 5,
+        "type": "git",
+        "url": "https://codeberg.org/melvi/patchouli-deployment"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://codeberg.org/melvi/patchouli-deployment"
+      }
+    },
     "poctik-bot": {
       "inputs": {
         "nixpkgs": "nixpkgs_18"
@@ -1245,6 +1260,7 @@
         "mdgh": "mdgh",
         "newsbot": "newsbot",
         "nixpkgs": "nixpkgs_17",
+        "patchouli": "patchouli",
         "poctik-bot": "poctik-bot",
         "proftpd-flake": "proftpd-flake",
         "shulte-game": "shulte-game",

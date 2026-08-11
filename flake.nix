@@ -27,6 +27,7 @@
     hermes-agent.url = "github:NousResearch/hermes-agent";
     lavis.url = "github:TimurSl/lavis-nix";
     newsbot.url = "git+https://codeberg.org/melvi/gooood-morning-night-city-bot";
+    patchouli.url = "git+https://codeberg.org/melvi/patchouli-deployment";
   };
 
   outputs = {
@@ -54,6 +55,7 @@
     hermes-agent,
     lavis,
     newsbot,
+    patchouli,
     ...
   }: let
     system = "x86_64-linux";
@@ -86,6 +88,7 @@
         hermes-agent.nixosModules.default
         lavis.nixosModules.default
         newsbot.nixosModules.default
+        patchouli.nixosModules.default
 
         ./lib/flake-cd.nix
 
