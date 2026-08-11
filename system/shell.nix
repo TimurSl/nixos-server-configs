@@ -150,7 +150,7 @@
               local sudo_keepalive_pid=$!
 
               (
-                nh os switch 2>&1 | _latenrs_clean_output >"$log_file"
+                nh os switch --no-nom --log-format raw -d never 2>&1 | _latenrs_clean_output >"$log_file"
                 local status=''${PIPESTATUS[0]}
                 kill "$sudo_keepalive_pid" >/dev/null 2>&1 || true
                 _latenrs_telegram_notify "$status" "$log_file" >>"$log_file" 2>&1 || true
