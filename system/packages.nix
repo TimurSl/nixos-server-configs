@@ -6,6 +6,7 @@
 }: {
   environment.systemPackages = with pkgs; [
     vim
+    micro
     wget
     curl
     fastfetch
