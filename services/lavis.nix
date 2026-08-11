@@ -25,11 +25,6 @@ in {
         package = lavis.packages.x86_64-linux.lavis-extension-gaf;
         enable = true;
       }
-      {
-        id = "counter";
-        package = lavis.packages.x86_64-linux.lavis-extension-counter;
-        enable = true;
-      }
     ];
   };
 

@@ -37,7 +37,7 @@ in {
   ];
 
   networking.firewall.allowedUDPPorts = [
-  	24454
+    24454
   ];
 
   networking.firewall.extraInputRules = ''
