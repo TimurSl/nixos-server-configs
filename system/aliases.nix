@@ -6,6 +6,7 @@
     sc = "sudo systemctl";
     sst = "sudo systemctl status";
     sre = "sudo systemctl restart";
+    slu = "systemctl list-units | rg";
     slogf = "journalctl -fu";
     gs = "git status";
     ga = "git add .";
