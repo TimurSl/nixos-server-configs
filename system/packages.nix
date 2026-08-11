@@ -15,5 +15,34 @@
     zoxide
     eza
     cloc
+    btop
+    htop
+    iotop
+    iftop
+    nethogs
+    duf
+    dust
+    ncdu
+    smartmontools
+    doggo
+    dnsutils
+    mtr
+    tcpdump
+    nmap
+    httpie
+    lnav
+    jq
+    yq
+    bat
+    delta
+    lsof
+    strace
+    file
+    whois
+    fzf
+    tmux
+    fd
+    unzip
+    p7zip
   ];
 }
