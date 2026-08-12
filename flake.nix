@@ -29,6 +29,7 @@
     newsbot.url = "git+https://codeberg.org/melvi/gooood-morning-night-city-bot";
     patchouli.url = "git+https://codeberg.org/melvi/patchouli-deployment";
     lavis-extensions.url = "github:TimurSl/lavis-extensions";
+    hartmanns-youkai-girl-bot.url = "git+ssh://git@codeberg.org/melvi/hartmanns-youkai-girl-bot.git";
   };
 
   outputs = {
@@ -58,6 +59,7 @@
     newsbot,
     patchouli,
     lavis-extensions,
+    hartmanns-youkai-girl-bot,
     ...
   }: let
     system = "x86_64-linux";
@@ -91,6 +93,7 @@
         lavis.nixosModules.default
         newsbot.nixosModules.default
         patchouli.nixosModules.default
+        hartmanns-youkai-girl-bot.nixosModules.default
 
         ./lib/flake-cd.nix
 
