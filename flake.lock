@@ -979,6 +979,22 @@
     },
     "nixpkgs_22": {
       "locked": {
+        "lastModified": 1786384358,
+        "narHash": "sha256-RzPPiWeUtuvymnpuEWsdtzli5w4kjZs49FqEs3/1u+I=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "2fcb964de67fcf60b43471c55d5d99e61a9ccb5a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_23": {
+      "locked": {
         "lastModified": 1778869304,
         "narHash": "sha256-30sZNZoA1cqF5JNO9fVX+wgiQYjB7HJqqJ4ztCDeBZE=",
         "owner": "NixOS",
@@ -993,7 +1009,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_23": {
+    "nixpkgs_24": {
       "locked": {
         "lastModified": 1781074563,
         "narHash": "sha256-md8WlXOlfnIeHeOScMTTHFyf2d6iaTwPl2apR5EQ3P4=",
@@ -1009,7 +1025,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_24": {
+    "nixpkgs_25": {
       "locked": {
         "lastModified": 1780243769,
         "narHash": "sha256-x5UQuRsH3MqI0U9afaXSNqzTPSeZlRLvFAav2Ux1pNw=",
@@ -1333,6 +1349,7 @@
         "patchouli": "patchouli",
         "poctik-bot": "poctik-bot",
         "proftpd-flake": "proftpd-flake",
+        "satori-komeji-fraud-bot": "satori-komeji-fraud-bot",
         "shulte-game": "shulte-game",
         "telegram-automation-bot": "telegram-automation-bot",
         "ttvdropbot": "ttvdropbot",
@@ -1358,6 +1375,24 @@
       "original": {
         "type": "git",
         "url": "https://codeberg.org/melvi/satori-ftp"
+      }
+    },
+    "satori-komeji-fraud-bot": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_22"
+      },
+      "locked": {
+        "lastModified": 1786546574,
+        "narHash": "sha256-gSbyQr3Gx7pILt/MeqpBZESWbx9ConPsp9m1Txa4lPw=",
+        "ref": "refs/heads/main",
+        "rev": "0b25ed02cc8e4a4eda3bf80e4136b30735ceeeb9",
+        "revCount": 2,
+        "type": "git",
+        "url": "ssh://git@codeberg.org/melvi/satori-komeji-fraud-bot.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@codeberg.org/melvi/satori-komeji-fraud-bot.git"
       }
     },
     "shulte-game": {
@@ -1498,7 +1533,7 @@
     },
     "telegram-automation-bot": {
       "inputs": {
-        "nixpkgs": "nixpkgs_22"
+        "nixpkgs": "nixpkgs_23"
       },
       "locked": {
         "lastModified": 1786128906,
@@ -1517,7 +1552,7 @@
     "ttvdropbot": {
       "inputs": {
         "flake-utils": "flake-utils_6",
-        "nixpkgs": "nixpkgs_23"
+        "nixpkgs": "nixpkgs_24"
       },
       "locked": {
         "lastModified": 1781287003,
@@ -1585,7 +1620,7 @@
     },
     "wikijs": {
       "inputs": {
-        "nixpkgs": "nixpkgs_24"
+        "nixpkgs": "nixpkgs_25"
       },
       "locked": {
         "lastModified": 1780935026,

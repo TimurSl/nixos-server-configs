@@ -30,6 +30,7 @@
     patchouli.url = "git+https://codeberg.org/melvi/patchouli-deployment";
     lavis-extensions.url = "github:TimurSl/lavis-extensions";
     hartmanns-youkai-girl-bot.url = "git+ssh://git@codeberg.org/melvi/hartmanns-youkai-girl-bot.git";
+    satori-komeji-fraud-bot.url = "git+ssh://git@codeberg.org/melvi/satori-komeji-fraud-bot.git";
   };
 
   outputs = {
@@ -60,6 +61,7 @@
     patchouli,
     lavis-extensions,
     hartmanns-youkai-girl-bot,
+    satori-komeji-fraud-bot,
     ...
   }: let
     system = "x86_64-linux";
@@ -94,6 +96,7 @@
         newsbot.nixosModules.default
         patchouli.nixosModules.default
         hartmanns-youkai-girl-bot.nixosModules.default
+        satori-komeji-fraud-bot.nixosModules.default
 
         ./lib/flake-cd.nix
 

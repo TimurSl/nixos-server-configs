@@ -40,6 +40,7 @@
     ./erinerin.nix
     ./newsbot.nix
     ./lavis.nix
-	./koishi.nix
+    ./koishi.nix
+    ./satori.nix
   ];
 }
