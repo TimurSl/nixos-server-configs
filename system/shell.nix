@@ -26,6 +26,10 @@
             listen() {
               sudo ss -H -ltn | ${pkgs.gawk}/bin/awk '{local = $5; sub(/^.*:/, "", local); if (local ~ /^[0-9]+$/) print local}' | sort -nu
             }
+            
+            logs() {
+                journalctl -u "$1" -n 250 | lnav
+            }
 
             ipo() {
               if [[ -z "$1" ]]; then
@@ -177,7 +181,7 @@
 
             # Bash does not automatically reuse command completions for aliases.
             # Keep the common systemd aliases convenient anyway.
-            complete -F _systemd_unit_completion sst sre slogf slu
+            complete -F _systemd_unit_completion sst sre slogf slu logs
 
             agenix() {
               case " $* " in

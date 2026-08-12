@@ -8,6 +8,7 @@
     sre = "sudo systemctl restart";
     slu = "systemctl list-units | rg";
     slogf = "journalctl -fu";
+    logs
     gs = "git status";
     ga = "git add .";
     gc = "git commit -m";
