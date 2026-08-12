@@ -32,7 +32,7 @@
     cd = "z";
     ls = "eza -la -T -L 1";
     lsd = "eza -la -T -L 2";
-    koishi-auth = "sudo -u hartmanns-youkai-girl-bot -H env DATA_DIR=/var/lib/hartmanns-youkai-girl-bot TELEGRAM_SESSION_OUTPUT=/var/lib/hartmanns-youkai-girl-bot/telegram.session koishi-auth";
+    koishi-auth = "sudo -u hartmanns-youkai-girl-bot -H bash -lc 'set -a; . /run/agenix/koishi-env; set +a; DATA_DIR=/var/lib/hartmanns-youkai-girl-bot TELEGRAM_SESSION_OUTPUT=/var/lib/hartmanns-youkai-girl-bot/telegram.session koishi-auth'";
     koishi-amnesia = "sudo -u hartmanns-youkai-girl-bot -H env DATA_DIR=/var/lib/hartmanns-youkai-girl-bot koishi-amnesia";
   };
 }
