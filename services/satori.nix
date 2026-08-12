@@ -6,8 +6,8 @@
     group = "fraud-youkai-girl-bot";
     dataDir = "/var/lib/fraud-youkai-girl-bot";
     randomReplyChance = 0.01;
-    markovOrder = 2;
-    maxWords = 42;
+    markovOrder = 3;
+    maxWords = 16;
   };
 
   age.secrets."satori-env" = {
