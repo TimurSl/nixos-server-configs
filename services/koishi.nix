@@ -1,12 +1,13 @@
 {config, ...}: {
   services.hartmanns-youkai-girl-bot = {
     enable = true;
+    enableUserbot = true;
     environmentFile = config.age.secrets."koishi-env".path;
     user = "hartmanns-youkai-girl-bot";
     group = "hartmanns-youkai-girl-bot";
     dataDir = "/var/lib/hartmanns-youkai-girl-bot";
     randomReplyChance = 0.02;
-    markovOrder = 1;
+    markovOrder = 2;
     maxWords = 42;
   };
 
