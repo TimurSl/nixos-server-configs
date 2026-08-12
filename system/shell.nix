@@ -26,7 +26,7 @@
             listen() {
               sudo ss -H -ltn | ${pkgs.gawk}/bin/awk '{local = $5; sub(/^.*:/, "", local); if (local ~ /^[0-9]+$/) print local}' | sort -nu
             }
-            
+
             logs() {
                 journalctl -u "$1" -n 250 | lnav
             }
