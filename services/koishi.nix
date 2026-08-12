@@ -6,9 +6,9 @@
     user = "hartmanns-youkai-girl-bot";
     group = "hartmanns-youkai-girl-bot";
     dataDir = "/var/lib/hartmanns-youkai-girl-bot";
-    randomReplyChance = 0.02;
-    markovOrder = 2;
-    maxWords = 42;
+    randomReplyChance = 0.05;
+    markovOrder = 1;
+    maxWords = 56;
   };
 
   age.secrets."koishi-env" = {
