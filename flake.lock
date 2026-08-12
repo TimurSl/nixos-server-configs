@@ -464,11 +464,11 @@
         "nixpkgs": "nixpkgs_8"
       },
       "locked": {
-        "lastModified": 1786544159,
-        "narHash": "sha256-28ZIz+v4vrNVNMpAafiZq66+tSpseJhhcCrp5Rn3XdE=",
+        "lastModified": 1786548791,
+        "narHash": "sha256-VSRiBAOysq56Y/ld+ujIo7FuVrO7fARU2TlGM2+8Cv4=",
         "ref": "refs/heads/main",
-        "rev": "3d5aa18b3a8683e332c5af9ce3dd213436881cc3",
-        "revCount": 1,
+        "rev": "4a579e7e219b77077196f88c10d576853564ad1e",
+        "revCount": 2,
         "type": "git",
         "url": "ssh://git@codeberg.org/melvi/hartmanns-youkai-girl-bot.git"
       },
@@ -1382,11 +1382,11 @@
         "nixpkgs": "nixpkgs_22"
       },
       "locked": {
-        "lastModified": 1786546574,
-        "narHash": "sha256-gSbyQr3Gx7pILt/MeqpBZESWbx9ConPsp9m1Txa4lPw=",
+        "lastModified": 1786548788,
+        "narHash": "sha256-HlFaYfDtjcOY8W+bprIWCjYucmOaLyYzmxDv0J7cuIk=",
         "ref": "refs/heads/main",
-        "rev": "0b25ed02cc8e4a4eda3bf80e4136b30735ceeeb9",
-        "revCount": 2,
+        "rev": "bb21bb4dea06fff1e79e2c457fc2f361c13d8f72",
+        "revCount": 3,
         "type": "git",
         "url": "ssh://git@codeberg.org/melvi/satori-komeji-fraud-bot.git"
       },
