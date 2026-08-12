@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  hartmanns-youkai-girl-bot,
   ...
 }: {
   environment.systemPackages = with pkgs; [
@@ -45,5 +46,6 @@
     fd
     unzip
     p7zip
+    hartmanns-youkai-girl-bot.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }
