@@ -61,4 +61,5 @@ in {
   "secrets/latenrs-telegram-token.age".publicKeys = groups.all;
   "secrets/koishi.env.age".publicKeys = groups.all;
   "secrets/satori.env.age".publicKeys = groups.all;
+  "secrets/koishi.cd.key.age".publicKeys = groups.all;
 }
