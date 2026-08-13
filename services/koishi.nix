@@ -7,7 +7,7 @@
     group = "hartmanns-youkai-girl-bot";
     dataDir = "/var/lib/hartmanns-youkai-girl-bot";
     randomReplyChance = 0.05;
-    markovOrder = 1;
+    markovOrder = 2;
     maxWords = 56;
   };
 
