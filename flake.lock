@@ -1176,11 +1176,11 @@
     },
     "patchouli": {
       "locked": {
-        "lastModified": 1784571284,
-        "narHash": "sha256-Zfckf572sy+LPc6MBtZSjgK1iS2LDbVGIR9x+ZwiLq0=",
+        "lastModified": 1786651879,
+        "narHash": "sha256-soofKo0TzG4F6P07gkv5saNbZm/JpKoRQ/MUoF0Hwuc=",
         "ref": "refs/heads/master",
-        "rev": "7c280fb6680de873f9672f0e02da4758a1c8d843",
-        "revCount": 5,
+        "rev": "c2ec859235cf8dd2ba81865a35e81f11ed1eb522",
+        "revCount": 6,
         "type": "git",
         "url": "https://codeberg.org/melvi/patchouli-deployment"
       },
