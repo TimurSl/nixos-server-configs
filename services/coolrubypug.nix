@@ -41,6 +41,7 @@ in {
       user = "licking";
       inputs = ["cool-ruby-pug"];
       dates = "hourly";
+      notificationProviders = ["admin-telegram"];
     };
 
     webhook = {

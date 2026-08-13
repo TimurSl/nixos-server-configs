@@ -44,6 +44,7 @@ in {
     user = "licking";
     inputs = ["telegram-automation-bot"];
     dates = "daily";
+    notificationProviders = ["admin-telegram"];
   };
 
   services.patchouli.webhook.projects.tgautobot = {

@@ -55,6 +55,7 @@ in {
       gitUserEmail = "patchouli@localhost";
       randomizedDelaySec = "0";
       persistent = true;
+      notificationProviders = ["admin-telegram"];
       nixConfig = ''
         accept-flake-config = false
       '';

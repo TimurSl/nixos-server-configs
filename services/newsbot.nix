@@ -73,6 +73,7 @@
       inputs = ["newsbot"];
       dates = "daily";
       push = false;
+      notificationProviders = ["admin-telegram"];
     };
 
     webhook.projects.newsbot = {
