@@ -5,7 +5,7 @@
     notificationProviders.admin-telegram = {
       type = "telegram";
       telegram = {
-        botTokenFile = age.secrets."latenrs-telegram-token".path;
+        botTokenFile = config.age.secrets."latenrs-telegram-token".path;
         chatId = "999034568";
         disableNotification = false;
       };
