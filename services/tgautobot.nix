@@ -38,7 +38,7 @@ in {
     mode = "0400";
   };
 
-  services.flake-cd.instances.tgautobot = {
+  services.patchouli.instances.tgautobot = {
     flakePath = "/var/nixos-config";
     flakeRef = "/var/nixos-config#pussy";
     user = "licking";
@@ -46,7 +46,7 @@ in {
     dates = "daily";
   };
 
-  services.flake-cd.webhook.projects.tgautobot = {
+  services.patchouli.webhook.projects.tgautobot = {
     tokenFile = config.age.secrets."tgautobot-cd-token".path;
     instance = "tgautobot";
   };

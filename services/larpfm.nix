@@ -39,8 +39,8 @@ in {
 
   services.nginx.virtualHosts."fm.larpdev.pro" = lib.nginx.mkProxy 5000 "";
 
-  services.flake-cd = {
-    # flake-cd instances define what to update. Webhook projects only map
+  services.patchouli = {
+    # Patchouli instances define what to update. Webhook projects only map
     # token files to instances.
     instances.larpfm = {
       flakePath = "/var/nixos-config";
@@ -51,8 +51,8 @@ in {
       push = false;
       remote = "origin";
       branch = null;
-      gitUserName = "flake-cd";
-      gitUserEmail = "flake-cd@localhost";
+      gitUserName = "patchouli";
+      gitUserEmail = "patchouli@localhost";
       randomizedDelaySec = "0";
       persistent = true;
       nixConfig = ''

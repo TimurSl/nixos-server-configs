@@ -10,7 +10,7 @@
   services.sonarr.enable = true;
   virtualisation.docker.enable = true;
   system.autoUpgrade.enable = true;
-  services.flake-cd.enable = true;
+  services.patchouli.enable = true;
   services.couchdb.enable = true;
   services.redis.servers."".enable = true;
   services.marisaGameHost.enable = true;

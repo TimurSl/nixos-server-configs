@@ -98,8 +98,6 @@
         hartmanns-youkai-girl-bot.nixosModules.default
         satori-komeji-fraud-bot.nixosModules.default
 
-        ./lib/flake-cd.nix
-
         ({pkgs, ...}: {
           environment.systemPackages = [
             agenix.packages.${system}.default

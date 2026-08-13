@@ -75,16 +75,9 @@
       push = false;
     };
 
-    webhook = {
-      enable = true;
-      host = "127.0.0.1";
-      port = 8788;
-      path = "/patchouli";
-
-      projects.newsbot = {
-        tokenFile = config.age.secrets."patchouli-newsbot-token".path;
-        instance = "newsbot";
-      };
+    webhook.projects.newsbot = {
+      tokenFile = config.age.secrets."patchouli-newsbot-token".path;
+      instance = "newsbot";
     };
   };
 }

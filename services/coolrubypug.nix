@@ -34,7 +34,7 @@ in {
     mode = "0400";
   };
 
-  services.flake-cd = {
+  services.patchouli = {
     instances.coolrubypug = {
       flakePath = "/var/nixos-config";
       flakeRef = "/var/nixos-config#pussy";

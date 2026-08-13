@@ -16,7 +16,7 @@
     ./postgresql.nix
     ./acme.nix
     ./nixld.nix
-    ./flakecd.nix
+    ./patchouli.nix
     ./shell.nix
     ./marisa.nix
     ./lore.nix
