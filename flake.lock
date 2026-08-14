@@ -464,11 +464,11 @@
         "nixpkgs": "nixpkgs_8"
       },
       "locked": {
-        "lastModified": 1786704627,
-        "narHash": "sha256-4sgah/D1FASxhDNiS2GKbMYNz9hseVopqYQzjUZcXv8=",
+        "lastModified": 1786705146,
+        "narHash": "sha256-0lZ22UIUWG6su5eCcxJNUTsVSUxs5feSL/0l3NFnHVM=",
         "ref": "refs/heads/main",
-        "rev": "b472c2d25656cb20a0fd5c07c4d4f397620ed7a9",
-        "revCount": 15,
+        "rev": "a8be6746f5d12d6c71655ac9f2b993c74d49f0bf",
+        "revCount": 16,
         "type": "git",
         "url": "ssh://git@codeberg.org/melvi/hartmanns-youkai-girl-bot.git"
       },
