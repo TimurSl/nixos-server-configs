@@ -30,7 +30,6 @@
     ./fireshare.nix
     ./gtnh.nix
     #./minecraft-forge-1_20_1.nix
-    ./terrafirmagreg-modern.nix
     ./beammp.nix
     ./wikijs.nix
     ./ttvdropbot.nix
