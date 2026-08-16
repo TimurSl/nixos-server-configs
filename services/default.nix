@@ -36,7 +36,7 @@
     ./authentik.nix
     ./duneadmin.nix
     ./hermes.nix
-    ./erinerin.nix
+#    ./erinerin.nix
     ./newsbot.nix
     ./lavis.nix
     ./koishi.nix
