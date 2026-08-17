@@ -6,7 +6,7 @@
     environmentFiles = [config.age.secrets."hermes-env".path];
     extraDependencyGroups = ["messaging"];
     settings = {
-      model = "openai-codex/gpt-5.5";
+      model = "openai-codex/gpt-5.6-luna";
       display = {
         compact = false;
         personality = "kawaii";
