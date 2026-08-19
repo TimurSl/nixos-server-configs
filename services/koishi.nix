@@ -9,6 +9,7 @@
     randomReplyChance = 0.05;
     markovOrder = 2;
     maxWords = 56;
+    botApiBase = "http://127.0.0.1:8086";
   };
 
   age.secrets."koishi-env" = {
