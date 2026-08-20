@@ -16,7 +16,7 @@ final: prev: {
         # installer action, not only the initial service discovery.
         for file in "$libdir"/*.js; do
           ${final.perl}/bin/perl -pi -e \
-            's#/(?:run/current-system/sw/)+bin/#/run/current-system/sw/bin/#g; s#(?<![A-Za-z0-9_])(?:/usr)?/bin/(systemctl|id|getent)#'$systemctlDir'/$1#g; s#(?<![A-Za-z0-9_])(?:/usr/sbin|/usr/bin|/sbin|/bin)/(runuser|ss|bash)#'$systemctlDir'/$1#g; s#/usr/lib/dsh-auth/caddy#/var/lib/dsh-auth-caddy-bin/caddy#g' \
+            's#/(?:run/current-system/sw/)+bin/#/run/current-system/sw/bin/#g; s#(?<![A-Za-z0-9_])(?:/usr)?/bin/(systemctl|id|getent)#'$systemctlDir'/$1#g; s#(?<![A-Za-z0-9_])(?:/usr/sbin|/usr/bin|/sbin|/bin)/(runuser|ss|bash)#'$systemctlDir'/$1#g; s#/usr/lib/dsh-auth/caddy#/var/lib/dsh-auth-caddy-bin/caddy#g; s#/etc/systemd/system/#/run/systemd/system/#g; s#\['enable', '--now',#['enable', '--runtime', '--now',#g' \
             "$file"
         done
 
@@ -35,6 +35,8 @@ final: prev: {
     const statePath = process.argv[2]
     const legacyRoot = '/usr/lib/dsh-auth'
     const migratedRoot = '/var/lib/dsh-auth-caddy-bin'
+    const legacySystemdRoot = '/etc/systemd/system'
+    const migratedSystemdRoot = '/run/systemd/system'
     const state = JSON.parse(readFileSync(statePath, 'utf8'))
     let changed = false
 
@@ -49,12 +51,29 @@ final: prev: {
       return `''${migratedRoot}/''${value.slice (legacyRoot.length + 1)}`
     }
 
+    const migrateSystemd = value => {
+      if (typeof value !== 'string') return value
+      if (value === legacySystemdRoot) {
+        changed = true
+        return migratedSystemdRoot
+      }
+      if (!value.startsWith(`''${legacySystemdRoot}/`)) return value
+      changed = true
+      return `''${migratedSystemdRoot}/''${value.slice (legacySystemdRoot.length + 1)}`
+    }
+
     if (state.paths !== null && typeof state.paths === 'object') {
       for (const key of ['caddyBinary', 'caddyBinaryDirectory']) {
         if (key in state.paths) state.paths[key] = migrate(state.paths[key])
       }
     }
     if (Array.isArray(state.createdPaths)) state.createdPaths = state.createdPaths.map(migrate)
+    if (state.paths !== null && typeof state.paths === 'object') {
+      for (const key of ['caddyUnitFile', 'systemdDropInDirectory', 'systemdDropInFile']) {
+        if (key in state.paths) state.paths[key] = migrateSystemd(state.paths[key])
+      }
+    }
+    if (Array.isArray(state.createdPaths)) state.createdPaths = state.createdPaths.map(migrateSystemd)
 
     if (changed) {
       const temporary = `''${statePath}.nixos-migration.tmp`
