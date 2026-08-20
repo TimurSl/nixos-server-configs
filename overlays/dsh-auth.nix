@@ -16,7 +16,7 @@ final: prev: {
         # installer action, not only the initial service discovery.
         for file in "$libdir"/*.js; do
           ${final.perl}/bin/perl -pi -e \
-            's#/(?:run/current-system/sw/)+bin/#/run/current-system/sw/bin/#g; s#(?<![A-Za-z0-9_])(?:/usr)?/bin/(systemctl|id|getent)#'$systemctlDir'/$1#g; s#(?<![A-Za-z0-9_])(?:/usr/sbin|/usr/bin|/sbin|/bin)/(runuser|ss|bash)#'$systemctlDir'/$1#g; s#/usr/lib/dsh-auth/caddy#/var/lib/dsh-auth-caddy-bin/caddy#g; s#/etc/systemd/system/#/run/systemd/system/#g; s#\['enable', '--now',#['enable', '--runtime', '--now',#g' \
+            's#/(?:run/current-system/sw/)+bin/#/run/current-system/sw/bin/#g; s#(?<![A-Za-z0-9_])(?:/usr)?/bin/(systemctl|id|getent)#'$systemctlDir'/$1#g; s#(?<![A-Za-z0-9_])(?:/usr/sbin|/usr/bin|/sbin|/bin)/(runuser|ss|bash)#'$systemctlDir'/$1#g; s#/usr/lib/dsh-auth/caddy#/var/lib/dsh-auth-caddy-bin/caddy#g; s#/etc/systemd/system/#/run/systemd/system/#g; s#\\[\\x27enable\\x27,\\s*\\x27(?:--runtime\\x27,\\s*)?--now\\x27,#\\[\\x27enable\\x27, \\x27--runtime\\x27, \\x27--now\\x27,#g' \
             "$file"
         done
 
@@ -30,7 +30,7 @@ final: prev: {
         fi
         if [ -s /etc/dsh-auth/install-state.json ]; then
           ${final.nodejs_24}/bin/node --input-type=module - /etc/dsh-auth/install-state.json <<'NODE'
-    import { readFileSync, renameSync, writeFileSync } from 'node:fs'
+    import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 
     const statePath = process.argv[2]
     const legacyRoot = '/usr/lib/dsh-auth'
@@ -74,6 +74,17 @@ final: prev: {
       }
     }
     if (Array.isArray(state.createdPaths)) state.createdPaths = state.createdPaths.map(migrateSystemd)
+
+    // A failed Caddy activation can preserve an installing state after the
+    // rollback has already removed the generated unit. Do not make the next
+    // recovery attempt fail on `systemctl disable` for that absent unit.
+    if (state.status === 'installing' && state.activation?.caddyActivationAttempted === true) {
+      const caddyUnit = state.paths?.caddyUnitFile
+      if (typeof caddyUnit === 'string' && !existsSync(caddyUnit)) {
+        state.activation.caddyActivationAttempted = false
+        changed = true
+      }
+    }
 
     if (changed) {
       const temporary = `''${statePath}.nixos-migration.tmp`
