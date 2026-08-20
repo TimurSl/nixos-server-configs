@@ -123,7 +123,7 @@
         ./configuration.nix
       ];
       specialArgs = {
-        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions;
+        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions dsh-flakes;
         lib = nixpkgs.lib // {inherit (customLib) nginx sshKeys systemUser;};
       };
     };
