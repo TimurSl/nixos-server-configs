@@ -11,12 +11,12 @@ final: prev: {
       exit 1
     fi
 
-    # dsh-auth 0.2.3 assumes a FHS layout. NixOS exposes systemctl through
-    # /run/current-system/sw/bin instead. Patch every installer action that
-    # later executes systemctl, not only the initial service discovery.
+    # dsh-auth 0.2.3 assumes a FHS layout. NixOS exposes runtime tools through
+    # /run/current-system/sw/bin and has no writable /usr/lib. Patch every
+    # installer action, not only the initial service discovery.
     for file in "$libdir"/*.js; do
       ${final.perl}/bin/perl -pi -e \
-        's#/(?:run/current-system/sw/)+bin/#/run/current-system/sw/bin/#g; s#(?<![A-Za-z0-9_])(?:/usr)?/bin/(systemctl|id|getent)#'$systemctlDir'/$1#g' \
+        's#/(?:run/current-system/sw/)+bin/#/run/current-system/sw/bin/#g; s#(?<![A-Za-z0-9_])(?:/usr)?/bin/(systemctl|id|getent)#'$systemctlDir'/$1#g; s#(?<![A-Za-z0-9_])(?:/usr/sbin|/usr/bin|/sbin|/bin)/(runuser|ss|bash)#'$systemctlDir'/$1#g; s#/usr/lib/dsh-auth/caddy#/var/lib/dsh-auth-caddy-bin/caddy#g' \
         "$file"
     done
   '';
