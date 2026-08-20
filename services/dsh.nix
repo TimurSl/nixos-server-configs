@@ -1,11 +1,25 @@
-{pkgs, ...}: {
+{
+  dsh-flakes,
+  pkgs,
+  ...
+}: {
   # The application, user, state directories, systemd unit, and runtime
   # hardening come from the standalone dsh-flakes NixOS module. The upstream
-  # web runner intentionally binds only to loopback; the WireGuard-only edge
-  # below provides the private address without exposing DSH directly.
+  # web runner intentionally binds only to loopback.
+  #
+  # The WireGuard-only edge below is intentionally promoted into DSH's
+  # local-privileged allowlist by the local package patch and
+  # DSH_LOCAL_TRUSTED_HOSTS, while the upstream service remains loopback-bound.
   services.deepseek-harness = {
     enable = true;
+    package = dsh-flakes.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (oldAttrs: {
+      patches = (oldAttrs.patches or []) ++ [../patches/dsh-10-77-local-privileged-hosts.patch];
+    });
     host = "127.0.0.1";
+    extraEnvironment = {
+      DSH_PERMISSION_MODE = "read-only";
+      DSH_LOCAL_TRUSTED_HOSTS = "10.77.0.1:3080";
+    };
     trustedHosts = ["10.77.0.1:3080"];
   };
 
@@ -15,9 +29,9 @@
   # its Git package points at lib/index.js but has no prepare hook to create it.
   systemd.services.deepseek-harness.path = [pkgs.git];
 
-  # Keep the UI reachable only through the WireGuard address. The upstream
-  # service remains loopback-only, while this proxy preserves the authority
-  # used by the browser trust fence and supports WebSockets/SSE.
+  # Keep a remote UI reachable through the WireGuard address. The upstream
+  # service remains loopback-only; this proxy preserves the private authority
+  # used by both DSH trust fences and supports WebSockets/SSE.
   systemd.services.nginx = {
     wants = ["wireguard-wg0.service"];
     after = ["wireguard-wg0.service"];

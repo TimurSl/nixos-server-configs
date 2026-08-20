@@ -1,0 +1,68 @@
+diff --git a/packages/client/connection/src/index.ts b/packages/client/connection/src/index.ts
+index 3508491..f4a5297 100644
+--- a/packages/client/connection/src/index.ts
++++ b/packages/client/connection/src/index.ts
+@@ -29,20 +29,31 @@ export const name = 'client-connection'
+ /** Headroom for RPC JSON fields around aggregate base64 image payloads. */
+ const REQUEST_ENVELOPE_HEADROOM_BYTES = 1024 * 1024
+ 
++const DSH_LOCAL_TRUSTED_HOSTS = 'DSH_LOCAL_TRUSTED_HOSTS'
++
+ function assertImageBodyCapacity(ctx: Context, maxRequestBodyBytes: number): void {
+   const attachments = ctx.get('attachments')
+   if (attachments === undefined) return
+   const requiredImageBodyBytes = Math.ceil(
+     attachments.imageLimits.maxMessageImageBytes * 4 / 3,
+   ) + REQUEST_ENVELOPE_HEADROOM_BYTES
+   if (maxRequestBodyBytes < requiredImageBodyBytes) {
+     throw new Error(
+       `client-connection maxRequestBodyBytes (${String(maxRequestBodyBytes)}) must be at least `
+       + `${String(requiredImageBodyBytes)} for the configured aggregate image limit`,
+     )
+   }
+ }
+ 
++function readLocalTrustedHosts(): string[] {
++  const raw = process.env[DSH_LOCAL_TRUSTED_HOSTS]
++  if (raw === undefined) return []
++  return raw
++    .split(',')
++    .map(entry => entry.trim())
++    .filter(entry => entry !== '')
++}
++
+ /** Services required before providing Connection; API Proxy is an optional `/api` fallback. */
+ export const inject = ['webServer']
+ 
+@@ -122,8 +133,8 @@ const PRIVILEGED_METHODS = new Set([
+  * Mounts the API gateway under the browser transport prefix. Every request on
+  * the prefix passes the browser-trust fence first (DNS-rebinding and
+  * cross-site defense — [api-request-trust](./api-request-trust.ts));
+- * privileged methods additionally pass it with an empty trust list, which
+- * pins them to loopback.
++ * privileged methods additionally pass it with the env-driven local trust
++ * list, which defaults to loopback-only.
+  * @param ctx - Host plugin context.
+  * @param config - resolved plugin config (schema defaults applied).
+  */
+@@ -131,9 +142,11 @@ export function apply(ctx: Context, config?: ConnectionConfig): void {
+   // The Loader resolves schema defaults; hand-built test contexts may pass none.
+   const trustedHosts = config?.trustedHosts ?? []
+   const maxRequestBodyBytes = config?.maxRequestBodyBytes ?? DEFAULT_MAX_REQUEST_BODY_BYTES
++  const localTrustedHosts = readLocalTrustedHosts()
+   // Config boundary: a malformed entry fails the load loudly here rather than
+   // silently authorizing its hostname prefix at request time.
+   for (const entry of trustedHosts) assertTrustedAuthority(entry)
++  for (const entry of localTrustedHosts) assertTrustedAuthority(entry)
+   if (ctx.get('apiProxy') !== undefined) assertImageBodyCapacity(ctx, maxRequestBodyBytes)
+   const connection = new HostConnectionService(ctx, trustedHosts)
+   const fetchHandler = connection.createSharedFetchHandler(API_PATH, {
+@@ -144,7 +157,7 @@ export function apply(ctx: Context, config?: ConnectionConfig): void {
+         : undefined
+       if (method !== undefined
+         && PRIVILEGED_METHODS.has(method)
+-        && !isTrustedApiRequest(request, [])) {
++        && !isTrustedApiRequest(request, localTrustedHosts)) {
+         return new Response('forbidden', { status: 403 })
+       }
+       if (request.method === 'GET' && (pathname === MUX_EVENTS_PATH || pathname === HOST_EVENTS_PATH)) {
