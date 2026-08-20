@@ -3,6 +3,7 @@
     ./hardware.nix
     ./boot.nix
     ./network.nix
+    ./wireguard.nix
     ./time-locale.nix
     ./users.nix
     ./packages.nix
