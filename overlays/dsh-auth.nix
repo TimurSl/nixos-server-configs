@@ -4,7 +4,7 @@ final: prev: {
 
     runtime="''${1:?runtime directory is required}"
     libdir="$runtime/node_modules/dsh-auth/lib/installer"
-    systemctl="/run/current-system/sw/bin/systemctl"
+    systemctlDir="/run/current-system/sw/bin"
 
     if [ ! -d "$libdir" ]; then
       printf 'dsh-auth runtime is missing: %s\n' "$libdir" >&2
@@ -16,7 +16,7 @@ final: prev: {
     # later executes systemctl, not only the initial service discovery.
     for file in "$libdir"/*.js; do
       ${final.perl}/bin/perl -pi -e \
-        's#(?:/usr)?/bin/systemctl#'$systemctl'#g' \
+        's#(?:/usr)?/bin/(systemctl|id|getent)#'$systemctlDir'/$1#g' \
         "$file"
     done
   '';

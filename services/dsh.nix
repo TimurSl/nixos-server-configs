@@ -104,7 +104,7 @@ in {
       User = "dsh";
       Group = "dsh";
       WorkingDirectory = workspace;
-      ExecStart = "${dsh} web --host 127.0.0.1 --port ${toString dshPort} --no-open";
+      ExecStart = "${dsh} web --host 127.0.0.1 --port ${toString dshPort} --no-open --expose-internals";
       Restart = "on-failure";
       RestartSec = 5;
       NoNewPrivileges = true;
