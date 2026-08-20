@@ -182,11 +182,11 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1787246629,
-        "narHash": "sha256-g40N49z5/ihIqcmyQ0DJ6KjJt05qF+wOunP0dfnPEb8=",
+        "lastModified": 1787252764,
+        "narHash": "sha256-njBhrNUYHNRmH4apsTlQDkxZPjzsYGpPzuULCWMwBYI=",
         "ref": "main",
-        "rev": "4a18668616e5dd3cc3a4b128694421d694b28971",
-        "revCount": 4,
+        "rev": "c85465c57714a7f4d2ba09604ceb562e855c4480",
+        "revCount": 5,
         "type": "git",
         "url": "https://codeberg.org/melvi/dsh-flakes.git"
       },
