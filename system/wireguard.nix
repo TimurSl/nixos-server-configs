@@ -18,6 +18,10 @@
         publicKey = "pLE5TRlnZea3zXYPb8jO+1HbvCX7FXkmTZiRqSCSoVg=";
         allowedIPs = ["10.77.0.2/32"];
       }
+      {
+      	publicKey = "8MlGcRn6H1kTMlRi7SwO3nw9f2+dEerMjBoNFEv8cQo=";
+      	allowedIPs = ["10.77.0.3/32"];
+      }
     ];
   };
 }
