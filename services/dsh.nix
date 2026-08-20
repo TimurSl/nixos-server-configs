@@ -32,22 +32,20 @@
   bootstrapAuth = pkgs.writeShellScript "dsh-auth-bootstrap" ''
     set -eu
     export PATH=${lib.makeBinPath [pkgs.nodejs_24 pkgs.pnpm pkgs.systemd]}:$PATH
-    if [ ! -s /etc/dsh-auth/install-state.json ]; then
-      ${dshAuth} setup \
-        --non-interactive \
-        --json \
-        --dsh-service dsh-web.service \
-        --dsh-home ${dshHome} \
-        --dsh-executable ${dsh} \
-        --profile web \
-        --admin-bootstrap login-token \
-        --login-token enabled \
-        --mode http \
-        --listen-address 127.0.0.1 \
-        --http-port ${toString authPort} \
-        --behind-tls-proxy \
-        --upstream 127.0.0.1:${toString dshPort}
-    fi
+    ${dshAuth} setup \
+      --non-interactive \
+      --json \
+      --dsh-service dsh-web.service \
+      --dsh-home ${dshHome} \
+      --dsh-executable ${dsh} \
+      --profile web \
+      --admin-bootstrap login-token \
+      --login-token enabled \
+      --mode http \
+      --listen-address 127.0.0.1 \
+      --http-port ${toString authPort} \
+      --behind-tls-proxy \
+      --upstream 127.0.0.1:${toString dshPort}
   '';
   dshCommand = pkgs.writeShellScriptBin "dsh" ''
     export PATH=${lib.makeBinPath [pkgs.nodejs_24 pkgs.systemd]}:$PATH
