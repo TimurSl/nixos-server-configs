@@ -113,3 +113,16 @@ diff --git a/packages/host/apiproxy/src/api-proxy.ts b/packages/host/apiproxy/sr
 +            .map(namespaceView),
          }))
        },
+diff --git a/packages/client/connection/src/loopback-hostname.ts b/packages/client/connection/src/loopback-hostname.ts
+--- a/packages/client/connection/src/loopback-hostname.ts
++++ b/packages/client/connection/src/loopback-hostname.ts
+@@
+ export function isLoopbackHostname(hostname: string): boolean {
++  // This DSH instance is exposed only through the private WireGuard edge.
++  // Host-side privileged RPCs are independently protected by
++  // DSH_LOCAL_TRUSTED_HOSTS and the nginx/WireGuard boundary.
++  if (hostname === '10.77.0.1') return true
++
+   if (hostname === 'localhost' || hostname === '[::1]') return true
+   const parts = hostname.split('.')
+   return parts.length === 4
