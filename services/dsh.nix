@@ -10,6 +10,8 @@
   # The WireGuard-only edge below is intentionally promoted into DSH's
   # local-privileged allowlist by the local package patch and
   # DSH_LOCAL_TRUSTED_HOSTS, while the upstream service remains loopback-bound.
+  # The application trusts the proxy authority; the firewall limits that
+  # authority to every client arriving on the 10.77.0.0/24 WireGuard subnet.
   services.deepseek-harness = {
     enable = true;
     package = dsh-flakes.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (oldAttrs: {
@@ -17,8 +19,8 @@
     });
     host = "127.0.0.1";
     extraEnvironment = {
-      DSH_PERMISSION_MODE = "read-only";
       DSH_LOCAL_TRUSTED_HOSTS = "10.77.0.1:3080";
+      WEB_SETTINGS_NAMESPACES = "*";
     };
     trustedHosts = ["10.77.0.1:3080"];
   };

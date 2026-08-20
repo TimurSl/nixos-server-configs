@@ -66,3 +66,50 @@ index 3508491..f4a5297 100644
          return new Response('forbidden', { status: 403 })
        }
        if (request.method === 'GET' && (pathname === MUX_EVENTS_PATH || pathname === HOST_EVENTS_PATH)) {
+
+diff --git a/packages/host/apiproxy/src/api-proxy.ts b/packages/host/apiproxy/src/api-proxy.ts
+--- a/packages/host/apiproxy/src/api-proxy.ts
++++ b/packages/host/apiproxy/src/api-proxy.ts
+@@ -117,4 +117,22 @@
+ const SESSION_SEARCH_PROVIDER_CALL_LIMIT = 100
+-
++
++const WEB_SETTINGS_NAMESPACES = 'WEB_SETTINGS_NAMESPACES'
++
++/**
++ * Resolve the deployment's browser settings surface. `*` exposes every
++ * registered namespace; otherwise the value is a comma-separated allowlist.
++ * An unset value preserves the upstream behavior for deployments that do not
++ * configure a separate settings surface.
++ */
++function readWebSettingsNamespaces(): Set<string> | undefined {
++  const raw = process.env[WEB_SETTINGS_NAMESPACES]
++  if (raw === undefined || raw.trim() === '' || raw.trim() === '*') return undefined
++  return new Set(raw.split(',').map(entry => entry.trim()).filter(entry => entry !== ''))
++}
++
++function webSettingsNamespaceVisible(ns: string): boolean {
++  return readWebSettingsNamespaces()?.has(ns) ?? true
++}
++
+ /** Bound cold-log stat fan-out and settle each started batch before cancellation returns. */
+ const COLD_SUMMARY_BATCH_SIZE = 16
+@@ -1901,2 +1919,9 @@
+     if (settings === undefined) return err(request, settingsAbsent())
++    if (!webSettingsNamespaceVisible(ns)) {
++      return err(request, {
++        code: 'settings-rejected',
++        message: `settings namespace "${ns}" is not exposed to the web client`,
++        details: { ns },
++      })
++    }
+     const rejected = (error: unknown): RpcResponse<SettingsNamespaceView> => {
+@@ -3182,5 +3207,7 @@
+           writable: settings.writable,
+           hasDocument: settings.documentPath !== undefined,
+-          namespaces: settings.describe({ redactSecrets: true }).map(namespaceView),
++          namespaces: settings.describe({ redactSecrets: true })
++            .filter(descriptor => webSettingsNamespaceVisible(String(descriptor.ns)))
++            .map(namespaceView),
+         }))
+       },
