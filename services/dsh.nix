@@ -75,7 +75,7 @@ in {
       User = "dsh";
       Group = "dsh";
       WorkingDirectory = workspace;
-      ExecStart = "${pkgs.nodejs_24}/bin/node --expose-internals ${dsh} web --host 127.0.0.1 --port ${toString dshPort} --no-open";
+      ExecStart = "${pkgs.nodejs_24}/bin/node --expose-internals ${dsh} web --host 127.0.0.1 --port ${toString dshPort} --trusted-host dsh.zenisoft.net.ua --no-open";
       Restart = "on-failure";
       RestartSec = 5;
       NoNewPrivileges = true;
