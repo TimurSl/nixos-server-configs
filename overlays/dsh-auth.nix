@@ -39,9 +39,14 @@ final: prev: {
     let changed = false
 
     const migrate = value => {
-      if (typeof value !== 'string' || !value.startsWith(`''${legacyRoot}/`)) return value
+      if (typeof value !== 'string') return value
+      if (value === legacyRoot) {
+        changed = true
+        return migratedRoot
+      }
+      if (!value.startsWith(`''${legacyRoot}/`)) return value
       changed = true
-      return `''${migratedRoot}/''${value.slice(legacyRoot.length + 1)}`
+      return `''${migratedRoot}/''${value.slice (legacyRoot.length + 1)}`
     }
 
     if (state.paths !== null && typeof state.paths === 'object') {
