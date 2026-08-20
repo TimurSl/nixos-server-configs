@@ -1,62 +1,35 @@
 {
   lib,
   pkgs,
+  config,
   ...
 }: let
   dshHome = "/var/lib/dsh";
   workspace = "/var/lib/dsh-workspace";
   runtimeDir = "/var/lib/dsh-runtime";
   dsh = "${runtimeDir}/node_modules/.bin/dsh";
-  dshAuth = "${runtimeDir}/node_modules/.bin/dsh-auth";
-  dshAuthNixosPatch = pkgs.dsh-auth-nixos-patch;
   dshVersion = "0.1.0-rc.7";
-  dshAuthVersion = "0.2.3";
-  authPort = 3081;
   dshPort = 3080;
   installRuntime = pkgs.writeShellScript "dsh-install-runtime" ''
     set -eu
     install -d -m 0755 -o root -g root ${runtimeDir}
-    if [ ! -x ${dsh} ] || [ ! -x ${dshAuth} ]; then
+    if [ ! -x ${dsh} ]; then
       ${pkgs.nodejs_24}/bin/npm install \
         --prefix ${runtimeDir} \
         --no-audit \
         --no-fund \
         --omit=dev \
-        @deepseek-ai/dsh@${dshVersion} \
-        dsh-auth@${dshAuthVersion}
+        @deepseek-ai/dsh@${dshVersion}
       chmod -R a+rX ${runtimeDir}
-      chmod a+rx ${dsh} ${dshAuth}
+      chmod a+rx ${dsh}
     fi
-    ${dshAuthNixosPatch}/bin/dsh-auth-nixos-patch ${runtimeDir}
-  '';
-  bootstrapAuth = pkgs.writeShellScript "dsh-auth-bootstrap" ''
-    set -eu
-    export PATH=${lib.makeBinPath [pkgs.nodejs_24 pkgs.pnpm pkgs.systemd]}:$PATH
-    ${dshAuth} setup \
-      --non-interactive \
-      --json \
-      --dsh-service dsh-web.service \
-      --dsh-home ${dshHome} \
-      --dsh-executable ${dsh} \
-      --profile web \
-      --admin-bootstrap login-token \
-      --login-token enabled \
-      --mode http \
-      --listen-address 127.0.0.1 \
-      --http-port ${toString authPort} \
-      --behind-tls-proxy \
-      --upstream 127.0.0.1:${toString dshPort}
   '';
   dshCommand = pkgs.writeShellScriptBin "dsh" ''
     export PATH=${lib.makeBinPath [pkgs.nodejs_24 pkgs.systemd]}:$PATH
     exec ${dsh} "$@"
   '';
-  dshAuthCommand = pkgs.writeShellScriptBin "dsh-auth" ''
-    export PATH=${lib.makeBinPath [pkgs.nodejs_24 pkgs.systemd]}:$PATH
-    exec ${dshAuth} "$@"
-  '';
 in {
-  environment.systemPackages = [dshCommand dshAuthCommand];
+  environment.systemPackages = [dshCommand];
 
   users.users.dsh = {
     isSystemUser = true;
@@ -102,7 +75,7 @@ in {
       User = "dsh";
       Group = "dsh";
       WorkingDirectory = workspace;
-      ExecStart = "${dsh} web --host 127.0.0.1 --port ${toString dshPort} --no-open --expose-internals";
+      ExecStart = "${dsh} web --host 127.0.0.1 --port ${toString dshPort} --no-open";
       Restart = "on-failure";
       RestartSec = 5;
       NoNewPrivileges = true;
@@ -110,17 +83,14 @@ in {
     };
   };
 
-  systemd.services.dsh-auth-bootstrap = {
-    description = "Initialize DeepSeek Harness authentication";
-    wantedBy = ["multi-user.target"];
-    wants = ["network-online.target" "dsh-web.service"];
-    after = ["network-online.target" "dsh-web.service"];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = bootstrapAuth;
-      RemainAfterExit = true;
-    };
+  age.secrets."dsh-auth" = {
+    file = ../secrets/dsh-auth.age;
+    owner = "nginx";
+    group = "nginx";
+    mode = "0400";
   };
 
-  services.nginx.virtualHosts."dsh.zenisoft.net.ua" = lib.nginx.mkProxy authPort "";
+  services.nginx.virtualHosts."dsh.zenisoft.net.ua" = lib.recursiveUpdate (lib.nginx.mkProxy dshPort "") {
+    basicAuthFile = config.age.secrets."dsh-auth".path;
+  };
 }
