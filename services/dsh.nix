@@ -29,7 +29,7 @@
   '';
   bootstrapAuth = pkgs.writeShellScript "dsh-auth-bootstrap" ''
     set -eu
-    export PATH=${lib.makeBinPath [pkgs.nodejs_24 pkgs.pnpm]}:$PATH
+    export PATH=${lib.makeBinPath [pkgs.nodejs_24 pkgs.pnpm pkgs.systemd]}:$PATH
     if [ ! -s /etc/dsh-auth/install-state.json ]; then
       ${dshAuth} setup \
         --non-interactive \
@@ -47,7 +47,15 @@
         --upstream 127.0.0.1:${toString dshPort}
     fi
   '';
+  dshCommand = pkgs.writeShellScriptBin "dsh" ''
+    exec ${dsh} "$@"
+  '';
+  dshAuthCommand = pkgs.writeShellScriptBin "dsh-auth" ''
+    exec ${dshAuth} "$@"
+  '';
 in {
+  environment.systemPackages = [dshCommand dshAuthCommand];
+
   users.users.dsh = {
     isSystemUser = true;
     group = "dsh";
@@ -81,7 +89,7 @@ in {
     wantedBy = ["multi-user.target"];
     wants = ["network-online.target" "dsh-runtime-install.service"];
     after = ["network-online.target" "dsh-runtime-install.service"];
-    path = [pkgs.nodejs_24 pkgs.pnpm];
+    path = [pkgs.nodejs_24 pkgs.pnpm pkgs.systemd];
     environment = {
       DSH_HOME = dshHome;
       HOME = workspace;
