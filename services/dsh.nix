@@ -8,6 +8,7 @@
   runtimeDir = "/var/lib/dsh-runtime";
   dsh = "${runtimeDir}/node_modules/.bin/dsh";
   dshAuth = "${runtimeDir}/node_modules/.bin/dsh-auth";
+  dshAuthNixosPatch = pkgs.dsh-auth-nixos-patch;
   dshVersion = "0.1.0-rc.7";
   dshAuthVersion = "0.2.3";
   authPort = 3081;
@@ -26,6 +27,7 @@
       chmod -R a+rX ${runtimeDir}
       chmod a+rx ${dsh} ${dshAuth}
     fi
+    ${dshAuthNixosPatch}/bin/dsh-auth-nixos-patch ${runtimeDir}
   '';
   bootstrapAuth = pkgs.writeShellScript "dsh-auth-bootstrap" ''
     set -eu
@@ -48,9 +50,11 @@
     fi
   '';
   dshCommand = pkgs.writeShellScriptBin "dsh" ''
+    export PATH=${lib.makeBinPath [pkgs.nodejs_24 pkgs.systemd]}:$PATH
     exec ${dsh} "$@"
   '';
   dshAuthCommand = pkgs.writeShellScriptBin "dsh-auth" ''
+    export PATH=${lib.makeBinPath [pkgs.nodejs_24 pkgs.systemd]}:$PATH
     exec ${dshAuth} "$@"
   '';
 in {

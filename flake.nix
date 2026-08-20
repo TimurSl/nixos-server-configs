@@ -105,6 +105,7 @@
           nixpkgs.overlays = [
             mdgh.overlays.minecraft
             lore.overlays.default
+            (import ./overlays/dsh-auth.nix)
 
             (final: prev: {
               p4d = prev.p4d.overrideAttrs (_old: {
