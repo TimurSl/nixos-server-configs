@@ -16,7 +16,7 @@ final: prev: {
     # later executes systemctl, not only the initial service discovery.
     for file in "$libdir"/*.js; do
       ${final.perl}/bin/perl -pi -e \
-        's#(?:/usr)?/bin/(systemctl|id|getent)#'$systemctlDir'/$1#g' \
+        's#(?:/run/current-system/sw/)+bin/#/run/current-system/sw/bin/#g; s#(?<![A-Za-z0-9_])(?:/usr)?/bin/(systemctl|id|getent)#'$systemctlDir'/$1#g' \
         "$file"
     done
   '';
