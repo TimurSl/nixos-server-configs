@@ -81,6 +81,7 @@ in {
     wantedBy = ["multi-user.target"];
     wants = ["network-online.target" "dsh-runtime-install.service"];
     after = ["network-online.target" "dsh-runtime-install.service"];
+    path = [pkgs.nodejs_24 pkgs.pnpm];
     environment = {
       DSH_HOME = dshHome;
       HOME = workspace;
