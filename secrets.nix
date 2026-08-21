@@ -36,7 +36,7 @@ in {
   "secrets/ftp.key.age".publicKeys = groups.all;
   "secrets/ftp.cert.age".publicKeys = groups.all;
   "secrets/ftp.koishi.pass.age".publicKeys = groups.all;
-  "secrets/mail.melvi.pass.age".publicKeys = groups.all;;
+  "secrets/mail.melvi.pass.age".publicKeys = groups.all;
   "secrets/mail.bear.pass.age".publicKeys = groups.all;
   "secrets/mail.momer.pass.age".publicKeys = groups.all;
   "secrets/mail.noreply.pass.age".publicKeys = groups.all;
