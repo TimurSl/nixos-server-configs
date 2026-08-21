@@ -32,26 +32,18 @@
     x509.useACMEHost = config.mailserver.fqdn;
 
     accounts = {
-      "nekohepott@larpdev.pro" = {
-        hashedPasswordFile = config.age.secrets."neko-pass".path;
-        aliases = ["nigger@larpdev.pro" "contact@larpdev.pro"];
-      };
-      "dinexxl@larpdev.pro" = {
-        hashedPasswordFile = config.age.secrets."dinexxl-pass".path;
-        aliases = ["nigger@larpdev.pro" "fatty@larpdev.pro" "contact@larpdev.pro"];
-      };
       "melvi@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."melvi-pass".path;
         aliases = ["nigger@larpdev.pro" "contact@larpdev.pro"];
-      };
-      "b1u3rchie@larpdev.pro" = {
-        hashedPasswordFile = config.age.secrets."b1u3rchie-pass".path;
-        aliases = ["cutie@larpdev.pro" "contact@larpdev.pro"];
       };
       "magicbearbo@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."bear-pass".path;
         aliases = ["bear@larpdev.pro" "contact@larpdev.pro"];
       };
+      # "maxito@larpdev.pro" = {
+      #   hashedPasswordFile = config.age.secrets."maxito-pass".path;
+      #   aliases = ["invoker@larpdev.pro" "contact@larpdev.pro"];
+      # };
       "m1lkydev@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."momer-pass".path;
         aliases = ["themomer@larpdev.pro" "contact@larpdev.pro"];

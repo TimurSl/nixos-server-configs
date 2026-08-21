@@ -36,12 +36,10 @@ in {
   "secrets/ftp.key.age".publicKeys = groups.all;
   "secrets/ftp.cert.age".publicKeys = groups.all;
   "secrets/ftp.koishi.pass.age".publicKeys = groups.all;
-  "secrets/mail.melvi.pass.age".publicKeys = groups.all;
-  "secrets/mail.neko.pass.age".publicKeys = groups.all;
-  "secrets/mail.b1u3.pass.age".publicKeys = groups.all;
-  "secrets/mail.dinx.pass.age".publicKeys = groups.all;
+  "secrets/mail.melvi.pass.age".publicKeys = groups.all;;
   "secrets/mail.bear.pass.age".publicKeys = groups.all;
   "secrets/mail.momer.pass.age".publicKeys = groups.all;
+  "secrets/mail.maxito.pass.age".publicKeys = groups.all;
   "secrets/mail.noreply.pass.age".publicKeys = groups.all;
   "secrets/fireshare.env.age".publicKeys = groups.all;
   "secrets/mc.yarosh.pass.age".publicKeys = groups.all;
