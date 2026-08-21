@@ -34,16 +34,12 @@
     accounts = {
       "melvi@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."melvi-pass".path;
-        aliases = ["nigger@larpdev.pro" "contact@larpdev.pro"];
+        aliases = ["nigger@larpdev.pro" "notsmurf@larpdev.pro" "invoker@larpdev.pro" "maxito@larpdev.pro" "contact@larpdev.pro"];
       };
       "magicbearbo@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."bear-pass".path;
         aliases = ["bear@larpdev.pro" "contact@larpdev.pro"];
       };
-      # "maxito@larpdev.pro" = {
-      #   hashedPasswordFile = config.age.secrets."maxito-pass".path;
-      #   aliases = ["invoker@larpdev.pro" "contact@larpdev.pro"];
-      # };
       "m1lkydev@larpdev.pro" = {
         hashedPasswordFile = config.age.secrets."momer-pass".path;
         aliases = ["themomer@larpdev.pro" "contact@larpdev.pro"];
