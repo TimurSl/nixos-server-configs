@@ -55,7 +55,8 @@ index 3508491..f4a5297 100644
    for (const entry of trustedHosts) assertTrustedAuthority(entry)
 +  for (const entry of localTrustedHosts) assertTrustedAuthority(entry)
    if (ctx.get('apiProxy') !== undefined) assertImageBodyCapacity(ctx, maxRequestBodyBytes)
-   const connection = new HostConnectionService(ctx, trustedHosts, localTrustedHosts)
+-  const connection = new HostConnectionService(ctx, trustedHosts)
++  const connection = new HostConnectionService(ctx, trustedHosts, localTrustedHosts)
    const fetchHandler = connection.createSharedFetchHandler(API_PATH, {
 @@ -144,7 +157,7 @@ export function apply(ctx: Context, config?: ConnectionConfig): void {
          : undefined
@@ -300,8 +301,9 @@ diff --git a/apps/cli/src/plugin.ts b/apps/cli/src/plugin.ts
 +++ b/apps/cli/src/plugin.ts
 @@ -29,0 +30,8 @@
 +const DECLARATIVE_MUTATING_COMMANDS = new Set([
-+  'add', 'install', 'update', 'upgrade', 'remove', 'rm', 'uninstall',
-+  'link', 'unlink', 'import', 'init', 'exec',
++  'add', 'install', 'i', 'update', 'up', 'upgrade',
++  'remove', 'rm', 'uninstall', 'un', 'link', 'ln', 'unlink',
++  'import', 'init', 'exec',
 +])
 +
 +function declarativeMutation(args: readonly string[]): string | undefined {

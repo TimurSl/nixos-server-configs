@@ -36,50 +36,86 @@ let
     '') cfg.skills}
   '';
 
-  pluginManifests = map (plugin:
-    let
-      manifestPath = "${plugin}/package.json";
-    in
-      if builtins.pathExists manifestPath
-      then builtins.fromJSON (builtins.readFile manifestPath)
-      else throw "services.deepseek-harness.plugins entries must expose package.json: ${toString plugin}"
-  ) cfg.plugins;
+  # Derivation outputs are not present during Nix evaluation. Read and
+  # validate package metadata in a build step, while also materializing the
+  # immutable profile manifest and package links from the same result.
+  pluginAssets = pkgs.runCommand "deepseek-harness-declarative-plugins" {
+    nativeBuildInputs = [ pkgs.jq ];
+  } ''
+    set -eu
+    mkdir -p "$out/node_modules"
+    names="$TMPDIR/plugin-names.json"
+    printf '%s\n' '[]' > "$names"
 
-  pluginNamesRaw = map (manifest:
-    if !(manifest ? name) || !(builtins.isString manifest.name)
-    then throw "services.deepseek-harness.plugins package.json must contain a string name"
-    else if !(manifest ? dsh)
-      || !(builtins.isAttrs manifest.dsh)
-      || !(manifest.dsh ? bundle)
-      || !(builtins.isAttrs manifest.dsh.bundle)
-      || !(manifest.dsh.bundle ? patch)
-      || !(builtins.isString manifest.dsh.bundle.patch)
-    then throw "services.deepseek-harness.plugins entries must declare dsh.bundle.patch in package.json"
-    else manifest.name
-  ) pluginManifests;
+    add_plugin() {
+      plugin="$1"
+      manifest="$plugin/package.json"
+      if [ ! -f "$manifest" ]; then
+        echo "declarative DSH plugin is missing package.json: $plugin" >&2
+        exit 1
+      fi
+      if ! jq -e '
+        (.name | type == "string" and length > 0)
+        and (.dsh | type == "object")
+        and (.dsh.bundle | type == "object")
+        and (.dsh.bundle.patch | type == "string")
+      ' "$manifest" >/dev/null; then
+        echo "declarative DSH plugin must contain a name and dsh.bundle.patch: $plugin" >&2
+        exit 1
+      fi
+      name="$(jq -er '.name' "$manifest")"
+      if [ -z "$name" ]; then
+        echo "invalid declarative DSH plugin package name: $name" >&2
+        exit 1
+      fi
+      case "$name" in
+        @?*/*)
+          package_name="$(printf '%s\n' "$name" | cut -d/ -f2-)"
+          if [ -z "$package_name" ]; then
+            echo "invalid declarative DSH plugin package name: $name" >&2
+            exit 1
+          fi
+          case "$package_name" in
+            .|..|*/*)
+              echo "invalid declarative DSH plugin package name: $name" >&2
+              exit 1
+              ;;
+          esac
+          ;;
+        .|..|*/*|/*)
+          echo "invalid declarative DSH plugin package name: $name" >&2
+          exit 1
+          ;;
+      esac
+      link="$out/node_modules/$name"
+      if [ -e "$link" ] || [ -L "$link" ]; then
+        echo "duplicate declarative DSH plugin package name: $name" >&2
+        exit 1
+      fi
+      mkdir -p "$(dirname "$link")"
+      ln -s "$plugin" "$link"
+      jq --arg name "$name" '. + [$name]' "$names" > "$names.next"
+      mv "$names.next" "$names"
+    }
 
-  pluginNames =
-    if builtins.length (lib.unique pluginNamesRaw) != builtins.length pluginNamesRaw
-    then throw "services.deepseek-harness.plugins contains duplicate package names"
-    else pluginNamesRaw;
+    ${lib.concatMapStringsSep "\n" (plugin: "add_plugin ${lib.escapeShellArg (toString plugin)}") cfg.plugins}
+
+    jq -n --slurpfile names "$names" '
+      {
+        name: "dsh-profile-web",
+        private: true,
+        dependencies: (reduce $names[0][] as $name ({}; .[$name] = "*")),
+        dsh: { profile: { bundles: [
+          "@deepseek-ai/dsh-base",
+          "@deepseek-ai/dsh-web-app"
+        ] + $names[0] } }
+      }
+    ' > "$out/package.json"
+  '';
 
   profileDir = "${cfg.dataDir}/profiles/web";
   profileNodeModules = "${profileDir}/node_modules";
-  pluginParentDirs = lib.unique (map (name:
-    if lib.hasPrefix "@" name
-    then "${profileNodeModules}/${builtins.elemAt (lib.splitString "/" name) 0}"
-    else profileNodeModules
-  ) pluginNames);
-
-  declarativeProfileManifest = pkgs.writeText "dsh-profile-web-package.json" (builtins.toJSON {
-    name = "dsh-profile-web";
-    private = true;
-    dependencies = lib.genAttrs pluginNames (_: "*");
-    dsh.profile.bundles = [
-      "@deepseek-ai/dsh-base"
-      "@deepseek-ai/dsh-web-app"
-    ] ++ pluginNames;
-  });
+  declarativeProfileManifest = "${pluginAssets}/package.json";
 
   homePatch = pkgs.writeText "dsh-declarative-home-cordis.patch.yml" ''
     # Deployment-owned preferences. The profile itself remains runtime state;
@@ -92,12 +128,10 @@ let
   profileTmpfiles = [
     "d ${cfg.dataDir}/profiles 0750 ${cfg.user} ${cfg.group} - -"
     "d ${profileDir} 0750 ${cfg.user} ${cfg.group} - -"
-    "d ${profileNodeModules} 0750 ${cfg.user} ${cfg.group} - -"
     "L+ ${profileDir}/package.json - - - - ${declarativeProfileManifest}"
+    "L+ ${profileNodeModules} - - - - ${pluginAssets}/node_modules"
     "L+ ${cfg.dataDir}/cordis.patch.yml - - - - ${homePatch}"
-  ]
-  ++ map (directory: "d ${directory} 0750 ${cfg.user} ${cfg.group} - -") pluginParentDirs
-  ++ lib.imap0 (index: plugin: "L+ ${profileNodeModules}/${builtins.elemAt pluginNames index} - - - - ${plugin}") cfg.plugins;
+  ];
 
   trustedWireGuardAuthority = "10.77.0.1:3080";
 in {

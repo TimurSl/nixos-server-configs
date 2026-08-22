@@ -5,15 +5,17 @@ repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 patch_file="$repo_dir/patches/dsh-10-77-local-privileged-hosts.patch"
 module_file="$repo_dir/services/dsh.nix"
 
-test ! -s <(rg -n '^@@$' "$patch_file" || true)
+! rg -q '^@@$' "$patch_file"
 nix-instantiate --parse "$module_file" >/dev/null
 rg -q 'DSH_LOCAL_TRUSTED_HOSTS' "$patch_file"
 rg -q 'DSH_PLUGIN_MANAGEMENT' "$patch_file"
 rg -q 'SANDBOX_MODE_RANK' "$patch_file"
 rg -q 'configuration load failed' "$patch_file"
-rg -q 'services\.deepseek-harness\.plugins' "$module_file"
+rg -q 'plugins = lib\.mkOption' "$module_file"
+rg -q 'deepseek-harness-declarative-plugins' "$module_file"
+! rg -q 'builtins\.(pathExists|readFile)' "$module_file"
 rg -q 'DSH_BUNDLED_SKILL_DIR' "$module_file"
-rg -q 'proxy_http_version 1\.1' "$module_file"
+rg -q 'proxyWebsockets = true;' "$module_file"
 
 if [[ $# -eq 0 ]]; then
   echo "static DSH compatibility checks passed"
