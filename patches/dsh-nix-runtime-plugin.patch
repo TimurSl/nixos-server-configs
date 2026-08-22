@@ -1,0 +1,91 @@
+diff --git a/apps/cli/src/plugin.ts b/apps/cli/src/plugin.ts
+--- a/apps/cli/src/plugin.ts
++++ b/apps/cli/src/plugin.ts
+@@ -126,47 +128,73 @@ export function runPlugin(profile: string, args: readonly string[]): number {
+ export function runPlugin(profile: string, args: readonly string[]): number {
++  const dir = resolveProfileDir(profile)
++  const plugin = pluginTargets(args)
++  const operation = args.find(argument => DECLARATIVE_MUTATING_COMMANDS.has(argument) || PNPM_READ_ONLY_COMMANDS.has(argument))
++    ?? args.find(argument => !argument.startsWith('-'))
++    ?? 'pnpm'
+   const mutation = process.env.DSH_PLUGIN_MANAGEMENT === 'declarative' ? declarativeMutation(args) : undefined
+   if (mutation !== undefined) {
+     process.stderr.write(
+-      `${NAME}: refusing plugin operation=${mutation} profile=${profile}: package availability and updates are managed declaratively by Nix `
+-      + '(change services.deepseek-harness.plugins and rebuild; loading already-installed plugins remains supported)\n',
++      `${NAME}: refusing plugin operation=${mutation} plugin=${JSON.stringify(plugin)} `
++      + `profile=${JSON.stringify(profile)} attemptedPath=${JSON.stringify(dir)}: `
++      + 'package availability and builds are managed declaratively by Nix '
++      + '(change services.deepseek-harness.plugins and rebuild; package loading remains supported)\n',
+     )
+     return 2
+   }
+-  const dir = resolveProfileDir(profile)
+-  if (!existsSync(join(dir, 'package.json'))) {
+-    initProfile(dir, PROFILE_TEMPLATES[profile] ?? DEFAULT_PROFILE_BUNDLES)
+-    process.stderr.write(`${NAME}: initialized profile ${profile} at ${dir}\n`)
++  let before: ProfileManifest
++  try {
++    if (!existsSync(join(dir, 'package.json'))) {
++      initProfile(dir, PROFILE_TEMPLATES[profile] ?? DEFAULT_PROFILE_BUNDLES)
++      process.stderr.write(`${NAME}: initialized profile ${profile} at ${dir}\n`)
++    }
++    before = readProfileManifest(NAME, dir)
++  } catch (error) {
++    const failure = pluginFailure('prepare-profile', profile, join(dir, 'package.json'), plugin, error)
++    process.stderr.write(`${failure.message}\n`)
++    return 2
+   }
+-  const before = readProfileManifest(NAME, dir)
+   // Windows resolves pnpm through its .cmd shim, which spawn() refuses
+   // without a shell since the CVE-2024-27980 hardening.
+-  const result = spawnSync('pnpm', args.map(argument => anchorPathSpec(argument, process.cwd())), {
++  const commandArgs = args.map(argument => anchorPathSpec(argument, process.cwd()))
++  const result = spawnSync('pnpm', commandArgs, {
+     cwd: dir,
+-    stdio: 'inherit',
++    stdio: ['inherit', 'inherit', 'pipe'],
+     shell: process.platform === 'win32',
+   })
+   if (result.error !== undefined) {
+-    const code = (result.error as NodeJS.ErrnoException).code
++    const code = (result.error as NodeJS.ErrnoException).code
++    const failure = pluginFailure(operation, profile, dir, plugin, result.error)
+     if (code === 'ENOENT') {
+-      process.stderr.write(`${NAME}: pnpm not found on PATH — install pnpm to manage profile plugins\n`)
++      process.stderr.write(`${failure.message}; pnpm was not found on PATH\n`)
+       return 127
+     }
+-    throw result.error
++    process.stderr.write(`${failure.message}\n`)
++    return 1
+   }
+   const exitCode = result.status ?? 1
++  const pnpmError = result.stderr?.toString().trim() ?? ''
++  if (pnpmError !== '') process.stderr.write(`${pnpmError}\n`)
+   if (exitCode === 0) {
+-    reconcilePlugins(before, dir)
++    try {
++      reconcilePlugins(before, dir)
++    } catch (error) {
++      const failure = pluginFailure('reconcile-profile', profile, join(dir, 'package.json'), plugin, error)
++      process.stderr.write(`${failure.message}\n`)
++      return 1
++    }
+   } else {
+     // pnpm's own diagnostics name pnpm-workspace.yaml without saying WHICH
+     // one; the profile owns it, and the commonest failure here is pnpm ≥10
+     // blocking a git dependency's prepare (build) script until allowlisted.
+-    process.stderr.write(`${NAME}: pnpm failed in profile directory ${dir}\n`)
++    const underlying = pnpmError === '' ? `pnpm exited with code ${String(exitCode)}` : pnpmError
++    const failure = pluginFailure(operation, profile, dir, plugin, new Error(underlying), exitCode)
++    process.stderr.write(`${failure.message}\n`)
+     if (args.some(argument => /^git\+|^github:|\.git(?:#|$)/.test(argument))) {
+       process.stderr.write(
+         `${NAME}: git-hosted plugins build on install via their prepare script, which pnpm blocks until allowed — `
+         + `add the exact key pnpm printed above under allowBuilds in ${join(dir, 'pnpm-workspace.yaml')}, then re-run\n`,
+       )
+     }
+   }
+   return exitCode
+ }

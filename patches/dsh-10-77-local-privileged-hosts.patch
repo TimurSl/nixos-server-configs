@@ -299,15 +299,52 @@ diff --git a/packages/sandbox/sandbox/src/escalation.ts b/packages/sandbox/sandb
 diff --git a/apps/cli/src/plugin.ts b/apps/cli/src/plugin.ts
 --- a/apps/cli/src/plugin.ts
 +++ b/apps/cli/src/plugin.ts
-@@ -29,0 +30,8 @@
+@@ -29,0 +30,46 @@
 +const DECLARATIVE_MUTATING_COMMANDS = new Set([
 +  'add', 'install', 'i', 'update', 'up', 'upgrade',
 +  'remove', 'rm', 'uninstall', 'un', 'link', 'ln', 'unlink',
-+  'import', 'init', 'exec',
++  'import', 'init', 'exec', 'build', 'rebuild', 'fetch', 'prune',
++  'dedupe', 'patch',
++])
++
++const PNPM_READ_ONLY_COMMANDS = new Set([
++  'list', 'ls', 'why', 'root', 'bin', 'view', 'config', 'help', '--help', '--version',
 +])
 +
 +function declarativeMutation(args: readonly string[]): string | undefined {
-+  return args.find(argument => DECLARATIVE_MUTATING_COMMANDS.has(argument))
++  for (const argument of args) {
++    if (PNPM_READ_ONLY_COMMANDS.has(argument)) return undefined
++    if (argument.startsWith('-')) continue
++    if (DECLARATIVE_MUTATING_COMMANDS.has(argument)) return argument
++  }
++  return args.length === 0 ? undefined : 'pnpm'
++}
++
++function pluginTargets(args: readonly string[]): string {
++  const commands = new Set([...DECLARATIVE_MUTATING_COMMANDS, ...PNPM_READ_ONLY_COMMANDS])
++  const targets = args.filter(argument => !argument.startsWith('-') && !commands.has(argument))
++  return targets.length === 0 ? '(profile)' : targets.join(',')
++}
++
++function pluginFailure(
++  operation: string,
++  profile: string,
++  attemptedPath: string,
++  plugin: string,
++  error: unknown,
++  exitCode?: number,
++): Error {
++  const detail = error instanceof Error ? error.message : String(error)
++  const errno = error instanceof Error && typeof (error as NodeJS.ErrnoException).code === 'string'
++    ? ` errno=${(error as NodeJS.ErrnoException).code}`
++    : ''
++  const status = exitCode === undefined ? '' : ` exitCode=${String(exitCode)}`
++  return new Error(
++    `${NAME}: plugin operation failed operation=${JSON.stringify(operation)} `
++    + `plugin=${JSON.stringify(plugin)} profile=${JSON.stringify(profile)} `
++    + `attemptedPath=${JSON.stringify(attemptedPath)}${status}${errno}: ${detail}`,
++    { cause: error },
++  )
 +}
 @@ -120,2 +120,10 @@ export function runPlugin(profile: string, args: readonly string[]): number {
  export function runPlugin(profile: string, args: readonly string[]): number {

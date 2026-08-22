@@ -12,6 +12,7 @@ let
   dshPackage = dsh-flakes.packages.${system}.default.overrideAttrs (oldAttrs: {
     patches = (oldAttrs.patches or []) ++ [
       ../patches/dsh-10-77-local-privileged-hosts.patch
+      ../patches/dsh-nix-runtime-plugin.patch
     ];
   });
 
@@ -114,8 +115,62 @@ let
   '';
 
   profileDir = "${cfg.dataDir}/profiles/web";
-  profileNodeModules = "${profileDir}/node_modules";
   declarativeProfileManifest = "${pluginAssets}/package.json";
+
+  # The profile manifest and its package-manager directory are runtime state.
+  # Keep the package contents immutable, but never make a writable DSH path a
+  # symlink to the store: pnpm and the profile loader both replace package.json
+  # atomically, and pnpm may also unlink/recreate entries below node_modules.
+  profilePnpmWorkspace = pkgs.writeText "dsh-declarative-profile-pnpm-workspace.yaml" ''
+    packages:
+      - .
+    nodeLinker: hoisted
+    autoInstallPeers: false
+  '';
+
+  materializeDeclarativeProfile = pkgs.writeShellScript "dsh-materialize-declarative-profile" ''
+    set -eu
+
+    profile=${lib.escapeShellArg profileDir}
+    assets=${lib.escapeShellArg (toString pluginAssets)}
+    manifest="$profile/package.json"
+    workspace="$profile/pnpm-workspace.yaml"
+    modules="$profile/node_modules"
+
+    mkdir -p "$profile"
+
+    replace_file() {
+      source="$1"
+      destination="$2"
+      temporary="$destination.dsh-new.$$"
+      trap 'rm -f -- "$temporary"' EXIT HUP INT TERM
+      install -m 0640 "$source" "$temporary"
+      if [ -e "$destination" ] || [ -L "$destination" ]; then
+        rm -f -- "$destination"
+      fi
+      mv -f -- "$temporary" "$destination"
+      trap - EXIT HUP INT TERM
+    }
+
+    # This is deliberately a copy. DSH is allowed to normalize or rewrite its
+    # profile metadata without following a store symlink. Declarative plugin
+    # membership is refreshed on every service start from the Nix generation.
+    replace_file ${lib.escapeShellArg declarativeProfileManifest} "$manifest"
+    replace_file ${lib.escapeShellArg (toString profilePnpmWorkspace)} "$workspace"
+
+    # Make a real, writable node_modules directory and copy only the package
+    # symlinks emitted by pluginAssets. The package directories themselves stay
+    # in /nix/store; this tree is only the mutable Node resolution surface.
+    temporary="$modules.dsh-new.$$"
+    rm -rf -- "$temporary"
+    mkdir -p "$temporary"
+    cp -a -- "$assets/node_modules/." "$temporary/"
+    if [ -e "$modules" ] || [ -L "$modules" ]; then
+      rm -rf -- "$modules"
+    fi
+    mv -f -- "$temporary" "$modules"
+    chmod 0750 "$modules"
+  '';
 
   homePatch = pkgs.writeText "dsh-declarative-home-cordis.patch.yml" ''
     # Deployment-owned preferences. The profile itself remains runtime state;
@@ -128,8 +183,6 @@ let
   profileTmpfiles = [
     "d ${cfg.dataDir}/profiles 0750 ${cfg.user} ${cfg.group} - -"
     "d ${profileDir} 0750 ${cfg.user} ${cfg.group} - -"
-    "L+ ${profileDir}/package.json - - - - ${declarativeProfileManifest}"
-    "L+ ${profileNodeModules} - - - - ${pluginAssets}/node_modules"
     "L+ ${cfg.dataDir}/cordis.patch.yml - - - - ${homePatch}"
   ];
 
@@ -194,6 +247,13 @@ in {
     };
 
     systemd.tmpfiles.rules = profileTmpfiles;
+
+    # Materialize the writable half of the declarative profile immediately
+    # before DSH starts. This also migrates the old store symlinks safely and
+    # refreshes package links after a Nix generation changes.
+    systemd.services.deepseek-harness.preStart = lib.mkBefore ''
+      ${materializeDeclarativeProfile}
+    '';
 
     # No runtime npm/pnpm/git path is needed for loading store-resident
     # packages. The DSH package's own hermetic wrapper supplies Node and its
