@@ -116,7 +116,7 @@ in {
         cpuQuota = "400%";
       };
       backups = {
-        enable = true;
+        enable = false;
         schedule = "*-*-* *:00:00";
         stopServer = false;
         keepCount = 3;
