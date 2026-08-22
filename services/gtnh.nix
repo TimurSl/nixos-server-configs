@@ -8,70 +8,18 @@
   dataDir = "/srv/minecraft/gtnh";
   iconsDir = "${dataDir}-icons";
 
-  motds = [
-    "Gensokyo only welcomes those who are not afraid of GregTech"
-    "Reimu blessed the first LV cable"
-    "Marisa has already borrowed your voltmeter"
-    "Patchouli studies the questbook like an ancient tome"
-    "Sakuya stopped time to assemble a multiblock"
-    "Cirno thinks RF is the strongest thing in the world"
-    "Aya brought news of a new power line"
-    "Yukari opened a gate straight to the next era"
-    "Suwako blessed the water pump and the chunks"
-    "Koishi found your base before you found copper"
-    "Tenshi is checking whether the sky can handle an HV station"
-    "At night even kappas assemble conveyors more quietly"
-    "Fairies are arguing with automation again"
-    "No one saw where the redstone buffer went"
-    "This place is safe right up until the first incident"
-    "In Gensokyo every recipe takes three pages"
-    "The moon above the shrine shines better than any lamp"
-    "The fog over the quest line looks suspiciously familiar"
-    "If you hear laughter, a youkai and a cable are already nearby"
-    "The shrine's heart is calm until Marisa finds the storage"
-    "The library closes only for those who are noisy and in a hurry"
-    "Flowers bloom even near the blast furnaces"
-    "Annoying incidents are on the schedule along with the wipes"
-    "Today's incident begins after the new machine starts up"
-    "The wind over Gensokyo changes course and pipe direction"
-    "Reimu's shrine is held together by prayers, stubbornness, and copper"
-    "Legends here update faster than power schematics"
-    "The dance of moonlight lasts until morning and until the next tier"
-    "Arrows, charms, cables, and a little chaos"
-    "Welcome to an era where youkai and engineers share one world"
-    "Questbook first, incident second"
-    "GTNH in Gensokyo: suffering, progress, and a whole lot of wiring"
-  ];
-
-  motdFile = pkgs.writeText "gtnh-motds.txt" (lib.concatStringsSep "\n" motds + "\n");
-
-  rotateBranding = pkgs.writeShellApplication {
-    name = "rotate-gtnh-branding";
+  rotateServerIcon = pkgs.writeShellApplication {
+    name = "rotate-gtnh-server-icon";
     runtimeInputs = [
       pkgs.coreutils
       pkgs.findutils
-      pkgs.gnugrep
-      pkgs.gnused
     ];
     text = ''
       set -euo pipefail
 
-      motd="$(shuf -n 1 ${motdFile})"
-      if [ -z "$motd" ]; then
-        echo "Missing MOTD in ${motdFile}" >&2
-        exit 1
-      fi
-
       if [ ! -f server.properties ]; then
         echo "Missing server.properties in ${dataDir}" >&2
         exit 1
-      fi
-
-      escaped_motd="$(printf '%s\n' "$motd" | sed 's/[\/&]/\\&/g')"
-      if grep -q '^motd=' server.properties; then
-        sed -i "s/^motd=.*/motd=$escaped_motd/" server.properties
-      else
-        printf '\nmotd=%s\n' "$motd" >> server.properties
       fi
 
       mapfile -d "" icons < <(find ${iconsDir} -maxdepth 1 -type f -iname '*.png' -readable -print0)
@@ -184,6 +132,6 @@ in {
   ];
 
   systemd.services."minecraft-server-gtnh".serviceConfig.ExecStartPre = lib.mkAfter [
-    "${rotateBranding}/bin/rotate-gtnh-branding"
+    "${rotateServerIcon}/bin/rotate-gtnh-server-icon"
   ];
 }
