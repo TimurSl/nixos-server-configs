@@ -186,7 +186,6 @@ in {
           # DSH itself receives this same authority as Host; forwarded headers
           # are deployment-generated, not client-controlled trust inputs.
           if ($http_host != "10.77.0.1:3080") { return 421; }
-          proxy_http_version 1.1;
           proxy_set_header Host 10.77.0.1:3080;
           proxy_set_header X-Real-IP $remote_addr;
           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
