@@ -16,6 +16,149 @@ let
     ];
   });
 
+  dshFilesSource = pkgs.fetchFromGitHub {
+    owner = "taxueseek";
+    repo = "dsh-files";
+    rev = "a5d8d3452b6b9f00396ba976ca416d6f07acf78c";
+    hash = "sha256-DzkO1MQ1RJKo0kjyGmoxqLusJA+tIFisBrfYlKmq8gA=";
+  };
+
+  dshScienceSource = pkgs.fetchFromGitHub {
+    owner = "biociao";
+    repo = "dsh-science";
+    rev = "23767ab2f8d7bcf84a0820daa4c6ae79549da000";
+    hash = "sha256-wfJr6UyVukDaEwambfwDrtuvEf2WS1PJYKSDEkSkTH4=";
+  };
+
+  # dsh-files is published with parser dependencies rather than bundling
+  # them. Keep those dependencies in the immutable package because the
+  # declarative profile deliberately has no runtime pnpm installation step.
+  dshFiles = pkgs.stdenv.mkDerivation {
+    pname = "dsh-files";
+    version = "0.2.0";
+    src = dshFilesSource;
+
+    pnpmDeps = pkgs.fetchPnpmDeps {
+      pname = "dsh-files";
+      version = "0.2.0";
+      src = dshFilesSource;
+      fetcherVersion = 3;
+      pnpm = pkgs.pnpm_10;
+      hash = "sha256-SOuRUXsh7gtXGQmU1ONEFpm6T/JVTVvbYVHlHkqM/oQ=";
+    };
+
+    nativeBuildInputs = [
+      pkgs.nodejs_22
+      pkgs.pnpm_10
+      pkgs.pnpmConfigHook
+    ];
+
+    buildPhase = ''
+      pnpm prune --prod
+      # These are DSH peers. Resolve them from the installation fallback so
+      # the plugin does not create a second Cordis/React runtime.
+      rm -rf node_modules/@deepseek-ai node_modules/react
+    '';
+
+    installPhase = ''
+      mkdir -p "$out"
+      cp -a lib package.json cordis.patch.yml node_modules "$out/"
+    '';
+  };
+
+  # dsh-science carries dsh-model-tier as a workspace companion package, but
+  # its bundle patch resolves that package from the profile root.
+  dshModelTier = pkgs.runCommand "dsh-model-tier" { } ''
+    mkdir -p "$out"
+    cp -a ${dshScienceSource}/packages/dsh-model-tier/. "$out/"
+  '';
+
+  # Pinned bundle sources. The first entry is the repository behind the
+  # skillsllm.com/skill/dsh-plugin-subscriptions listing.
+  dshPlugins = [
+    (pkgs.fetchFromGitHub {
+      owner = "V1ki";
+      repo = "dsh-plugin-subscriptions";
+      rev = "30c08a8a2b13683403e760a93dbe1d6f861e6a41";
+      hash = "sha256-OPTiSUJYNsvmVp8ijC4ARVbS11odrIhQ+IfCKl45WVI=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "a735624258";
+      repo = "dsh-skill-picker";
+      rev = "aff4f33ea69f59588dec7fc5847c734452a27b2d";
+      hash = "sha256-pwUDtR2CgJH4jAoPVLN3hUKTLs6fhkHmj+TWcxFuVak=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "a903067276-rgb";
+      repo = "dsh-hud";
+      rev = "2370b0f7609a44431c53baa9fbda47453d0dff63";
+      hash = "sha256-FxENooRK2TxBFHDYp4vpRLNwJqCazzJx7+L6/MA8iCU=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "BruceLanLan";
+      repo = "dsh-tier-router";
+      rev = "f8da55b4c599c4c6d3c254aca2bb2cf9c81d37a7";
+      hash = "sha256-+B97ub4HyeuDme1MfslG2I4VakvWE8N9TY27DJAfr+0=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "PerryLink";
+      repo = "dsh-plugin-guide";
+      rev = "ec4411abb64836164dca44cca66a7b44a149f982";
+      hash = "sha256-PB4VZZkgYtG+a8iy/ITefvUsy7vANsFczAwu93/6MGA=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "AKS1st";
+      repo = "dsh-skill-manager";
+      rev = "e5bdac91e6a69545ecccd6b2b1cf284e87cb441a";
+      hash = "sha256-daUAPD6EGI2UO9sRFQCIzBwkAtBYwmQV4fyRuhq4IH8=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "GanyuanRan";
+      repo = "Aegis";
+      rev = "fea84dd545385ebdbe1c7ceab0d2afb8fe9d4600";
+      hash = "sha256-gJ7PLfeOwthwtK6EfE+cRXX20uQKQi77G7LK2KCI3A0=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "940842546";
+      repo = "dsh-permissions";
+      rev = "c9e5e7394df2a30e7c292980729935a3482c7ce8";
+      hash = "sha256-SmEkk87mxF8WKjHq+s+HfZWl76XPmSlHTMjbxehet2A=";
+    })
+    dshScienceSource
+    dshModelTier
+    (pkgs.fetchFromGitHub {
+      owner = "EvilIrving";
+      repo = "dsh-proof";
+      rev = "7e5fb648ac9361e6705b4e139dda9da8fdb5eaac";
+      hash = "sha256-tdOo1HODYiw4tx9I8hEYvgPju3L32f/J6c9LCUTb0ic=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "PerryLink";
+      repo = "dsh-github";
+      rev = "3e8b094f50d57339b0854aa0cafa0627d9ab4d84";
+      hash = "sha256-DHh/d9HjbPnJRHP0HbprRsS/CXs6gZpovGaeDS6lCwM=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "2006spy";
+      repo = "dsh-token-billing";
+      rev = "91ccbce56de941e9de186db72ed48152bf81a802";
+      hash = "sha256-99OAXgd5R6gWF9YChzQcF+AEmvmsOZ/mGyq6RSoIH6I=";
+    })
+    dshFiles
+    (pkgs.fetchFromGitHub {
+      owner = "863683348";
+      repo = "dsh-plugin-academic-writing";
+      rev = "b3a619c1737b36ef44e494c98f914743a2f751d2";
+      hash = "sha256-rEeRLPhpNaIQZ8vPP8HAd9pRq2yLk2O0mBRPMiHoLDM=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "minybear";
+      repo = "DeepSeek-Harness-Pet";
+      rev = "ed48a0bf74bef5ed9b575d4c796495f5aaf6777b";
+      hash = "sha256-3NWEYX4qiGck0/GlX7n0mjC7+H+7HrGv2Ksr8bNAG68=";
+    })
+  ];
+
   declarativeSkills = pkgs.runCommand "deepseek-harness-declarative-skills" { } ''
     set -eu
     mkdir -p "$out"
@@ -235,6 +378,7 @@ in {
     services.deepseek-harness = {
       enable = true;
       package = dshPackage;
+      plugins = dshPlugins;
       host = "127.0.0.1";
       trustedHosts = [ trustedWireGuardAuthority ];
       extraEnvironment = {
