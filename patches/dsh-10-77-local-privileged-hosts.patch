@@ -55,7 +55,7 @@ index 3508491..f4a5297 100644
    for (const entry of trustedHosts) assertTrustedAuthority(entry)
 +  for (const entry of localTrustedHosts) assertTrustedAuthority(entry)
    if (ctx.get('apiProxy') !== undefined) assertImageBodyCapacity(ctx, maxRequestBodyBytes)
-   const connection = new HostConnectionService(ctx, trustedHosts)
+   const connection = new HostConnectionService(ctx, trustedHosts, localTrustedHosts)
    const fetchHandler = connection.createSharedFetchHandler(API_PATH, {
 @@ -144,7 +157,7 @@ export function apply(ctx: Context, config?: ConnectionConfig): void {
          : undefined
@@ -70,7 +70,7 @@ index 3508491..f4a5297 100644
 diff --git a/packages/host/apiproxy/src/api-proxy.ts b/packages/host/apiproxy/src/api-proxy.ts
 --- a/packages/host/apiproxy/src/api-proxy.ts
 +++ b/packages/host/apiproxy/src/api-proxy.ts
-@@ -117,4 +117,22 @@
+@@ -117,2 +117,19 @@
  const SESSION_SEARCH_PROVIDER_CALL_LIMIT = 100
 -
 +
@@ -91,10 +91,9 @@ diff --git a/packages/host/apiproxy/src/api-proxy.ts b/packages/host/apiproxy/sr
 +function webSettingsNamespaceVisible(ns: string): boolean {
 +  return readWebSettingsNamespaces()?.has(ns) ?? true
 +}
-+
- /** Bound cold-log stat fan-out and settle each started batch before cancellation returns. */
- const COLD_SUMMARY_BATCH_SIZE = 16
-@@ -1901,2 +1919,9 @@
+@@ -1899,6 +1916,13 @@
+   ): Promise<RpcResponse<SettingsNamespaceView>> {
+     const settings = ctx.get('settings')
      if (settings === undefined) return err(request, settingsAbsent())
 +    if (!webSettingsNamespaceVisible(ns)) {
 +      return err(request, {
@@ -104,7 +103,10 @@ diff --git a/packages/host/apiproxy/src/api-proxy.ts b/packages/host/apiproxy/sr
 +      })
 +    }
      const rejected = (error: unknown): RpcResponse<SettingsNamespaceView> => {
-@@ -3182,5 +3207,7 @@
+       // A stale writer is its own outcome, not a malformed request: the client
+       // must re-read and re-apply rather than treat the write as invalid.
+@@ -3181,7 +3205,9 @@
+         return Promise.resolve(ok(request, {
            writable: settings.writable,
            hasDocument: settings.documentPath !== undefined,
 -          namespaces: settings.describe({ redactSecrets: true }).map(namespaceView),
@@ -113,18 +115,309 @@ diff --git a/packages/host/apiproxy/src/api-proxy.ts b/packages/host/apiproxy/sr
 +            .map(namespaceView),
          }))
        },
+       async openDocument(request, signal) {
+
 diff --git a/packages/client/connection/src/loopback-hostname.ts b/packages/client/connection/src/loopback-hostname.ts
 --- a/packages/client/connection/src/loopback-hostname.ts
 +++ b/packages/client/connection/src/loopback-hostname.ts
-@@ -9,10 +9,11 @@
+@@ -9,10 +9,37 @@
   * @param hostname - WHATWG URL hostname (IPv6 literals retain brackets).
   * @returns true for localhost, IPv6 loopback, or any IPv4 address in 127/8.
   */
  export function isLoopbackHostname(hostname: string): boolean {
-+  if (hostname === '10.77.0.1') return true
    if (hostname === 'localhost' || hostname === '[::1]') return true
    const parts = hostname.split('.')
    return parts.length === 4
      && parts[0] === '127'
      && parts.every(part => /^\d{1,3}$/.test(part) && Number(part) <= 255)
  }
++
++/** Parse the explicit local-equivalent authority allowlist. */
++export function parseLocalTrustedHosts(raw: string | undefined): string[] {
++  if (raw === undefined) return []
++  return raw.split(',').map(entry => entry.trim()).filter(entry => entry !== '')
++}
++
++/**
++ * Browser-side local-equivalent classification. Only exact configured
++ * authorities (or an explicitly configured host without a port) are added;
++ * RFC1918 address ranges are never trusted implicitly.
++ */
++export function isLocalTrustedAuthority(
++  hostname: string,
++  port: string,
++  configured: readonly string[] | undefined = (globalThis as { __DSH_LOCAL_TRUSTED_HOSTS__?: unknown }).__DSH_LOCAL_TRUSTED_HOSTS__ as string[] | undefined,
++): boolean {
++  if (isLoopbackHostname(hostname)) return true
++  if (!Array.isArray(configured)) return false
++  const authority = port === '' ? hostname : `${hostname}:${port}`
++  return configured.includes(authority) || configured.includes(hostname)
++}
++
++declare global {
++  // eslint-disable-next-line no-var
++  var __DSH_LOCAL_TRUSTED_HOSTS__: string[] | undefined
++}
+
+--- a/packages/client/connection/src/rpc-host.ts
+@@ -48,6 +48,7 @@ export class HostConnectionService extends Service implements HostConnectionHandle {
+    * @param ctx - owning Connection plugin context.
+    * @param trustedHosts - deployment authorities accepted by trusted-host channels.
++   * @param localTrustedHosts - explicit authorities accepted by local-only channels.
+    */
+-  constructor(ctx: Context, private readonly trustedHosts: readonly string[]) {
++  constructor(ctx: Context, private readonly trustedHosts: readonly string[], private readonly localTrustedHosts: readonly string[] = []) {
+     super(ctx, 'connection')
+   }
+
+@@ -77,11 +77,11 @@ export class HostConnectionService extends Service implements HostConnectionHandle {
+       const endpoint = endpointFromPath(channel, new URL(request.url).pathname)
+       const interceptor = this.interceptors.get(channel)
+       if (endpoint === undefined || interceptor === undefined || !interceptor.matches(endpoint)) {
+         return fallback.fetch(request)
+       }
+-      if (interceptor.options.authority === 'loopback' && !isTrustedApiRequest(request, [])) {
++      if (interceptor.options.authority === 'loopback' && !isTrustedApiRequest(request, this.localTrustedHosts)) {
+         return Promise.resolve(new Response('forbidden', { status: 403 }))
+       }
+       return interceptor.fetchHandler.fetch(request)
+     },
+   }
+ }
+
+@@ -97,1 +97,1 @@ export class HostConnectionService extends Service implements HostConnectionHandle {
+-    const trustedHosts = options.authority === 'loopback' ? [] : this.trustedHosts
++    const trustedHosts = options.authority === 'loopback' ? this.localTrustedHosts : this.trustedHosts
+
+diff --git a/packages/client/connection/src/client/index.ts b/packages/client/connection/src/client/index.ts
+--- a/packages/client/connection/src/client/index.ts
++++ b/packages/client/connection/src/client/index.ts
+@@ -9,5 +9,5 @@ import { ConnectionController, type ConnectionConfig, type ConnectionSinks, type ConnectionState } from './connection.ts'
+ import { FixtureApiClient } from './fixture.ts'
+ import { WebApiClient } from './web-api-client.ts'
+ import { createWebConnectionRpc } from './rpc.ts'
+-import { isLoopbackHostname } from '../loopback-hostname.ts'
++import { isLocalTrustedAuthority } from '../loopback-hostname.ts'
+ import type { ClientConnectionRpc } from '../rpc.ts'
+@@ -106,1 +106,1 @@
+-    isLoopback: pageLocation === undefined || isLoopbackHostname(pageLocation.hostname),
++    isLoopback: pageLocation === undefined || isLocalTrustedAuthority(pageLocation.hostname, pageLocation.port),
+
+diff --git a/packages/client/modules/src/client/manifest.ts b/packages/client/modules/src/client/manifest.ts
+--- a/packages/client/modules/src/client/manifest.ts
++++ b/packages/client/modules/src/client/manifest.ts
+@@ -66,5 +66,7 @@ export interface WebBootGraph {
+   /** Consistency anchor over the whole graph (content + bundle hashes). */
+   rev: string
++  /** Explicit browser authorities that receive local-equivalent UI behavior. */
++  localTrustedHosts?: string[]
+   /**
+    * Composed entries in module-graph order — a dynamic package row precedes
+    * rows whose `external` requests that package. Cordis activation order is
+
+diff --git a/packages/client/modules/src/index.ts b/packages/client/modules/src/index.ts
+--- a/packages/client/modules/src/index.ts
++++ b/packages/client/modules/src/index.ts
+@@ -220,2 +220,9 @@ const CLIENT_RUNTIME_ID = '@deepseek-ai/dsh-client-runtime'
+ /** Ordinary dynamic bundles the HTML parser executes before the Vite shell. */
+ const PARSER_PRELOAD_IDS = [CLIENT_MODULES_ID, CLIENT_RUNTIME_ID] as const
++const DSH_LOCAL_TRUSTED_HOSTS = 'DSH_LOCAL_TRUSTED_HOSTS'
++
++function readLocalTrustedHosts(): string[] {
++  const raw = process.env[DSH_LOCAL_TRUSTED_HOSTS]
++  if (raw === undefined) return []
++  return raw.split(',').map(entry => entry.trim()).filter(entry => entry !== '')
++}
+@@ -281,1 +281,2 @@ export function injectBootManifest(html: string, graph: WebBootGraph): string {
+-  const script = `${queue}${preload}<script>window.__DSH_BOOT__ = ${json}</script>`
++  const localTrustedHosts = JSON.stringify(graph.localTrustedHosts ?? []).replaceAll('<', '\\u003c')
++  const script = `${queue}${preload}<script>window.__DSH_LOCAL_TRUSTED_HOSTS__ = ${localTrustedHosts}; window.__DSH_BOOT__ = ${json}</script>`
+@@ -426,4 +426,6 @@ export class ClientModuleRegistry extends Service {
+   private compose(): WebBootGraph {
+     const entries = orderByModuleGraph([...this.table.values()].map(record => record.entry))
+-    return { rev: shortHash(JSON.stringify(entries)), entries }
++    const localTrustedHosts = readLocalTrustedHosts()
++    return { rev: shortHash(JSON.stringify({ entries, localTrustedHosts })), entries,
++      ...(localTrustedHosts.length > 0 ? { localTrustedHosts } : {}) }
+   }
+
+diff --git a/packages/client/modules/src/client/index.ts b/packages/client/modules/src/client/index.ts
+--- a/packages/client/modules/src/client/index.ts
++++ b/packages/client/modules/src/client/index.ts
+@@ -57,6 +57,14 @@ export function apply(ctx: Context): void {
+ export function apply(ctx: Context): void {
+   if (moduleSystem === undefined) {
+-    throw new Error('client-modules: createClientModuleSystem must run before plugin boot')
++    const boot = (globalThis as { __DSH_BOOT__?: unknown }).__DSH_BOOT__
++    const entries = boot !== null && typeof boot === 'object' && Array.isArray((boot as { entries?: unknown }).entries)
++      ? (boot as { entries: unknown[] }).entries.length
++      : 'unknown'
++    throw new Error(
++      'client-modules: expected subsystem "ClientModuleSystem" (API client-module-system/v1) '
++      + `at lifecycle stage=client-plugin-boot, registry=absent, bootEntries=${String(entries)}; `
++      + 'the parser bootstrap did not create the module registry before Cordis client plugins activated',
++    )
+   }
+   ctx.reflect.provide('modules', moduleSystem)
+ }
+
+diff --git a/packages/sandbox/sandbox/src/escalation.ts b/packages/sandbox/sandbox/src/escalation.ts
+--- a/packages/sandbox/sandbox/src/escalation.ts
++++ b/packages/sandbox/sandbox/src/escalation.ts
+@@ -31,0 +32,7 @@
++
++/** The capability ordering used for per-call monotonic escalation checks. */
++export const SANDBOX_MODE_RANK: Record<SandboxMode, number> = {
++  'read-only': 0,
++  'workspace-write': 1,
++  'danger-full-access': 2,
++}
+@@ -157,11 +164,20 @@ export async function approveEscalation<A, C>(request: EscalationRequest, approval: EscalationApproval<A, C>): Promise<SandboxMode> {
+ export async function approveEscalation<A, C>(request: EscalationRequest, approval: EscalationApproval<A, C>): Promise<SandboxMode> {
+   const { requestedMode: mode, effectiveMode, justification, subject } = request
+   // Strict widening is an EXECUTION check against the call's effective mode —
+   // deliberately not a schema constraint (the enum is the closed target
+   // vocabulary; the effective mode is per-call truth).
+-  if (!(WIDER_MODES[effectiveMode] ?? []).includes(mode as SandboxMode)) {
++  const requestedRank = SANDBOX_MODE_RANK[mode as SandboxMode]
++  const effectiveRank = SANDBOX_MODE_RANK[effectiveMode]
++  if (requestedRank === undefined || effectiveRank === undefined) {
+     throw new Error(`sandbox escalation to "${mode}" is not strictly wider than this call's current "${effectiveMode}" mode`)
+   }
++  // A tool may redundantly carry the current mode, or a narrower mode after
++  // a parent/session override. Reuse the already-effective capability; do
++  // not ask, and do not silently widen it.
++  if (requestedRank <= effectiveRank) return effectiveMode
++  if (!(WIDER_MODES[effectiveMode] ?? []).includes(mode as SandboxMode)) {
++    throw new Error(`sandbox escalation to "${mode}" is not strictly wider than this call's current "${effectiveMode}" mode`)
++  }
+   if (approval.approver === undefined) {
+     throw new Error(`sandbox escalation to "${mode}" requires approval, but no approval service is composed`)
+   }
+
+diff --git a/apps/cli/src/plugin.ts b/apps/cli/src/plugin.ts
+--- a/apps/cli/src/plugin.ts
++++ b/apps/cli/src/plugin.ts
+@@ -29,0 +30,8 @@
++const DECLARATIVE_MUTATING_COMMANDS = new Set([
++  'add', 'install', 'update', 'upgrade', 'remove', 'rm', 'uninstall',
++  'link', 'unlink', 'import', 'init', 'exec',
++])
++
++function declarativeMutation(args: readonly string[]): string | undefined {
++  return args.find(argument => DECLARATIVE_MUTATING_COMMANDS.has(argument))
++}
+@@ -120,2 +120,10 @@ export function runPlugin(profile: string, args: readonly string[]): number {
+ export function runPlugin(profile: string, args: readonly string[]): number {
++  const mutation = process.env.DSH_PLUGIN_MANAGEMENT === 'declarative' ? declarativeMutation(args) : undefined
++  if (mutation !== undefined) {
++    process.stderr.write(
++      `${NAME}: refusing plugin operation=${mutation} profile=${profile}: package availability and updates are managed declaratively by Nix `
++      + '(change services.deepseek-harness.plugins and rebuild; loading already-installed plugins remains supported)\n',
++    )
++    return 2
++  }
+   const dir = resolveProfileDir(profile)
+
+diff --git a/apps/cli/src/profile-boot.ts b/apps/cli/src/profile-boot.ts
+--- a/apps/cli/src/profile-boot.ts
++++ b/apps/cli/src/profile-boot.ts
+@@ -67,1 +67,23 @@ export const PROFILE_ROOT_FILENAME = 'cordis.yml'
+ export const PROFILE_ROOT_FILENAME = 'cordis.yml'
++
++function profileError(error: unknown): { message: string; code?: string } {
++  if (error instanceof Error) {
++    const code = (error as NodeJS.ErrnoException).code
++    return { message: error.message, ...(typeof code === 'string' ? { code } : {}) }
++  }
++  return { message: String(error) }
++}
++
++function configurationError(operation: string, profile: string, attemptedPath: string, error: unknown): Error {
++  const detail = profileError(error)
++  const fields = [
++    `operation=${operation}`,
++    `profile=${JSON.stringify(profile)}`,
++    `attemptedPath=${JSON.stringify(attemptedPath)}`,
++    `resolvedPath=${JSON.stringify(resolve(attemptedPath))}`,
++    `cwd=${JSON.stringify(process.cwd())}`,
++    `DSH_HOME=${JSON.stringify(resolveDshHome())}`,
++    ...(detail.code === undefined ? [] : [`errno=${detail.code}`]),
++  ]
++  return new Error(`dsh: configuration load failed (${fields.join(' ')}): ${detail.message}`, { cause: error })
++}
+@@ -98,6 +120,21 @@ export function prepareProfile(name: string, userLayer = true): Profile {
+ export function prepareProfile(name: string, userLayer = true): Profile {
+-  healProfilesModuleFallback(INSTALL_ANCHOR)
+-  const profile = loadProfile(NAME, name, INSTALL_ANCHOR, undefined, { userLayer })
+-  writeFileSync(join(profile.dir, PROFILE_ROOT_FILENAME), PROFILE_ROOT_CONFIG)
+-  return profile
++  const expectedDir = join(resolveDshHome(), 'profiles', name)
++  try {
++    healProfilesModuleFallback(INSTALL_ANCHOR)
++  } catch (error) {
++    throw configurationError('heal-profile-module-fallback', name, expectedDir, error)
++  }
++  let profile: Profile
++  try {
++    profile = loadProfile(NAME, name, INSTALL_ANCHOR, undefined, { userLayer })
++  } catch (error) {
++    throw configurationError('load-profile', name, join(expectedDir, 'package.json'), error)
++  }
++  const rootConfig = join(profile.dir, PROFILE_ROOT_FILENAME)
++  try {
++    writeFileSync(rootConfig, PROFILE_ROOT_CONFIG)
++  } catch (error) {
++    throw configurationError('write-profile-root-config', name, rootConfig, error)
++  }
++  return profile
+ }
+
+diff --git a/packages/client/connection/tests/loopback-hostname.client.spec.ts b/packages/client/connection/tests/loopback-hostname.client.spec.ts
+--- a/packages/client/connection/tests/loopback-hostname.client.spec.ts
++++ b/packages/client/connection/tests/loopback-hostname.client.spec.ts
+@@ -3,2 +3,2 @@
+ import { describe, expect, it } from 'vitest'
+-import { isLoopbackHostname } from '../src/loopback-hostname.ts'
++import { isLocalTrustedAuthority, isLoopbackHostname, parseLocalTrustedHosts } from '../src/loopback-hostname.ts'
+@@ -18,1 +18,11 @@
+ })
++
++describe('explicit local trusted authorities', () => {
++  it('trusts the configured WireGuard authority without trusting other private hosts', () => {
++    const configured = parseLocalTrustedHosts('10.77.0.1:3080')
++    expect(isLocalTrustedAuthority('10.77.0.1', '3080', configured)).toBe(true)
++    expect(isLocalTrustedAuthority('10.77.0.2', '3080', configured)).toBe(false)
++    expect(isLocalTrustedAuthority('10.77.0.1', '3000', configured)).toBe(false)
++  })
++
++})
+diff --git a/packages/sandbox/sandbox/tests/escalation.spec.ts b/packages/sandbox/sandbox/tests/escalation.spec.ts
+--- a/packages/sandbox/sandbox/tests/escalation.spec.ts
++++ b/packages/sandbox/sandbox/tests/escalation.spec.ts
+@@ -84,9 +84,11 @@ describe('approveEscalation', () => {
+-  it('a non-widening request fails closed with its own text and never asks', async () => {
++  it('treats equal or narrower requests as already satisfied without approval', async () => {
+     const seen: unknown[] = []
+     const spy = ingredients({ approver: approver('allowed-once', r => seen.push(r)) })
+-    await expect(approveEscalation(req({ requestedMode: 'read-only' }), spy))
+-      .rejects.toThrow(/not strictly wider than this call's current "read-only" mode/)
+-    await expect(approveEscalation(req({ requestedMode: 'workspace-write', effectiveMode: 'danger-full-access' as never }), spy))
+-      .rejects.toThrow(/not strictly wider/)
++    await expect(approveEscalation(req({ requestedMode: 'read-only', effectiveMode: 'read-only' as never }), spy))
++      .resolves.toBe('read-only')
++    await expect(approveEscalation(req({ requestedMode: 'workspace-write', effectiveMode: 'workspace-write' as never }), spy))
++      .resolves.toBe('workspace-write')
++    await expect(approveEscalation(req({ requestedMode: 'read-only', effectiveMode: 'workspace-write' as never }), spy))
++      .resolves.toBe('workspace-write')
+     expect(seen).toEqual([])
+   })
+diff --git a/packages/client/connection/src/rpc-host.ts b/packages/client/connection/src/rpc-host.ts
+--- a/packages/client/connection/src/rpc-host.ts
++++ b/packages/client/connection/src/rpc-host.ts
+@@ -82,1 +82,1 @@
+-        if (interceptor.options.authority === 'loopback' && !isTrustedApiRequest(request, [])) {
++        if (interceptor.options.authority === 'loopback' && !isTrustedApiRequest(request, this.localTrustedHosts)) {
+@@ -97,1 +97,1 @@
+-    const trustedHosts = options.authority === 'loopback' ? [] : this.trustedHosts
++    const trustedHosts = options.authority === 'loopback' ? this.localTrustedHosts : this.trustedHosts

@@ -1,63 +1,200 @@
 {
+  config,
   dsh-flakes,
+  lib,
   pkgs,
   ...
-}: {
-  # The application, user, state directories, systemd unit, and runtime
-  # hardening come from the standalone dsh-flakes NixOS module. The upstream
-  # web runner intentionally binds only to loopback.
-  #
-  # The WireGuard-only edge below is intentionally promoted into DSH's
-  # local-privileged allowlist by the local package patch and
-  # DSH_LOCAL_TRUSTED_HOSTS, while the upstream service remains loopback-bound.
-  # The application trusts the proxy authority; the firewall limits that
-  # authority to every client arriving on the 10.77.0.0/24 WireGuard subnet.
-  services.deepseek-harness = {
-    enable = true;
-    package = dsh-flakes.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (oldAttrs: {
-      patches = (oldAttrs.patches or []) ++ [../patches/dsh-10-77-local-privileged-hosts.patch];
-    });
-    host = "127.0.0.1";
-    extraEnvironment = {
-      DSH_LOCAL_TRUSTED_HOSTS = "10.77.0.1:3080";
-      WEB_SETTINGS_NAMESPACES = "*";
-    };
-    trustedHosts = ["10.77.0.1:3080"];
-  };
+}:
+let
+  cfg = config.services.deepseek-harness;
+  system = pkgs.stdenv.hostPlatform.system;
 
-  # pnpm resolves git-hosted plugin dependencies by spawning the external
-  # git executable. Extend, rather than replace, the module-provided PATH.
-  # dsh-palate itself must be installed from a built tarball/local checkout:
-  # its Git package points at lib/index.js but has no prepare hook to create it.
-  systemd.services.deepseek-harness.path = [pkgs.git];
-
-  # Keep a remote UI reachable through the WireGuard address. The upstream
-  # service remains loopback-only; this proxy preserves the private authority
-  # used by both DSH trust fences and supports WebSockets/SSE.
-  systemd.services.nginx = {
-    wants = ["wireguard-wg0.service"];
-    after = ["wireguard-wg0.service"];
-  };
-
-  services.nginx.virtualHosts."10.77.0.1" = {
-    listen = [
-      {
-        addr = "10.77.0.1";
-        port = 3080;
-      }
+  dshPackage = dsh-flakes.packages.${system}.default.overrideAttrs (oldAttrs: {
+    patches = (oldAttrs.patches or []) ++ [
+      ../patches/dsh-10-77-local-privileged-hosts.patch
     ];
-    locations."/" = {
-      proxyPass = "http://127.0.0.1:3080";
-      proxyWebsockets = true;
-      recommendedProxySettings = false;
-      extraConfig = ''
-        if ($http_host != "10.77.0.1:3080") { return 421; }
-        proxy_set_header Host 10.77.0.1:3080;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_buffering off;
+  });
+
+  declarativeSkills = pkgs.runCommand "deepseek-harness-declarative-skills" { } ''
+    set -eu
+    mkdir -p "$out"
+    add_skill() {
+      marker="$1"
+      skill_dir="$(dirname "$marker")"
+      skill_name="$(basename "$skill_dir")"
+      destination="$out/$skill_name"
+      if [ -e "$destination" ] || [ -L "$destination" ]; then
+        echo "duplicate declarative DSH skill name: $skill_name" >&2
+        exit 1
+      fi
+      ln -s "$skill_dir" "$destination"
+    }
+    ${lib.concatMapStringsSep "\n" (root: ''
+      for marker in $(find ${lib.escapeShellArg root} -type f -name SKILL.md | sort); do
+        add_skill "$marker"
+      done
+    '') cfg.skills}
+  '';
+
+  pluginManifests = map (plugin:
+    let
+      manifestPath = "${plugin}/package.json";
+    in
+      if builtins.pathExists manifestPath
+      then builtins.fromJSON (builtins.readFile manifestPath)
+      else throw "services.deepseek-harness.plugins entries must expose package.json: ${toString plugin}"
+  ) cfg.plugins;
+
+  pluginNamesRaw = map (manifest:
+    if !(manifest ? name) || !(builtins.isString manifest.name)
+    then throw "services.deepseek-harness.plugins package.json must contain a string name"
+    else if !(manifest ? dsh)
+      || !(builtins.isAttrs manifest.dsh)
+      || !(manifest.dsh ? bundle)
+      || !(builtins.isAttrs manifest.dsh.bundle)
+      || !(manifest.dsh.bundle ? patch)
+      || !(builtins.isString manifest.dsh.bundle.patch)
+    then throw "services.deepseek-harness.plugins entries must declare dsh.bundle.patch in package.json"
+    else manifest.name
+  ) pluginManifests;
+
+  pluginNames =
+    if builtins.length (lib.unique pluginNamesRaw) != builtins.length pluginNamesRaw
+    then throw "services.deepseek-harness.plugins contains duplicate package names"
+    else pluginNamesRaw;
+
+  profileDir = "${cfg.dataDir}/profiles/web";
+  profileNodeModules = "${profileDir}/node_modules";
+  pluginParentDirs = lib.unique (map (name:
+    if lib.hasPrefix "@" name
+    then "${profileNodeModules}/${builtins.elemAt (lib.splitString "/" name) 0}"
+    else profileNodeModules
+  ) pluginNames);
+
+  declarativeProfileManifest = pkgs.writeText "dsh-profile-web-package.json" (builtins.toJSON {
+    name = "dsh-profile-web";
+    private = true;
+    dependencies = lib.genAttrs pluginNames (_: "*");
+    dsh.profile.bundles = [
+      "@deepseek-ai/dsh-base"
+      "@deepseek-ai/dsh-web-app"
+    ] ++ pluginNames;
+  });
+
+  homePatch = pkgs.writeText "dsh-declarative-home-cordis.patch.yml" ''
+    # Deployment-owned preferences. The profile itself remains runtime state;
+    # this layer is immutable and is re-linked on every NixOS generation.
+    - id: agent-presets
+      config:
+        default: ${cfg.defaultPreset}
+  '';
+
+  profileTmpfiles = [
+    "d ${cfg.dataDir}/profiles 0750 ${cfg.user} ${cfg.group} - -"
+    "d ${profileDir} 0750 ${cfg.user} ${cfg.group} - -"
+    "d ${profileNodeModules} 0750 ${cfg.user} ${cfg.group} - -"
+    "L+ ${profileDir}/package.json - - - - ${declarativeProfileManifest}"
+    "L+ ${cfg.dataDir}/cordis.patch.yml - - - - ${homePatch}"
+  ]
+  ++ map (directory: "d ${directory} 0750 ${cfg.user} ${cfg.group} - -") pluginParentDirs
+  ++ lib.imap0 (index: plugin: "L+ ${profileNodeModules}/${builtins.elemAt pluginNames index} - - - - ${plugin}") cfg.plugins;
+
+  trustedWireGuardAuthority = "10.77.0.1:3080";
+in {
+  options.services.deepseek-harness = {
+    localTrustedHosts = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ trustedWireGuardAuthority ];
+      description = "Exact host[:port] authorities treated as local-equivalent by privileged APIs and the browser UI.";
+    };
+
+    plugins = lib.mkOption {
+      type = lib.types.listOf lib.types.package;
+      default = [ ];
+      description = ''
+        DSH bundle/plugin packages managed by Nix. Each package must expose a
+        package.json and a dsh.bundle declaration; it is linked read-only into
+        the web profile and never installed by pnpm at runtime.
       '';
+    };
+
+    skills = lib.mkOption {
+      type = lib.types.listOf lib.types.path;
+      default = [ ];
+      description = ''
+        Immutable skill roots or skill repositories. Every discovered SKILL.md
+        is exposed through the system skill root; user skills remain available
+        from $DSH_HOME/skills and project roots.
+      '';
+    };
+
+    defaultPreset = lib.mkOption {
+      type = lib.types.strMatching "[a-zA-Z0-9][a-zA-Z0-9_-]*";
+      default = "standard";
+      description = "Default shipped agent preset. The standard preset is DSH's universal bash/filesystem/web/skills/subagent setup.";
+    };
+
+    sandbox.defaultMode = lib.mkOption {
+      type = lib.types.enum [ "read-only" "workspace-write" "danger-full-access" ];
+      default = "workspace-write";
+      description = "Default per-agent filesystem policy. Workspace writes are confined to the assigned canonical workspace.";
+    };
+  };
+
+  config = {
+    # The standalone module owns the service user, /var/lib state, loopback
+    # listener, ProtectSystem, and ReadWritePaths. This module supplies only
+    # declarative assets and the deployment-specific trusted authority.
+    services.deepseek-harness = {
+      enable = true;
+      package = dshPackage;
+      host = "127.0.0.1";
+      trustedHosts = [ trustedWireGuardAuthority ];
+      extraEnvironment = {
+        DSH_LOCAL_TRUSTED_HOSTS = lib.concatStringsSep "," cfg.localTrustedHosts;
+        DSH_PERMISSION_MODE = cfg.sandbox.defaultMode;
+        DSH_BUNDLED_SKILL_DIR = toString declarativeSkills;
+        DSH_PLUGIN_MANAGEMENT = "declarative";
+        WEB_SETTINGS_NAMESPACES = "*";
+      };
+    };
+
+    systemd.tmpfiles.rules = profileTmpfiles;
+
+    # No runtime npm/pnpm/git path is needed for loading store-resident
+    # packages. The DSH package's own hermetic wrapper supplies Node and its
+    # native sandbox launcher.
+
+    systemd.services.nginx = {
+      wants = [ "wireguard-wg0.service" ];
+      after = [ "wireguard-wg0.service" ];
+    };
+
+    services.nginx.virtualHosts."10.77.0.1" = {
+      listen = [
+        {
+          addr = "10.77.0.1";
+          port = 3080;
+        }
+      ];
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:3080";
+        proxyWebsockets = true;
+        recommendedProxySettings = false;
+        extraConfig = ''
+          # Only the one private authority is accepted at the proxy edge.
+          # DSH itself receives this same authority as Host; forwarded headers
+          # are deployment-generated, not client-controlled trust inputs.
+          if ($http_host != "10.77.0.1:3080") { return 421; }
+          proxy_http_version 1.1;
+          proxy_set_header Host 10.77.0.1:3080;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Host 10.77.0.1:3080;
+          proxy_set_header X-Forwarded-Proto $scheme;
+          proxy_buffering off;
+        '';
+      };
     };
   };
 }
