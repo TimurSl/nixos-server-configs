@@ -16,6 +16,8 @@ let
     ];
   });
 
+  dshRuntimeNodeModules = "${dshPackage}/libexec/dsh/node_modules";
+
   dshFilesSource = pkgs.fetchFromGitHub {
     owner = "taxueseek";
     repo = "dsh-files";
@@ -28,6 +30,42 @@ let
     repo = "dsh-science";
     rev = "23767ab2f8d7bcf84a0820daa4c6ae79549da000";
     hash = "sha256-wfJr6UyVukDaEwambfwDrtuvEf2WS1PJYKSDEkSkTH4=";
+  };
+
+  dshSubscriptionsSource = pkgs.fetchFromGitHub {
+    owner = "V1ki";
+    repo = "dsh-plugin-subscriptions";
+    rev = "30c08a8a2b13683403e760a93dbe1d6f861e6a41";
+    hash = "sha256-OPTiSUJYNsvmVp8ijC4ARVbS11odrIhQ+IfCKl45WVI=";
+  };
+
+  # The subscriptions repository publishes its TypeScript sources but not
+  # lib/. Build the self-contained release entry with the same DSH runtime
+  # that will resolve its peer imports at service runtime.
+  dshSubscriptions = pkgs.stdenv.mkDerivation {
+    pname = "dsh-plugin-subscriptions";
+    version = "0.5.0";
+    src = dshSubscriptionsSource;
+
+    nativeBuildInputs = [ pkgs.nodejs_22 ];
+
+    buildPhase = ''
+      set -eu
+      mkdir -p node_modules/@types
+      ln -s ${dshRuntimeNodeModules}/@deepseek-ai node_modules/@deepseek-ai
+      ln -s ${dshRuntimeNodeModules}/@types/node node_modules/@types/node
+      ln -s ${dshRuntimeNodeModules}/.pnpm/node_modules/@types/react node_modules/@types/react
+      ln -s ${dshRuntimeNodeModules}/.pnpm/node_modules/react node_modules/react
+      ln -s ${dshRuntimeNodeModules}/.pnpm/node_modules/react-dom node_modules/react-dom
+      ln -s ${dshRuntimeNodeModules}/typescript node_modules/typescript
+      ln -s ${dshRuntimeNodeModules}/tsdown node_modules/tsdown
+      node node_modules/tsdown/dist/run.mjs -c tsdown.prepare.config.ts
+    '';
+
+    installPhase = ''
+      mkdir -p "$out"
+      cp -a lib package.json cordis.patch.yml "$out/"
+    '';
   };
 
   # dsh-files is published with parser dependencies rather than bundling
@@ -55,9 +93,11 @@ let
 
     buildPhase = ''
       pnpm prune --prod
-      # These are DSH peers. Resolve them from the installation fallback so
+      # These are DSH peers. Resolve them from the immutable DSH runtime so
       # the plugin does not create a second Cordis/React runtime.
       rm -rf node_modules/@deepseek-ai node_modules/react
+      ln -s ${dshRuntimeNodeModules}/@deepseek-ai node_modules/@deepseek-ai
+      ln -s ${dshRuntimeNodeModules}/.pnpm/node_modules/react node_modules/react
     '';
 
     installPhase = ''
@@ -76,12 +116,7 @@ let
   # Pinned bundle sources. The first entry is the repository behind the
   # skillsllm.com/skill/dsh-plugin-subscriptions listing.
   dshPlugins = [
-    (pkgs.fetchFromGitHub {
-      owner = "V1ki";
-      repo = "dsh-plugin-subscriptions";
-      rev = "30c08a8a2b13683403e760a93dbe1d6f861e6a41";
-      hash = "sha256-OPTiSUJYNsvmVp8ijC4ARVbS11odrIhQ+IfCKl45WVI=";
-    })
+    dshSubscriptions
     (pkgs.fetchFromGitHub {
       owner = "a735624258";
       repo = "dsh-skill-picker";
@@ -181,15 +216,70 @@ let
   '';
 
   # Derivation outputs are not present during Nix evaluation. Read and
-  # validate package metadata in a build step, while also materializing the
-  # immutable profile manifest and package links from the same result.
+  # validate package metadata in a build step. Each package gets a private
+  # immutable payload with links to the matching DSH runtime peers. The public
+  # node_modules entries remain symlinks, so the profile can materialize them
+  # without making the package contents writable or losing Node's package
+  # local resolution root.
   pluginAssets = pkgs.runCommand "deepseek-harness-declarative-plugins" {
     nativeBuildInputs = [ pkgs.jq ];
   } ''
     set -eu
-    mkdir -p "$out/node_modules"
+    mkdir -p "$out/node_modules" "$out/payloads"
     names="$TMPDIR/plugin-names.json"
+    plugin_roots="$TMPDIR/plugin-roots.tsv"
     printf '%s\n' '[]' > "$names"
+    : > "$plugin_roots"
+
+    runtime_modules=${lib.escapeShellArg (toString dshRuntimeNodeModules)}
+    prebuilt_dsh_files=${lib.escapeShellArg (toString dshFiles)}
+
+    add_runtime_dependency() {
+      package_root="$1"
+      dependency="$2"
+      link="$package_root/node_modules/$dependency"
+      if [ -e "$link" ] || [ -L "$link" ]; then
+        return 0
+      fi
+
+      # A dependency supplied by another declarative plugin is linked through
+      # the profile package map. All plugin roots have been registered before
+      # this second pass runs, so forward references are safe.
+      profile_link="$out/node_modules/$dependency"
+      if [ -e "$profile_link" ] || [ -L "$profile_link" ]; then
+        mkdir -p "$(dirname "$link")"
+        ln -s "$profile_link" "$link"
+        return 0
+      fi
+
+      for candidate in "$runtime_modules/$dependency" "$runtime_modules/.pnpm/node_modules/$dependency"; do
+        if [ -e "$candidate" ] || [ -L "$candidate" ]; then
+          mkdir -p "$(dirname "$link")"
+          ln -s "$candidate" "$link"
+          return 0
+        fi
+      done
+
+      # Keep the package self-contained when it ships its own dependency tree;
+      # only peer/runtime packages supplied by DSH need the fallback links.
+      echo "warning: DSH dependency is not in the DSH runtime or plugin map: $dependency (for $package_root)" >&2
+    }
+
+    add_runtime_alias() {
+      package_root="$1"
+      dependency="$2"
+      candidate="$3"
+      link="$package_root/node_modules/$dependency"
+      if [ -e "$link" ] || [ -L "$link" ]; then
+        return 0
+      fi
+      if [ ! -e "$candidate" ] && [ ! -L "$candidate" ]; then
+        echo "warning: DSH compatibility alias target is missing: $candidate (for $package_root)" >&2
+        return 0
+      fi
+      mkdir -p "$(dirname "$link")"
+      ln -s "$candidate" "$link"
+    }
 
     add_plugin() {
       plugin="$1"
@@ -231,18 +321,51 @@ let
           exit 1
           ;;
       esac
+
+      payload="$out/payloads/$name"
+      mkdir -p "$(dirname "$payload")"
+      if [ "$plugin" = "$prebuilt_dsh_files" ]; then
+        # dsh-files already contains its production parser dependency tree;
+        # keep that large immutable derivation shared instead of copying it.
+        payload="$plugin"
+      else
+        cp -a --no-preserve=mode,ownership "$plugin" "$payload"
+      fi
+
       link="$out/node_modules/$name"
       if [ -e "$link" ] || [ -L "$link" ]; then
         echo "duplicate declarative DSH plugin package name: $name" >&2
         exit 1
       fi
       mkdir -p "$(dirname "$link")"
-      ln -s "$plugin" "$link"
+      ln -s "$payload" "$link"
+      printf '%s\t%s\n' "$name" "$payload" >> "$plugin_roots"
       jq --arg name "$name" '. + [$name]' "$names" > "$names.next"
       mv "$names.next" "$names"
     }
 
     ${lib.concatMapStringsSep "\n" (plugin: "add_plugin ${lib.escapeShellArg (toString plugin)}") cfg.plugins}
+
+    # Resolve dependencies from each package's real store path. A symlink from
+    # the profile to a source checkout is realpathed by Node before it searches
+    # for bare imports, so profile-level links alone cannot satisfy peers.
+    while IFS=$'\t' read -r name package_root; do
+      while read -r dependency; do
+        [ -n "$dependency" ] || continue
+        add_runtime_dependency "$package_root" "$dependency"
+      done < <(
+        jq -r '((.dependencies // {}) + (.peerDependencies // {}) + (.optionalDependencies // {})) | keys[]' \
+          "$package_root/package.json" | sort -u
+      )
+
+      # This older plugin imports these names without declaring them, and its
+      # schemastery import predates the scoped package name used by DSH.
+      if [ "$name" = "dsh-token-billing" ]; then
+        add_runtime_dependency "$package_root" "@deepseek-ai/dsh-settings"
+        add_runtime_dependency "$package_root" "zod"
+        add_runtime_alias "$package_root" "schemastery" "$runtime_modules/@deepseek-ai/schemastery"
+      fi
+    done < "$plugin_roots"
 
     jq -n --slurpfile names "$names" '
       {
