@@ -301,13 +301,30 @@ let
     replace_file ${lib.escapeShellArg declarativeProfileManifest} "$manifest"
     replace_file ${lib.escapeShellArg (toString profilePnpmWorkspace)} "$workspace"
 
+    make_directories_writable() {
+      # The asset tree lives in /nix/store, so its directory modes are
+      # intentionally read-only. Older materializations were made with
+      # `cp -a` and may still contain those modes, especially on scoped
+      # package directories. Repair only directory permissions: package
+      # contents remain store-resident symlinks and are never made mutable.
+      find "$1" -type d -exec chmod u+rwx {} +
+    }
+
+    if [ -e "$modules" ] && [ ! -L "$modules" ]; then
+      # Migrate materializations created before the copy stopped preserving
+      # /nix/store directory modes.
+      make_directories_writable "$modules"
+    fi
+
     # Make a real, writable node_modules directory and copy only the package
-    # symlinks emitted by pluginAssets. The package directories themselves stay
-    # in /nix/store; this tree is only the mutable Node resolution surface.
+    # symlinks emitted by pluginAssets. Do not preserve store directory modes:
+    # the package directories themselves stay in /nix/store, while this tree
+    # is the mutable Node resolution surface.
     temporary="$modules.dsh-new.$$"
     rm -rf -- "$temporary"
     mkdir -p "$temporary"
-    cp -a -- "$assets/node_modules/." "$temporary/"
+    cp -a --no-preserve=mode,ownership -- "$assets/node_modules/." "$temporary/"
+    make_directories_writable "$temporary"
     if [ -e "$modules" ] || [ -L "$modules" ]; then
       rm -rf -- "$modules"
     fi
