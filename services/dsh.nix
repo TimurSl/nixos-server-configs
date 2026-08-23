@@ -252,7 +252,10 @@ let
         dsh: { profile: { bundles: [
           "@deepseek-ai/dsh-base",
           "@deepseek-ai/dsh-web-app"
-        ] + $names[0] } }
+        # dsh-science bundles the dsh-model-tier entries itself. Keep the
+        # companion package in dependencies/node_modules for resolution, but
+        # do not apply its identical patch a second time.
+        ] + [$names[0][] | select(. != "dsh-model-tier")] } }
       }
     ' > "$out/package.json"
   '';
