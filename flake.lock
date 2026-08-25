@@ -694,11 +694,11 @@
         "satori-ftp": "satori-ftp"
       },
       "locked": {
-        "lastModified": 1787666409,
-        "narHash": "sha256-VdkUTZDO6Yxp+1Y6M7u17l2o551WrQ1gs0wVxVQTD/k=",
+        "lastModified": 1787667876,
+        "narHash": "sha256-wwB67RD/LLpL3hea7Bb65/2vr/2KCVM1BCV77HnIAIw=",
         "ref": "refs/heads/master",
-        "rev": "abe7e8ba9a303409b7e951b3cd3c3520d3c13146",
-        "revCount": 1192,
+        "rev": "c1ae3f556ba7654d1811f0fe828a8b16386b6ad7",
+        "revCount": 1193,
         "type": "git",
         "url": "https://codeberg.org/melvi/marisa-declarative-game-host"
       },
