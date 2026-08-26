@@ -181,12 +181,6 @@ let
     })
     dshFiles
     (pkgs.fetchFromGitHub {
-      owner = "863683348";
-      repo = "dsh-plugin-academic-writing";
-      rev = "b3a619c1737b36ef44e494c98f914743a2f751d2";
-      hash = "sha256-rEeRLPhpNaIQZ8vPP8HAd9pRq2yLk2O0mBRPMiHoLDM=";
-    })
-    (pkgs.fetchFromGitHub {
       owner = "minybear";
       repo = "DeepSeek-Harness-Pet";
       rev = "ed48a0bf74bef5ed9b575d4c796495f5aaf6777b";
