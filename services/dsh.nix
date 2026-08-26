@@ -4,16 +4,17 @@
   lib,
   pkgs,
   ...
-}:
-let
+}: let
   cfg = config.services.deepseek-harness;
   system = pkgs.stdenv.hostPlatform.system;
 
   dshPackage = dsh-flakes.packages.${system}.default.overrideAttrs (oldAttrs: {
-    patches = (oldAttrs.patches or []) ++ [
-      ../patches/dsh-10-77-local-privileged-hosts.patch
-      ../patches/dsh-nix-runtime-plugin.patch
-    ];
+    patches =
+      (oldAttrs.patches or [])
+      ++ [
+        ../patches/dsh-10-77-local-privileged-hosts.patch
+        ../patches/dsh-nix-runtime-plugin.patch
+      ];
   });
 
   dshRuntimeNodeModules = "${dshPackage}/libexec/dsh/node_modules";
@@ -47,7 +48,7 @@ let
     version = "0.5.0";
     src = dshSubscriptionsSource;
 
-    nativeBuildInputs = [ pkgs.nodejs_22 ];
+    nativeBuildInputs = [pkgs.nodejs_22];
 
     buildPhase = ''
       set -eu
@@ -108,7 +109,7 @@ let
 
   # dsh-science carries dsh-model-tier as a workspace companion package, but
   # its bundle patch resolves that package from the profile root.
-  dshModelTier = pkgs.runCommand "dsh-model-tier" { } ''
+  dshModelTier = pkgs.runCommand "dsh-model-tier" {} ''
     mkdir -p "$out"
     cp -a ${dshScienceSource}/packages/dsh-model-tier/. "$out/"
   '';
@@ -173,6 +174,12 @@ let
       rev = "91ccbce56de941e9de186db72ed48152bf81a802";
       hash = "sha256-99OAXgd5R6gWF9YChzQcF+AEmvmsOZ/mGyq6RSoIH6I=";
     })
+    (pkgs.fetchFromGitHub {
+      owner = "omdsh-dev";
+      repo = "DSH-better-sidebar";
+      rev = "20da6479f14689db126a3f147670220a70dfbf6b";
+      hash = "sha256-sAmHRUroedfJ5qY+MmtSBuIoQwolj7yiGpE+2KkGBls=";
+    })
     dshFiles
     (pkgs.fetchFromGitHub {
       owner = "minybear";
@@ -182,7 +189,7 @@ let
     })
   ];
 
-  declarativeSkills = pkgs.runCommand "deepseek-harness-declarative-skills" { } ''
+  declarativeSkills = pkgs.runCommand "deepseek-harness-declarative-skills" {} ''
     set -eu
     mkdir -p "$out"
     add_skill() {
@@ -197,10 +204,11 @@ let
       ln -s "$skill_dir" "$destination"
     }
     ${lib.concatMapStringsSep "\n" (root: ''
-      for marker in $(find ${lib.escapeShellArg root} -type f -name SKILL.md | sort); do
-        add_skill "$marker"
-      done
-    '') cfg.skills}
+        for marker in $(find ${lib.escapeShellArg root} -type f -name SKILL.md | sort); do
+          add_skill "$marker"
+        done
+      '')
+      cfg.skills}
   '';
 
   # Derivation outputs are not present during Nix evaluation. Read and
@@ -209,167 +217,168 @@ let
   # node_modules entries remain symlinks, so the profile can materialize them
   # without making the package contents writable or losing Node's package
   # local resolution root.
-  pluginAssets = pkgs.runCommand "deepseek-harness-declarative-plugins" {
-    nativeBuildInputs = [ pkgs.jq ];
-  } ''
-    set -eu
-    mkdir -p "$out/node_modules" "$out/payloads"
-    names="$TMPDIR/plugin-names.json"
-    plugin_roots="$TMPDIR/plugin-roots.tsv"
-    printf '%s\n' '[]' > "$names"
-    : > "$plugin_roots"
+  pluginAssets =
+    pkgs.runCommand "deepseek-harness-declarative-plugins" {
+      nativeBuildInputs = [pkgs.jq];
+    } ''
+      set -eu
+      mkdir -p "$out/node_modules" "$out/payloads"
+      names="$TMPDIR/plugin-names.json"
+      plugin_roots="$TMPDIR/plugin-roots.tsv"
+      printf '%s\n' '[]' > "$names"
+      : > "$plugin_roots"
 
-    runtime_modules=${lib.escapeShellArg (toString dshRuntimeNodeModules)}
-    prebuilt_dsh_files=${lib.escapeShellArg (toString dshFiles)}
+      runtime_modules=${lib.escapeShellArg (toString dshRuntimeNodeModules)}
+      prebuilt_dsh_files=${lib.escapeShellArg (toString dshFiles)}
 
-    add_runtime_dependency() {
-      package_root="$1"
-      dependency="$2"
-      link="$package_root/node_modules/$dependency"
-      if [ -e "$link" ] || [ -L "$link" ]; then
-        return 0
-      fi
-
-      # A dependency supplied by another declarative plugin is linked through
-      # the profile package map. All plugin roots have been registered before
-      # this second pass runs, so forward references are safe.
-      profile_link="$out/node_modules/$dependency"
-      if [ -e "$profile_link" ] || [ -L "$profile_link" ]; then
-        mkdir -p "$(dirname "$link")"
-        ln -s "$profile_link" "$link"
-        return 0
-      fi
-
-      for candidate in "$runtime_modules/$dependency" "$runtime_modules/.pnpm/node_modules/$dependency"; do
-        if [ -e "$candidate" ] || [ -L "$candidate" ]; then
-          mkdir -p "$(dirname "$link")"
-          ln -s "$candidate" "$link"
+      add_runtime_dependency() {
+        package_root="$1"
+        dependency="$2"
+        link="$package_root/node_modules/$dependency"
+        if [ -e "$link" ] || [ -L "$link" ]; then
           return 0
         fi
-      done
 
-      # Keep the package self-contained when it ships its own dependency tree;
-      # only peer/runtime packages supplied by DSH need the fallback links.
-      echo "warning: DSH dependency is not in the DSH runtime or plugin map: $dependency (for $package_root)" >&2
-    }
+        # A dependency supplied by another declarative plugin is linked through
+        # the profile package map. All plugin roots have been registered before
+        # this second pass runs, so forward references are safe.
+        profile_link="$out/node_modules/$dependency"
+        if [ -e "$profile_link" ] || [ -L "$profile_link" ]; then
+          mkdir -p "$(dirname "$link")"
+          ln -s "$profile_link" "$link"
+          return 0
+        fi
 
-    add_runtime_alias() {
-      package_root="$1"
-      dependency="$2"
-      candidate="$3"
-      link="$package_root/node_modules/$dependency"
-      if [ -e "$link" ] || [ -L "$link" ]; then
-        return 0
-      fi
-      if [ ! -e "$candidate" ] && [ ! -L "$candidate" ]; then
-        echo "warning: DSH compatibility alias target is missing: $candidate (for $package_root)" >&2
-        return 0
-      fi
-      mkdir -p "$(dirname "$link")"
-      ln -s "$candidate" "$link"
-    }
-
-    add_plugin() {
-      plugin="$1"
-      manifest="$plugin/package.json"
-      if [ ! -f "$manifest" ]; then
-        echo "declarative DSH plugin is missing package.json: $plugin" >&2
-        exit 1
-      fi
-      if ! jq -e '
-        (.name | type == "string" and length > 0)
-        and (.dsh | type == "object")
-        and (.dsh.bundle | type == "object")
-        and (.dsh.bundle.patch | type == "string")
-      ' "$manifest" >/dev/null; then
-        echo "declarative DSH plugin must contain a name and dsh.bundle.patch: $plugin" >&2
-        exit 1
-      fi
-      name="$(jq -er '.name' "$manifest")"
-      if [ -z "$name" ]; then
-        echo "invalid declarative DSH plugin package name: $name" >&2
-        exit 1
-      fi
-      case "$name" in
-        @?*/*)
-          package_name="$(printf '%s\n' "$name" | cut -d/ -f2-)"
-          if [ -z "$package_name" ]; then
-            echo "invalid declarative DSH plugin package name: $name" >&2
-            exit 1
+        for candidate in "$runtime_modules/$dependency" "$runtime_modules/.pnpm/node_modules/$dependency"; do
+          if [ -e "$candidate" ] || [ -L "$candidate" ]; then
+            mkdir -p "$(dirname "$link")"
+            ln -s "$candidate" "$link"
+            return 0
           fi
-          case "$package_name" in
-            .|..|*/*)
-              echo "invalid declarative DSH plugin package name: $name" >&2
-              exit 1
-              ;;
-          esac
-          ;;
-        .|..|*/*|/*)
+        done
+
+        # Keep the package self-contained when it ships its own dependency tree;
+        # only peer/runtime packages supplied by DSH need the fallback links.
+        echo "warning: DSH dependency is not in the DSH runtime or plugin map: $dependency (for $package_root)" >&2
+      }
+
+      add_runtime_alias() {
+        package_root="$1"
+        dependency="$2"
+        candidate="$3"
+        link="$package_root/node_modules/$dependency"
+        if [ -e "$link" ] || [ -L "$link" ]; then
+          return 0
+        fi
+        if [ ! -e "$candidate" ] && [ ! -L "$candidate" ]; then
+          echo "warning: DSH compatibility alias target is missing: $candidate (for $package_root)" >&2
+          return 0
+        fi
+        mkdir -p "$(dirname "$link")"
+        ln -s "$candidate" "$link"
+      }
+
+      add_plugin() {
+        plugin="$1"
+        manifest="$plugin/package.json"
+        if [ ! -f "$manifest" ]; then
+          echo "declarative DSH plugin is missing package.json: $plugin" >&2
+          exit 1
+        fi
+        if ! jq -e '
+          (.name | type == "string" and length > 0)
+          and (.dsh | type == "object")
+          and (.dsh.bundle | type == "object")
+          and (.dsh.bundle.patch | type == "string")
+        ' "$manifest" >/dev/null; then
+          echo "declarative DSH plugin must contain a name and dsh.bundle.patch: $plugin" >&2
+          exit 1
+        fi
+        name="$(jq -er '.name' "$manifest")"
+        if [ -z "$name" ]; then
           echo "invalid declarative DSH plugin package name: $name" >&2
           exit 1
-          ;;
-      esac
+        fi
+        case "$name" in
+          @?*/*)
+            package_name="$(printf '%s\n' "$name" | cut -d/ -f2-)"
+            if [ -z "$package_name" ]; then
+              echo "invalid declarative DSH plugin package name: $name" >&2
+              exit 1
+            fi
+            case "$package_name" in
+              .|..|*/*)
+                echo "invalid declarative DSH plugin package name: $name" >&2
+                exit 1
+                ;;
+            esac
+            ;;
+          .|..|*/*|/*)
+            echo "invalid declarative DSH plugin package name: $name" >&2
+            exit 1
+            ;;
+        esac
 
-      payload="$out/payloads/$name"
-      mkdir -p "$(dirname "$payload")"
-      if [ "$plugin" = "$prebuilt_dsh_files" ]; then
-        # dsh-files already contains its production parser dependency tree;
-        # keep that large immutable derivation shared instead of copying it.
-        payload="$plugin"
-      else
-        cp -a --no-preserve=mode,ownership "$plugin" "$payload"
-      fi
+        payload="$out/payloads/$name"
+        mkdir -p "$(dirname "$payload")"
+        if [ "$plugin" = "$prebuilt_dsh_files" ]; then
+          # dsh-files already contains its production parser dependency tree;
+          # keep that large immutable derivation shared instead of copying it.
+          payload="$plugin"
+        else
+          cp -a --no-preserve=mode,ownership "$plugin" "$payload"
+        fi
 
-      link="$out/node_modules/$name"
-      if [ -e "$link" ] || [ -L "$link" ]; then
-        echo "duplicate declarative DSH plugin package name: $name" >&2
-        exit 1
-      fi
-      mkdir -p "$(dirname "$link")"
-      ln -s "$payload" "$link"
-      printf '%s\t%s\n' "$name" "$payload" >> "$plugin_roots"
-      jq --arg name "$name" '. + [$name]' "$names" > "$names.next"
-      mv "$names.next" "$names"
-    }
-
-    ${lib.concatMapStringsSep "\n" (plugin: "add_plugin ${lib.escapeShellArg (toString plugin)}") cfg.plugins}
-
-    # Resolve dependencies from each package's real store path. A symlink from
-    # the profile to a source checkout is realpathed by Node before it searches
-    # for bare imports, so profile-level links alone cannot satisfy peers.
-    while IFS=$'\t' read -r name package_root; do
-      while read -r dependency; do
-        [ -n "$dependency" ] || continue
-        add_runtime_dependency "$package_root" "$dependency"
-      done < <(
-        jq -r '((.dependencies // {}) + (.peerDependencies // {}) + (.optionalDependencies // {})) | keys[]' \
-          "$package_root/package.json" | sort -u
-      )
-
-      # This older plugin imports these names without declaring them, and its
-      # schemastery import predates the scoped package name used by DSH.
-      if [ "$name" = "dsh-token-billing" ]; then
-        add_runtime_dependency "$package_root" "@deepseek-ai/dsh-settings"
-        add_runtime_dependency "$package_root" "zod"
-        add_runtime_alias "$package_root" "schemastery" "$runtime_modules/@deepseek-ai/schemastery"
-      fi
-    done < "$plugin_roots"
-
-    jq -n --slurpfile names "$names" '
-      {
-        name: "dsh-profile-web",
-        private: true,
-        dependencies: (reduce $names[0][] as $name ({}; .[$name] = "*")),
-        dsh: { profile: { bundles: [
-          "@deepseek-ai/dsh-base",
-          "@deepseek-ai/dsh-web-app"
-        # dsh-science bundles the dsh-model-tier entries itself. Keep the
-        # companion package in dependencies/node_modules for resolution, but
-        # do not apply its identical patch a second time.
-        ] + [$names[0][] | select(. != "dsh-model-tier")] } }
+        link="$out/node_modules/$name"
+        if [ -e "$link" ] || [ -L "$link" ]; then
+          echo "duplicate declarative DSH plugin package name: $name" >&2
+          exit 1
+        fi
+        mkdir -p "$(dirname "$link")"
+        ln -s "$payload" "$link"
+        printf '%s\t%s\n' "$name" "$payload" >> "$plugin_roots"
+        jq --arg name "$name" '. + [$name]' "$names" > "$names.next"
+        mv "$names.next" "$names"
       }
-    ' > "$out/package.json"
-  '';
+
+      ${lib.concatMapStringsSep "\n" (plugin: "add_plugin ${lib.escapeShellArg (toString plugin)}") cfg.plugins}
+
+      # Resolve dependencies from each package's real store path. A symlink from
+      # the profile to a source checkout is realpathed by Node before it searches
+      # for bare imports, so profile-level links alone cannot satisfy peers.
+      while IFS=$'\t' read -r name package_root; do
+        while read -r dependency; do
+          [ -n "$dependency" ] || continue
+          add_runtime_dependency "$package_root" "$dependency"
+        done < <(
+          jq -r '((.dependencies // {}) + (.peerDependencies // {}) + (.optionalDependencies // {})) | keys[]' \
+            "$package_root/package.json" | sort -u
+        )
+
+        # This older plugin imports these names without declaring them, and its
+        # schemastery import predates the scoped package name used by DSH.
+        if [ "$name" = "dsh-token-billing" ]; then
+          add_runtime_dependency "$package_root" "@deepseek-ai/dsh-settings"
+          add_runtime_dependency "$package_root" "zod"
+          add_runtime_alias "$package_root" "schemastery" "$runtime_modules/@deepseek-ai/schemastery"
+        fi
+      done < "$plugin_roots"
+
+      jq -n --slurpfile names "$names" '
+        {
+          name: "dsh-profile-web",
+          private: true,
+          dependencies: (reduce $names[0][] as $name ({}; .[$name] = "*")),
+          dsh: { profile: { bundles: [
+            "@deepseek-ai/dsh-base",
+            "@deepseek-ai/dsh-web-app"
+          # dsh-science bundles the dsh-model-tier entries itself. Keep the
+          # companion package in dependencies/node_modules for resolution, but
+          # do not apply its identical patch a second time.
+          ] + [$names[0][] | select(. != "dsh-model-tier")] } }
+        }
+      ' > "$out/package.json"
+    '';
 
   profileDir = "${cfg.dataDir}/profiles/web";
   declarativeProfileManifest = "${pluginAssets}/package.json";
@@ -465,13 +474,13 @@ in {
   options.services.deepseek-harness = {
     localTrustedHosts = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ trustedWireGuardAuthority ];
+      default = [trustedWireGuardAuthority];
       description = "Exact host[:port] authorities treated as local-equivalent by privileged APIs and the browser UI.";
     };
 
     plugins = lib.mkOption {
       type = lib.types.listOf lib.types.package;
-      default = [ ];
+      default = [];
       description = ''
         DSH bundle/plugin packages managed by Nix. Each package must expose a
         package.json and a dsh.bundle declaration; it is linked read-only into
@@ -481,7 +490,7 @@ in {
 
     skills = lib.mkOption {
       type = lib.types.listOf lib.types.path;
-      default = [ ];
+      default = [];
       description = ''
         Immutable skill roots or skill repositories. Every discovered SKILL.md
         is exposed through the system skill root; user skills remain available
@@ -496,7 +505,7 @@ in {
     };
 
     sandbox.defaultMode = lib.mkOption {
-      type = lib.types.enum [ "read-only" "workspace-write" "danger-full-access" ];
+      type = lib.types.enum ["read-only" "workspace-write" "danger-full-access"];
       default = "workspace-write";
       description = "Default per-agent filesystem policy. Workspace writes are confined to the assigned canonical workspace.";
     };
@@ -511,7 +520,7 @@ in {
       package = dshPackage;
       plugins = dshPlugins;
       host = "127.0.0.1";
-      trustedHosts = [ trustedWireGuardAuthority ];
+      trustedHosts = [trustedWireGuardAuthority];
       extraEnvironment = {
         DSH_LOCAL_TRUSTED_HOSTS = lib.concatStringsSep "," cfg.localTrustedHosts;
         DSH_PERMISSION_MODE = cfg.sandbox.defaultMode;
@@ -535,8 +544,8 @@ in {
     # native sandbox launcher.
 
     systemd.services.nginx = {
-      wants = [ "wireguard-wg0.service" ];
-      after = [ "wireguard-wg0.service" ];
+      wants = ["wireguard-wg0.service"];
+      after = ["wireguard-wg0.service"];
     };
 
     services.nginx.virtualHosts."10.77.0.1" = {
