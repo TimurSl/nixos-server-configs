@@ -124,12 +124,6 @@ let
       hash = "sha256-pwUDtR2CgJH4jAoPVLN3hUKTLs6fhkHmj+TWcxFuVak=";
     })
     (pkgs.fetchFromGitHub {
-      owner = "a903067276-rgb";
-      repo = "dsh-hud";
-      rev = "2370b0f7609a44431c53baa9fbda47453d0dff63";
-      hash = "sha256-FxENooRK2TxBFHDYp4vpRLNwJqCazzJx7+L6/MA8iCU=";
-    })
-    (pkgs.fetchFromGitHub {
       owner = "BruceLanLan";
       repo = "dsh-tier-router";
       rev = "f8da55b4c599c4c6d3c254aca2bb2cf9c81d37a7";
