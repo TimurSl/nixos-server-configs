@@ -174,12 +174,6 @@
       rev = "91ccbce56de941e9de186db72ed48152bf81a802";
       hash = "sha256-99OAXgd5R6gWF9YChzQcF+AEmvmsOZ/mGyq6RSoIH6I=";
     })
-    (pkgs.fetchFromGitHub {
-      owner = "omdsh-dev";
-      repo = "DSH-better-sidebar";
-      rev = "20da6479f14689db126a3f147670220a70dfbf6b";
-      hash = "sha256-sAmHRUroedfJ5qY+MmtSBuIoQwolj7yiGpE+2KkGBls=";
-    })
     dshFiles
     (pkgs.fetchFromGitHub {
       owner = "minybear";
