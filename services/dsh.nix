@@ -1,9 +1,4 @@
-pkgs.fetchFromGitHub {
-  owner = "LiZhenNet";
-  repo = "dsh-antigravity";
-  rev = "94957767c5e247d86cec8833fb1b67f659078af6";
-  hash = "sha256-Y7KCH4d4g7Ul+SRahLOLqv0RyUpyMlZ1SRqeu0XhdRg=";
-}
+
 {
   config,
   dsh-flakes,
