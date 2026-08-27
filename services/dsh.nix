@@ -27,6 +27,14 @@
     hash = "sha256-DzkO1MQ1RJKo0kjyGmoxqLusJA+tIFisBrfYlKmq8gA=";
   };
 
+  dshLlmVerifierSource = pkgs.fetchFromGitHub {
+      owner = "Web0926";
+      repo = "dsh-llm-verifier";
+      rev = "ce06d928d495b865920aa0b24907a3b8d3ead669";
+      hash = "sha256-n1Ir/JeuihHXMErvGSMrdVrFK3nqTJN8QItJO3qXRRQ=";
+    };
+  
+
   dshScienceSource = pkgs.fetchFromGitHub {
     owner = "biociao";
     repo = "dsh-science";
@@ -115,6 +123,46 @@
     cp -a ${dshScienceSource}/packages/dsh-model-tier/. "$out/"
   '';
 
+  dshLlmVerifier = pkgs.stdenv.mkDerivation {
+      pname = "dsh-llm-verifier";
+      version = "0.1.0";
+      src = dshLlmVerifierSource;
+  
+      nativeBuildInputs = [
+        pkgs.nodejs_22
+      ];
+  
+      buildPhase = ''
+        set -eu
+  
+        mkdir -p node_modules/@types
+  
+        # Compile against exactly the same DSH packages that will be available
+        # when the plugin is loaded at runtime.
+        ln -s ${dshRuntimeNodeModules}/@deepseek-ai node_modules/@deepseek-ai
+        ln -s ${dshRuntimeNodeModules}/@types/node node_modules/@types/node
+        ln -s ${dshRuntimeNodeModules}/typescript node_modules/typescript
+  
+        node node_modules/typescript/bin/tsc \
+          -p tsconfig.build.json
+  
+        test -f lib/index.js
+      '';
+  
+      installPhase = ''
+        set -eu
+        mkdir -p "$out"
+  
+        cp -a \
+          lib \
+          python \
+          package.json \
+          cordis.patch.yml \
+          README.md \
+          "$out/"
+      '';
+    };
+
   # Pinned bundle sources. The first entry is the repository behind the
   # skillsllm.com/skill/dsh-plugin-subscriptions listing.
   dshPlugins = [
@@ -194,16 +242,11 @@
       rev = "8b26107febd90bc8dffa4830e8c12f3f3ede6d7e";
       hash = "sha256-yaISo75keXB+UFCqkqhAqroYsB1oUbbKYJ2Q6xtqsT8=";
     })
-    (pkgs.fetchFromGitHub {
-      owner = "Web0926";
-      repo = "dsh-llm-verifier";
-      rev = "ce06d928d495b865920aa0b24907a3b8d3ead669";
-      hash = "sha256-n1Ir/JeuihHXMErvGSMrdVrFK3nqTJN8QItJO3qXRRQ=";
-    })
+    dshLlmVerifier
     (pkgs.fetchFromGitHub {
       owner = "LiZhenNet";
       repo = "dsh-antigravity";
-      rev = "94957767c5e247d86cec8833fb1b67f659078af6";
+      rev = "94957767c5e247d86cec8833fb1b67f659078af6"
       hash = "sha256-Y7KCH4d4g7Ul+SRahLOLqv0RyUpyMlZ1SRqeu0XhdRg=";
     })
   ];
@@ -346,6 +389,35 @@
           payload="$plugin"
         else
           cp -a --no-preserve=mode,ownership "$plugin" "$payload"
+        fi
+
+        entrypoint="$(
+          jq -r '
+            if ((.exports // {})["."] | type) == "string" then
+              .exports["."]
+            elif (((.exports // {})["."] // {}).default | type) == "string" then
+              .exports["."].default
+            elif (.module | type) == "string" then
+              .module
+            elif (.main | type) == "string" then
+              .main
+            else
+              empty
+            end
+          ' "$payload/package.json"
+        )"
+
+        if [ -n "$entrypoint" ]; then
+          entrypoint="''${entrypoint#./}"
+
+          if [ ! -e "$payload/$entrypoint" ]; then
+            echo "declarative DSH plugin '$name' has a missing entrypoint" >&2
+            echo "  package:    $plugin" >&2
+            echo "  entrypoint: $entrypoint" >&2
+            echo "  expected:   $payload/$entrypoint" >&2
+            echo "Build this plugin in a separate derivation before adding it to services.deepseek-harness.plugins." >&2
+            exit 1
+          fi
         fi
 
         link="$out/node_modules/$name"
