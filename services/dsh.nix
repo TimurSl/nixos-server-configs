@@ -1,3 +1,9 @@
+pkgs.fetchFromGitHub {
+  owner = "LiZhenNet";
+  repo = "dsh-antigravity";
+  rev = "94957767c5e247d86cec8833fb1b67f659078af6";
+  hash = "sha256-Y7KCH4d4g7Ul+SRahLOLqv0RyUpyMlZ1SRqeu0XhdRg=";
+}
 {
   config,
   dsh-flakes,
@@ -188,11 +194,23 @@
       hash = "sha256-uqBTipiTXLsla13SQR1T9t+sTlS6xiDz8ftP0PVn5+c=";
     })
     (pkgs.fetchFromGitHub {
-        owner = "TimurSl";
-        repo = "dsh-plugin-git-full";
-        rev = "8b26107febd90bc8dffa4830e8c12f3f3ede6d7e";
-        hash = "sha256-yaISo75keXB+UFCqkqhAqroYsB1oUbbKYJ2Q6xtqsT8=";
-      })
+      owner = "TimurSl";
+      repo = "dsh-plugin-git-full";
+      rev = "8b26107febd90bc8dffa4830e8c12f3f3ede6d7e";
+      hash = "sha256-yaISo75keXB+UFCqkqhAqroYsB1oUbbKYJ2Q6xtqsT8=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "Web0926";
+      repo = "dsh-llm-verifier";
+      rev = "ce06d928d495b865920aa0b24907a3b8d3ead669";
+      hash = "sha256-n1Ir/JeuihHXMErvGSMrdVrFK3nqTJN8QItJO3qXRRQ=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "LiZhenNet";
+      repo = "dsh-antigravity";
+      rev = "94957767c5e247d86cec8833fb1b67f659078af6";
+      hash = "sha256-Y7KCH4d4g7Ul+SRahLOLqv0RyUpyMlZ1SRqeu0XhdRg=";
+    })
   ];
 
   declarativeSkills = pkgs.runCommand "deepseek-harness-declarative-skills" {} ''
