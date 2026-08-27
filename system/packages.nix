@@ -47,6 +47,7 @@
     fd
     unzip
     p7zip
+    nix-prefetch-github
     hartmanns-youkai-girl-bot.packages.${pkgs.stdenv.hostPlatform.system}.default
     dsh-flakes.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
