@@ -27,12 +27,11 @@
   };
 
   dshLlmVerifierSource = pkgs.fetchFromGitHub {
-      owner = "Web0926";
-      repo = "dsh-llm-verifier";
-      rev = "ce06d928d495b865920aa0b24907a3b8d3ead669";
-      hash = "sha256-n1Ir/JeuihHXMErvGSMrdVrFK3nqTJN8QItJO3qXRRQ=";
-    };
-  
+    owner = "Web0926";
+    repo = "dsh-llm-verifier";
+    rev = "ce06d928d495b865920aa0b24907a3b8d3ead669";
+    hash = "sha256-n1Ir/JeuihHXMErvGSMrdVrFK3nqTJN8QItJO3qXRRQ=";
+  };
 
   dshScienceSource = pkgs.fetchFromGitHub {
     owner = "biociao";
@@ -123,44 +122,44 @@
   '';
 
   dshLlmVerifier = pkgs.stdenv.mkDerivation {
-      pname = "dsh-llm-verifier";
-      version = "0.1.0";
-      src = dshLlmVerifierSource;
-  
-      nativeBuildInputs = [
-        pkgs.nodejs_22
-      ];
-  
-      buildPhase = ''
-        set -eu
-  
-        mkdir -p node_modules/@types
-  
-        # Compile against exactly the same DSH packages that will be available
-        # when the plugin is loaded at runtime.
-        ln -s ${dshRuntimeNodeModules}/@deepseek-ai node_modules/@deepseek-ai
-        ln -s ${dshRuntimeNodeModules}/@types/node node_modules/@types/node
-        ln -s ${dshRuntimeNodeModules}/typescript node_modules/typescript
-  
-        node node_modules/typescript/bin/tsc \
-          -p tsconfig.build.json
-  
-        test -f lib/index.js
-      '';
-  
-      installPhase = ''
-        set -eu
-        mkdir -p "$out"
-  
-        cp -a \
-          lib \
-          python \
-          package.json \
-          cordis.patch.yml \
-          README.md \
-          "$out/"
-      '';
-    };
+    pname = "dsh-llm-verifier";
+    version = "0.1.0";
+    src = dshLlmVerifierSource;
+
+    nativeBuildInputs = [
+      pkgs.nodejs_22
+    ];
+
+    buildPhase = ''
+      set -eu
+
+      mkdir -p node_modules/@types
+
+      # Compile against exactly the same DSH packages that will be available
+      # when the plugin is loaded at runtime.
+      ln -s ${dshRuntimeNodeModules}/@deepseek-ai node_modules/@deepseek-ai
+      ln -s ${dshRuntimeNodeModules}/@types/node node_modules/@types/node
+      ln -s ${dshRuntimeNodeModules}/typescript node_modules/typescript
+
+      node node_modules/typescript/bin/tsc \
+        -p tsconfig.build.json
+
+      test -f lib/index.js
+    '';
+
+    installPhase = ''
+      set -eu
+      mkdir -p "$out"
+
+      cp -a \
+        lib \
+        python \
+        package.json \
+        cordis.patch.yml \
+        README.md \
+        "$out/"
+    '';
+  };
 
   # Pinned bundle sources. The first entry is the repository behind the
   # skillsllm.com/skill/dsh-plugin-subscriptions listing.
@@ -247,6 +246,12 @@
       repo = "dsh-antigravity";
       rev = "94957767c5e247d86cec8833fb1b67f659078af6";
       hash = "sha256-Y7KCH4d4g7Ul+SRahLOLqv0RyUpyMlZ1SRqeu0XhdRg=";
+    })
+    (pkgs.fetchFromGitHub {
+      owner = "andyfan1094";
+      repo = "dsh-github";
+      rev = "cc3bbd0dc5354021869e74df7fe0d1db25b28a18";
+      hash = "sha256-r41u216hEfFhP4ppb0QJrHereJrgl/JFiwr0JSdGlBQ=";
     })
   ];
 
