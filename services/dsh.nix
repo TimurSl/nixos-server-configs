@@ -26,6 +26,13 @@
     hash = "sha256-DzkO1MQ1RJKo0kjyGmoxqLusJA+tIFisBrfYlKmq8gA=";
   };
 
+  dshGithubSource = pkgs.fetchFromGitHub {
+    owner = "PerryLink";
+    repo = "dsh-github";
+    rev = "3e8b094f50d57339b0854aa0cafa0627d9ab4d84";
+    hash = "sha256-DHh/d9HjbPnJRHP0HbprRsS/CXs6gZpovGaeDS6lCwM=";
+  };
+
   dshLlmVerifierSource = pkgs.fetchFromGitHub {
     owner = "Web0926";
     repo = "dsh-llm-verifier";
@@ -73,6 +80,47 @@
     installPhase = ''
       mkdir -p "$out"
       cp -a lib package.json cordis.patch.yml "$out/"
+    '';
+  };
+
+  dshGithub = pkgs.stdenv.mkDerivation {
+    pname = "dsh-github";
+    version = "0.6.4";
+    src = dshGithubSource;
+
+    nativeBuildInputs = [
+      pkgs.nodejs_22
+    ];
+
+    buildPhase = ''
+      set -eu
+
+      mkdir -p node_modules/@types
+
+      # Build against the exact DSH runtime used by the service.
+      ln -s ${dshRuntimeNodeModules}/@deepseek-ai node_modules/@deepseek-ai
+      ln -s ${dshRuntimeNodeModules}/@types/node node_modules/@types/node
+      ln -s ${dshRuntimeNodeModules}/typescript node_modules/typescript
+
+      node node_modules/typescript/bin/tsc --noEmitOnError
+      node scripts/fix-dts.mjs
+
+      test -f lib/index.js
+    '';
+
+    installPhase = ''
+      set -eu
+      mkdir -p "$out"
+
+      cp -a \
+        lib \
+        package.json \
+        cordis.patch.yml \
+        action.yml \
+        scripts \
+        README*.md \
+        LICENSE \
+        "$out/"
     '';
   };
 
@@ -247,12 +295,7 @@
       rev = "94957767c5e247d86cec8833fb1b67f659078af6";
       hash = "sha256-Y7KCH4d4g7Ul+SRahLOLqv0RyUpyMlZ1SRqeu0XhdRg=";
     })
-    (pkgs.fetchFromGitHub {
-      owner = "andyfan1094";
-      repo = "dsh-github";
-      rev = "cc3bbd0dc5354021869e74df7fe0d1db25b28a18";
-      hash = "sha256-r41u216hEfFhP4ppb0QJrHereJrgl/JFiwr0JSdGlBQ=";
-    })
+    dshGithub
   ];
 
   declarativeSkills = pkgs.runCommand "deepseek-harness-declarative-skills" {} ''
