@@ -258,12 +258,6 @@
       hash = "sha256-tdOo1HODYiw4tx9I8hEYvgPju3L32f/J6c9LCUTb0ic=";
     })
     (pkgs.fetchFromGitHub {
-      owner = "PerryLink";
-      repo = "dsh-github";
-      rev = "3e8b094f50d57339b0854aa0cafa0627d9ab4d84";
-      hash = "sha256-DHh/d9HjbPnJRHP0HbprRsS/CXs6gZpovGaeDS6lCwM=";
-    })
-    (pkgs.fetchFromGitHub {
       owner = "2006spy";
       repo = "dsh-token-billing";
       rev = "91ccbce56de941e9de186db72ed48152bf81a802";
