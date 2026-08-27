@@ -290,6 +290,12 @@
       hash = "sha256-Y7KCH4d4g7Ul+SRahLOLqv0RyUpyMlZ1SRqeu0XhdRg=";
     })
     dshGithub
+    (pkgs.fetchFromGitHub {
+      owner = "lehhair";
+      repo = "dsh-diff-viewer";
+      rev = "d576c00cc7db52695d69f86142d4454380fed236";
+      hash = "sha256-1OHb9NSFcYWh1d8froFraT7HwAeyU4+i+ru945y2jE8=";
+    })
   ];
 
   declarativeSkills = pkgs.runCommand "deepseek-harness-declarative-skills" {} ''
