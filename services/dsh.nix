@@ -181,6 +181,12 @@
       rev = "ed48a0bf74bef5ed9b575d4c796495f5aaf6777b";
       hash = "sha256-3NWEYX4qiGck0/GlX7n0mjC7+H+7HrGv2Ksr8bNAG68=";
     })
+    (pkgs.fetchFromGitHub {
+      owner = "TimurSl";
+      repo = "dsh-workspace-sync";
+      rev = "5d4861bb982b006815aecb21f7524d6201fce29d";
+      hash = "sha256-uqBTipiTXLsla13SQR1T9t+sTlS6xiDz8ftP0PVn5+c=";
+    })
   ];
 
   declarativeSkills = pkgs.runCommand "deepseek-harness-declarative-skills" {} ''
