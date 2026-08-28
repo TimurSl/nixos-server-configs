@@ -65,9 +65,33 @@
         "type": "github"
       }
     },
+    "awesome-nixos-dsh": {
+      "inputs": {
+        "dsh-flakes": "dsh-flakes",
+        "nixpkgs": [
+          "awesome-nixos-dsh",
+          "dsh-flakes",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1787944081,
+        "narHash": "sha256-c4q2rnbdDCP3P0V/SGuB1XRjOABFc/oATd8CJGTwXt8=",
+        "ref": "main",
+        "rev": "a2574a7f03ba5e405fde07445847ec8607089405",
+        "revCount": 6,
+        "type": "git",
+        "url": "https://codeberg.org/melvi/awesome-nixos-dsh.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://codeberg.org/melvi/awesome-nixos-dsh.git"
+      }
+    },
     "because-bot": {
       "inputs": {
-        "nixpkgs": "nixpkgs_3"
+        "nixpkgs": "nixpkgs_4"
       },
       "locked": {
         "lastModified": 1778755447,
@@ -102,7 +126,7 @@
     "cool-pug-bot": {
       "inputs": {
         "flake-utils": "flake-utils_2",
-        "nixpkgs": "nixpkgs_4"
+        "nixpkgs": "nixpkgs_5"
       },
       "locked": {
         "lastModified": 1777567514,
@@ -121,7 +145,7 @@
     "cool-ruby-pug": {
       "inputs": {
         "flake-utils": "flake-utils_3",
-        "nixpkgs": "nixpkgs_5"
+        "nixpkgs": "nixpkgs_6"
       },
       "locked": {
         "lastModified": 1786557559,
@@ -179,19 +203,19 @@
     "dsh-flakes": {
       "inputs": {
         "deepseekHarness": "deepseekHarness",
-        "nixpkgs": "nixpkgs_6"
+        "nixpkgs": "nixpkgs_3"
       },
       "locked": {
         "lastModified": 1787252764,
         "narHash": "sha256-njBhrNUYHNRmH4apsTlQDkxZPjzsYGpPzuULCWMwBYI=",
-        "ref": "main",
+        "ref": "refs/heads/main",
         "rev": "c85465c57714a7f4d2ba09604ceb562e855c4480",
         "revCount": 5,
         "type": "git",
         "url": "https://codeberg.org/melvi/dsh-flakes.git"
       },
       "original": {
-        "ref": "main",
+        "rev": "c85465c57714a7f4d2ba09604ceb562e855c4480",
         "type": "git",
         "url": "https://codeberg.org/melvi/dsh-flakes.git"
       }
@@ -1096,6 +1120,22 @@
     },
     "nixpkgs_3": {
       "locked": {
+        "lastModified": 1787135253,
+        "narHash": "sha256-RD2kNWCG+Bjo6h+JVjWVNntZs2GtRoeY2xHjts/FNkA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "ffb3c9b700e759be2ef13237c9d8f953b32a1e46",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_4": {
+      "locked": {
         "lastModified": 1778443072,
         "narHash": "sha256-zi7/fsqM/kFdNuED//4WOCUtezGtKKqRNORjMvfwjnA=",
         "owner": "NixOS",
@@ -1110,7 +1150,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_4": {
+    "nixpkgs_5": {
       "locked": {
         "lastModified": 1775036866,
         "narHash": "sha256-ZojAnPuCdy657PbTq5V0Y+AHKhZAIwSIT2cb8UgAz/U=",
@@ -1126,29 +1166,13 @@
         "type": "github"
       }
     },
-    "nixpkgs_5": {
+    "nixpkgs_6": {
       "locked": {
         "lastModified": 1777578337,
         "narHash": "sha256-Ad49moKWeXtKBJNy2ebiTQUEgdLyvGmTeykAQ9xM+Z4=",
         "owner": "NixOS",
         "repo": "nixpkgs",
         "rev": "15f4ee454b1dce334612fa6843b3e05cf546efab",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_6": {
-      "locked": {
-        "lastModified": 1787135253,
-        "narHash": "sha256-RD2kNWCG+Bjo6h+JVjWVNntZs2GtRoeY2xHjts/FNkA=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "ffb3c9b700e759be2ef13237c9d8f953b32a1e46",
         "type": "github"
       },
       "original": {
@@ -1382,10 +1406,10 @@
       "inputs": {
         "agenix": "agenix",
         "authentik-nix": "authentik-nix",
+        "awesome-nixos-dsh": "awesome-nixos-dsh",
         "because-bot": "because-bot",
         "cool-pug-bot": "cool-pug-bot",
         "cool-ruby-pug": "cool-ruby-pug",
-        "dsh-flakes": "dsh-flakes",
         "erinerin": "erinerin",
         "fireshare": "fireshare",
         "hartmanns-youkai-girl-bot": "hartmanns-youkai-girl-bot",

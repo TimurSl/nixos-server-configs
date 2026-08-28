@@ -3,7 +3,6 @@
   lib,
   pkgs,
   hartmanns-youkai-girl-bot,
-  dsh-flakes,
   ...
 }: {
   environment.systemPackages = with pkgs; [
@@ -49,6 +48,5 @@
     p7zip
     nix-prefetch-github
     hartmanns-youkai-girl-bot.packages.${pkgs.stdenv.hostPlatform.system}.default
-    dsh-flakes.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }

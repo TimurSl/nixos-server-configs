@@ -31,7 +31,7 @@
     lavis-extensions.url = "github:TimurSl/lavis-extensions";
     hartmanns-youkai-girl-bot.url = "git+ssh://git@codeberg.org/melvi/hartmanns-youkai-girl-bot.git";
     satori-komeji-fraud-bot.url = "git+ssh://git@codeberg.org/melvi/satori-komeji-fraud-bot.git";
-    dsh-flakes.url = "git+https://codeberg.org/melvi/dsh-flakes.git?ref=main";
+    awesome-nixos-dsh.url = "git+https://codeberg.org/melvi/awesome-nixos-dsh.git?ref=main";
   };
 
   outputs = {
@@ -63,7 +63,7 @@
     lavis-extensions,
     hartmanns-youkai-girl-bot,
     satori-komeji-fraud-bot,
-    dsh-flakes,
+    awesome-nixos-dsh,
     ...
   }: let
     system = "x86_64-linux";
@@ -99,7 +99,7 @@
         patchouli.nixosModules.default
         hartmanns-youkai-girl-bot.nixosModules.default
         satori-komeji-fraud-bot.nixosModules.default
-        dsh-flakes.nixosModules.default
+        awesome-nixos-dsh.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [
@@ -123,7 +123,7 @@
         ./configuration.nix
       ];
       specialArgs = {
-        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions dsh-flakes;
+        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions awesome-nixos-dsh;
         lib = nixpkgs.lib // {inherit (customLib) nginx sshKeys systemUser;};
       };
     };
