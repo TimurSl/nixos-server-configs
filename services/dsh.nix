@@ -296,6 +296,12 @@
       rev = "d576c00cc7db52695d69f86142d4454380fed236";
       hash = "sha256-1OHb9NSFcYWh1d8froFraT7HwAeyU4+i+ru945y2jE8=";
     })
+    (pkgs.fetchFromGitHub {
+      owner = "omdsh-dev";
+      repo = "DSH-better-sidebar";
+      rev = "3b1898f9cb74edf4ca542ff84430eaf346dd05f4";
+      hash = "sha256-FyZnSuZCgnMcCs1k7iaTddYBQ3pY+JdoNHdZWksvg8M=";
+    })
   ];
 
   declarativeSkills = pkgs.runCommand "deepseek-harness-declarative-skills" {} ''
