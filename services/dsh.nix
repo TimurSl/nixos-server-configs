@@ -1,13 +1,16 @@
 # Deployment-specific configuration for the standalone awesome-nixos-dsh module.
 #
 # Service lifecycle, loopback listener, hardening, and declarative profile
-# materialization are owned by the imported flake module. This host owns only
-# its private WireGuard edge; plugins stay empty until reviewed packages are
-# added declaratively.
-{...}: {
+# materialization are owned by the imported flake module. This host selects
+# the full, pinned legacy plugin catalogue and keeps its private WireGuard edge.
+{
+  awesome-nixos-dsh,
+  pkgs,
+  ...
+}: {
   services.deepseek-harness = {
     enable = true;
-    plugins = [];
+    plugins = awesome-nixos-dsh.legacyPlugins.${pkgs.stdenv.hostPlatform.system}.all;
 
     wireguardProxy = {
       enable = true;
