@@ -75,11 +75,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1788036615,
-        "narHash": "sha256-7mWbCX8ofTPX2Uu2NXPi1xgZYcQlC05JVahTdVk3Jag=",
+        "lastModified": 1788037182,
+        "narHash": "sha256-SoVyL+zPVka8bxTuhmxduuzsfWtnU3lATHgT8EY54Cw=",
         "ref": "main",
-        "rev": "e62c285bd62dc5655929f452434fd49917dbb1f7",
-        "revCount": 12,
+        "rev": "bdf2ff6b2ef7a1f3de6a5ea21f291e7da7f1fbae",
+        "revCount": 13,
         "type": "git",
         "url": "https://codeberg.org/melvi/awesome-nixos-dsh.git"
       },
