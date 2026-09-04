@@ -81,6 +81,9 @@
     locations."/" = {
       proxyPass = "http://127.0.0.1:9119";
       proxyWebsockets = true;
+      extraConfig = ''
+        proxy_set_header Host 127.0.0.1;
+      '';
     };
   };
 }
