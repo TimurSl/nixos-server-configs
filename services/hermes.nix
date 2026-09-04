@@ -1,4 +1,6 @@
-{config, pkgs, ...}: {
+{config, pkgs, ...}: let
+  hermesPkg = config.services.hermes-agent.package;
+in {
   services.hermes-agent = {
     enable = true;
     addToSystemPackages = true;
@@ -64,7 +66,7 @@
       User = "hermes";
       Group = "hermes";
       WorkingDirectory = "/var/lib/hermes/workspace";
-      ExecStart = "${config.services.hermes-agent.package}/bin/hermes dashboard --host 127.0.0.1 --port 9119 --skip-build";
+      ExecStart = "${hermesPkg}/bin/hermes dashboard --host 127.0.0.1 --port 9119 --skip-build";
       Restart = "always";
       RestartSec = 5;
       NoNewPrivileges = true;
