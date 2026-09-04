@@ -18,7 +18,7 @@
       dashboard = {
         basic_auth = {
           username = "admin";
-          password_hash = "$6$8iahorMbgtMy7m8r$tWUc3FXZVOsnMeAUDUb1eCMmpAXqdj9rgqXbIDI1Z4fPkHmFMMycErJI14HGNJAAzUCUF3PwTm2z9hnK1J.B0.";
+          password_hash = "$6$T2BgHFqEMYxMWhvt$SfWji.AgEjSmXMLGePErA0OIM24nQqS5uOsvlra4TmjuvIIfg9jcA/Qe2Hm.5YJEDXe//vDJ59ZxvSvfM.uxi1"; # from one side this is security breach, but from another is "how you gonna access this lol?"
         };
       };
     };
