@@ -15,12 +15,6 @@
         memory_enabled = true;
         user_profile_enabled = true;
       };
-      dashboard = {
-        basic_auth = {
-          username = "admin";
-          password_hash = "scrypt$16384$8$1$x26/hZp/8e/f7L5lr4Drhg==$Jq9jEdrG2RtxrG/bLwALgCiXo2cGnExZ7GCTACAdqOs=";
-        };
-      };
     };
 
     documents."AGENTS.md" = ''
@@ -70,7 +64,7 @@
       User = "hermes";
       Group = "hermes";
       WorkingDirectory = "/var/lib/hermes/workspace";
-      ExecStart = "${config.services.hermes-agent.package}/bin/hermes dashboard --host 10.77.0.1 --port 9119 --skip-build";
+      ExecStart = "${config.services.hermes-agent.package}/bin/hermes dashboard --host 127.0.0.1 --port 9119 --skip-build";
       Restart = "always";
       RestartSec = 5;
       NoNewPrivileges = true;
@@ -78,6 +72,15 @@
       ProtectHome = false;
       ReadWritePaths = ["/var/lib/hermes"];
       PrivateTmp = true;
+    };
+  };
+
+  # Nginx proxy: expose dashboard on WireGuard interface without auth
+  services.nginx.virtualHosts."hermes-dashboard" = {
+    listen = [{ addr = "10.77.0.1"; port = 9119; }];
+    locations."/" = {
+      proxyPass = "http://127.0.0.1:9119";
+      proxyWebsockets = true;
     };
   };
 }
