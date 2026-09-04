@@ -15,6 +15,13 @@
         memory_enabled = true;
         user_profile_enabled = true;
       };
+      dashboard = {
+        host = "10.77.0.1";
+        basic_auth = {
+          username = "admin";
+          password_hash = "$6$8iahorMbgtMy7m8r$tWUc3FXZVOsnMeAUDUb1eCMmpAXqdj9rgqXbIDI1Z4fPkHmFMMycErJI14HGNJAAzUCUF3PwTm2z9hnK1J.B0.";
+        };
+      };
     };
 
     documents."AGENTS.md" = ''
