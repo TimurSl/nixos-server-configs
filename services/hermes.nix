@@ -1,4 +1,4 @@
-{config, ...}: {
+{config, pkgs, ...}: {
   services.hermes-agent = {
     enable = true;
     addToSystemPackages = true;
@@ -16,8 +16,6 @@
         user_profile_enabled = true;
       };
       dashboard = {
-        host = "10.77.0.1";
-        port = 9119;
         basic_auth = {
           username = "admin";
           password_hash = "$6$8iahorMbgtMy7m8r$tWUc3FXZVOsnMeAUDUb1eCMmpAXqdj9rgqXbIDI1Z4fPkHmFMMycErJI14HGNJAAzUCUF3PwTm2z9hnK1J.B0.";
@@ -53,5 +51,33 @@
     file = ../secrets/hermes.env.age;
     owner = "hermes";
     mode = "0400";
+  };
+
+  # Separate service for the web dashboard (hermes gateway only handles messaging)
+  systemd.services.hermes-dashboard = {
+    description = "Hermes Agent Dashboard";
+    wantedBy = ["multi-user.target"];
+    after = ["network-online.target" "hermes-agent.service"];
+    wants = ["network-online.target"];
+
+    environment = {
+      HOME = "/var/lib/hermes";
+      HERMES_HOME = "/var/lib/hermes/.hermes";
+      HERMES_MANAGED = "true";
+    };
+
+    serviceConfig = {
+      User = "hermes";
+      Group = "hermes";
+      WorkingDirectory = "/var/lib/hermes/workspace";
+      ExecStart = "${config.services.hermes-agent.package}/bin/hermes dashboard --host 10.77.0.1 --port 9119 --skip-build";
+      Restart = "always";
+      RestartSec = 5;
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      ProtectHome = false;
+      ReadWritePaths = ["/var/lib/hermes"];
+      PrivateTmp = true;
+    };
   };
 }
