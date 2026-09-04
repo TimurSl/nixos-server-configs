@@ -6,9 +6,6 @@
     environmentFiles = [config.age.secrets."hermes-env".path];
     extraDependencyGroups = ["messaging"];
     gateway.enable = true;
-    backend.mode = "dashboard";
-    backend.host = "10.77.0.1";
-    backend.port = 9119;
     settings = {
       model = "openai-codex/gpt-5.6-luna";
       display = {
@@ -20,6 +17,8 @@
         user_profile_enabled = true;
       };
       dashboard = {
+        host = "10.77.0.1";
+        port = 9119;
         basic_auth = {
           username = "admin";
           password_hash = "$6$8iahorMbgtMy7m8r$tWUc3FXZVOsnMeAUDUb1eCMmpAXqdj9rgqXbIDI1Z4fPkHmFMMycErJI14HGNJAAzUCUF3PwTm2z9hnK1J.B0.";
