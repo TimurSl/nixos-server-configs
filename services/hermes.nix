@@ -5,7 +5,6 @@
     workingDirectory = "/var/lib/hermes/workspace";
     environmentFiles = [config.age.secrets."hermes-env".path];
     extraDependencyGroups = ["messaging"];
-    gateway.enable = true;
     settings = {
       model = "openai-codex/gpt-5.6-luna";
       display = {
