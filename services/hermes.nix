@@ -49,7 +49,6 @@ in {
     mode = "0400";
   };
 
-  # Separate service for the web dashboard (hermes gateway only handles messaging)
   systemd.services.hermes-dashboard = {
     description = "Hermes Agent Dashboard";
     wantedBy = ["multi-user.target"];
@@ -77,7 +76,7 @@ in {
     };
   };
 
-  # Nginx proxy: expose dashboard on WireGuard interface without auth
+  # Nginx proxy: WireGuard → loopback, Host header rewritten to satisfy hermes' DNS-rebinding check
   services.nginx.virtualHosts."hermes-dashboard" = {
     listen = [{ addr = "10.77.0.1"; port = 9119; }];
     locations."/" = {
@@ -85,6 +84,7 @@ in {
       proxyWebsockets = true;
       extraConfig = ''
         proxy_set_header Host 127.0.0.1;
+        proxy_set_header X-Real-IP $remote_addr;
       '';
     };
   };
