@@ -65,7 +65,7 @@ in {
       User = "hermes";
       Group = "hermes";
       WorkingDirectory = "/var/lib/hermes/workspace";
-      ExecStart = "${hermesPkg}/bin/hermes dashboard --host 127.0.0.1 --port 9119 --skip-build";
+      ExecStart = "${hermesPkg}/bin/hermes dashboard --host 127.0.0.1 --port 9120 --skip-build";
       Restart = "always";
       RestartSec = 5;
       NoNewPrivileges = true;
@@ -80,7 +80,7 @@ in {
   services.nginx.virtualHosts."hermes-dashboard" = {
     listen = [{ addr = "10.77.0.1"; port = 9119; }];
     locations."/" = {
-      proxyPass = "http://127.0.0.1:9119";
+      proxyPass = "http://127.0.0.1:9120";
       proxyWebsockets = true;
       extraConfig = ''
         proxy_set_header Host 127.0.0.1;
