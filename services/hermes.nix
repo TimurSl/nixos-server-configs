@@ -59,6 +59,7 @@ in {
       HOME = "/var/lib/hermes";
       HERMES_HOME = "/var/lib/hermes/.hermes";
       HERMES_MANAGED = "true";
+      HERMES_DASHBOARD_INSECURE = "1";
     };
 
     serviceConfig = {
@@ -84,7 +85,9 @@ in {
       proxyWebsockets = true;
       extraConfig = ''
         proxy_set_header Host 127.0.0.1;
+        proxy_set_header Origin http://127.0.0.1:9120;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
       '';
     };
   };
