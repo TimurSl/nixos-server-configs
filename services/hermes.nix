@@ -65,7 +65,7 @@ in {
       User = "hermes";
       Group = "hermes";
       WorkingDirectory = "/var/lib/hermes/workspace";
-      ExecStart = "${hermesPkg}/bin/hermes dashboard --host 127.0.0.1 --port 9120 --skip-build";
+      ExecStart = "${hermesPkg}/bin/hermes dashboard --host 127.0.0.1 --port 9120 --skip-build --insecure";
       Restart = "always";
       RestartSec = 5;
       NoNewPrivileges = true;
