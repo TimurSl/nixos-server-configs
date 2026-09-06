@@ -21,4 +21,8 @@
       allowedSourceCidrs = ["10.77.0.0/24"];
     };
   };
+
+  # pnpm resolves git-hosted plugin dependencies by spawning the external
+  # git executable. Extend, rather than replace, the module-provided PATH.
+  systemd.services.deepseek-harness.path = [pkgs.git pkgs.gh];
 }

@@ -1,4 +1,8 @@
-{config, pkgs, ...}: let
+{
+  config,
+  pkgs,
+  ...
+}: let
   hermesPkg = config.services.hermes-agent.package;
 in {
   services.hermes-agent = {
@@ -43,6 +47,10 @@ in {
     '';
   };
 
+  # Make Git and the GitHub CLI available to the Hermes service user.
+  # The service module's PATH is extended rather than replaced.
+  systemd.services.hermes-agent.path = [pkgs.git pkgs.gh];
+
   age.secrets."hermes-env" = {
     file = ../secrets/hermes.env.age;
     owner = "hermes";
@@ -79,7 +87,12 @@ in {
 
   # Nginx proxy: WireGuard → loopback, Host header rewritten to satisfy hermes' DNS-rebinding check
   services.nginx.virtualHosts."hermes-dashboard" = {
-    listen = [{ addr = "10.77.0.1"; port = 9119; }];
+    listen = [
+      {
+        addr = "10.77.0.1";
+        port = 9119;
+      }
+    ];
     locations."/" = {
       proxyPass = "http://127.0.0.1:9120";
       proxyWebsockets = true;
