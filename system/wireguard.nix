@@ -31,7 +31,7 @@
   
   networking.nat = {
     enable = true;
-    externalInterface = "ens3";
+    externalInterface = "ens18";
     internalInterfaces = ["wg0"];
 
     forwardPorts = [
