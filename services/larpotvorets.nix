@@ -8,5 +8,11 @@
       enable = true;
       enableACME = true;
     };
+    database = {
+      createLocally = true;
+      name = "larpotvorets";
+      user = "larpotvorets";
+    };
   };
+  systemd.services.larpotvorets.environment.PGHOST = "/run/postgresql";
 }
