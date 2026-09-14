@@ -28,7 +28,7 @@
   networking.firewall.allowedUDPPorts = [51820 10810];
 
   boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
-  
+
   networking.nat = {
     enable = true;
     externalInterface = "ens18";

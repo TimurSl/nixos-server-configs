@@ -32,6 +32,7 @@
     hartmanns-youkai-girl-bot.url = "git+ssh://git@codeberg.org/melvi/hartmanns-youkai-girl-bot.git";
     satori-komeji-fraud-bot.url = "git+ssh://git@codeberg.org/melvi/satori-komeji-fraud-bot.git";
     awesome-nixos-dsh.url = "git+https://codeberg.org/melvi/awesome-nixos-dsh.git?ref=main";
+    larpotvorets.url = "git+https://codeberg.org/melvi/larpotvorets";
   };
 
   outputs = {
@@ -64,6 +65,7 @@
     hartmanns-youkai-girl-bot,
     satori-komeji-fraud-bot,
     awesome-nixos-dsh,
+    larpotvorets,
     ...
   }: let
     system = "x86_64-linux";
@@ -100,6 +102,7 @@
         hartmanns-youkai-girl-bot.nixosModules.default
         satori-komeji-fraud-bot.nixosModules.default
         awesome-nixos-dsh.nixosModules.default
+        larpotvorets.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [

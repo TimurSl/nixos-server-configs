@@ -42,5 +42,6 @@
     ./koishi.nix
     ./satori.nix
     ./dsh.nix
+    ./larpotvorets.nix
   ];
 }
