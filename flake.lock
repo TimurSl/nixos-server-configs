@@ -622,11 +622,11 @@
         "nixpkgs": "nixpkgs_12"
       },
       "locked": {
-        "lastModified": 1789458464,
-        "narHash": "sha256-Nm1ZTslNaMmHyB8wUXuKMpk+iw7brB2P4oYzqLZsftk=",
+        "lastModified": 1789462593,
+        "narHash": "sha256-WzjBU4zdEXxaeNOvgdu8Mvwifzw72sTmrETmEZq+59c=",
         "ref": "refs/heads/main",
-        "rev": "e425fdd68e215e37eb7fe891d5219481c397017e",
-        "revCount": 14,
+        "rev": "edd690597cc56e12d7cc0fa56a5db22a64870032",
+        "revCount": 15,
         "type": "git",
         "url": "https://codeberg.org/melvi/larpotvorets"
       },
