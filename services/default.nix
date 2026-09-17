@@ -43,5 +43,6 @@
     ./satori.nix
     ./dsh.nix
     ./larpotvorets.nix
+	./pufferpanel.nix
   ];
 }
