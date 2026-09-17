@@ -19,7 +19,7 @@ in
 
     package = pufferpanel-fhs;
 
-    services.pufferpanel.extraPackages = with pkgs; [
+    extraPackages = with pkgs; [
       jdk21
       jdk17
       jdk8
