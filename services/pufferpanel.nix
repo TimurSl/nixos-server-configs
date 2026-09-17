@@ -1,16 +1,19 @@
-{ lib, pkgs, ... }:
-
-let
+{
+  lib,
+  pkgs,
+  ...
+}: let
   pufferpanel-fhs = pkgs.buildFHSEnv {
     name = "pufferpanel-fhs";
 
     runScript = lib.getExe pkgs.pufferpanel;
 
-    targetPkgs = pkgs': with pkgs'; [
-      icu
-      openssl
-      zlib
-    ];
+    targetPkgs = pkgs':
+      with pkgs'; [
+        icu
+        openssl
+        zlib
+      ];
   };
 
   javaAlias = name: jdk:
@@ -23,26 +26,27 @@ let
     (javaAlias "java17" pkgs.jdk17)
     (javaAlias "java21" pkgs.jdk21)
   ];
-in
-{
+in {
   services.pufferpanel = {
     enable = true;
     package = pufferpanel-fhs;
 
-    extraPackages = (with pkgs; [
-      jdk8
-      jdk17
-      jdk21
+    extraPackages =
+      (with pkgs; [
+        jdk8
+        jdk17
+        jdk21
 
-      bash
-      curl
-      wget
-      gawk
-      gnutar
-      gzip
-      unzip
-      xz
-    ]) ++ javaAliases;
+        bash
+        curl
+        wget
+        gawk
+        gnutar
+        gzip
+        unzip
+        xz
+      ])
+      ++ javaAliases;
 
     environment = {
       PUFFER_WEB_HOST = "127.0.0.1:9875";
@@ -60,6 +64,12 @@ in
   networking.firewall.allowedTCPPorts = [
     5657
     25565
+    7777
+  ];
+  networking.firewall.allowedUDPPorts = [
+    27015
+    27016
+    27690
   ];
 
   services.nginx.virtualHosts."puff.zenisoft.net.ua" = {

@@ -50,14 +50,13 @@ in {
 
   systemd.services.hermes-agent = {
     path = [pkgs.git pkgs.gh];
-  
+
     environment.HERMES_MANAGED = lib.mkForce "false";
-  
+
     serviceConfig.ExecStartPre = [
       "${pkgs.coreutils}/bin/rm -f /var/lib/hermes/.hermes/.managed"
     ];
   };
-
 
   age.secrets."hermes-env" = {
     file = ../secrets/hermes.env.age;
