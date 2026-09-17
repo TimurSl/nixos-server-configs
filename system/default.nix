@@ -20,6 +20,6 @@
     ./patchouli.nix
     ./shell.nix
     ./marisa.nix
-    ./lore.nix
+#    ./lore.nix
   ];
 }
