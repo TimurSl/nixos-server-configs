@@ -1,6 +1,7 @@
 {
   config,
   pkgs,
+  lib,
   ...
 }: let
   hermesPkg = config.services.hermes-agent.package;
@@ -47,9 +48,16 @@ in {
     '';
   };
 
-  # Make Git and the GitHub CLI available to the Hermes service user.
-  # The service module's PATH is extended rather than replaced.
-  systemd.services.hermes-agent.path = [pkgs.git pkgs.gh];
+  systemd.services.hermes-agent = {
+    path = [pkgs.git pkgs.gh];
+  
+    environment.HERMES_MANAGED = lib.mkForce "false";
+  
+    serviceConfig.ExecStartPre = [
+      "${pkgs.coreutils}/bin/rm -f /var/lib/hermes/.hermes/.managed"
+    ];
+  };
+
 
   age.secrets."hermes-env" = {
     file = ../secrets/hermes.env.age;
@@ -66,7 +74,7 @@ in {
     environment = {
       HOME = "/var/lib/hermes";
       HERMES_HOME = "/var/lib/hermes/.hermes";
-      HERMES_MANAGED = "true";
+      HERMES_MANAGED = "false";
       HERMES_DASHBOARD_INSECURE = "1";
     };
 
