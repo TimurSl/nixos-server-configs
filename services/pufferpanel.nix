@@ -19,7 +19,10 @@ in
 
     package = pufferpanel-fhs;
 
-    extraPackages = with pkgs; [
+    services.pufferpanel.extraPackages = with pkgs; [
+      jdk21
+      jdk17
+      jdk8
       bash
       curl
       wget
