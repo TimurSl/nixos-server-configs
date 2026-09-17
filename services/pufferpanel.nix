@@ -45,6 +45,7 @@ in {
         gzip
         unzip
         xz
+        steamcmd
       ])
       ++ javaAliases;
 
