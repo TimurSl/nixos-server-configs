@@ -62,6 +62,10 @@ in {
     };
   };
 
+  systemd.services.pufferpanel.serviceConfig.ExecPaths = [
+    "/var/lib/pufferpanel/servers"
+  ];
+
   networking.firewall.allowedTCPPorts = [
     5657
     25565
