@@ -3,16 +3,64 @@
   pkgs,
   ...
 }: let
+  steamcmdRuntime = pkgs.writeShellScriptBin "steamcmd" ''
+    set -euo pipefail
+
+    root="''${PUFFER_STEAMCMD_HOME:-/var/lib/pufferpanel/steamcmd}"
+    mkdir -p "$root"
+    exec 9>"$root/.lock"
+    ${pkgs.util-linux}/bin/flock 9
+
+    if [ ! -x "$root/steamcmd.sh" ]; then
+      tmp="$root/.steamcmd_linux.tar.gz.tmp"
+
+      ${pkgs.curl}/bin/curl \
+        -fL \
+        --retry 5 \
+        --retry-all-errors \
+        --connect-timeout 15 \
+        -o "$tmp" \
+        "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz"
+
+      ${pkgs.gnutar}/bin/tar -xzf "$tmp" -C "$root"
+      rm -f "$tmp"
+
+      chmod 755 "$root/steamcmd.sh"
+    fi
+
+    export HOME="$root/home"
+    mkdir -p "$HOME"
+
+    cd "$root"
+    exec "$root/steamcmd.sh" "$@"
+  '';
+
   pufferpanel-fhs = pkgs.buildFHSEnv {
     name = "pufferpanel-fhs";
 
     runScript = lib.getExe pkgs.pufferpanel;
 
+    # SteamCMD и часть старых dedicated servers используют 32-bit ELF.
+    multiArch = true;
+    includeClosures = true;
+
     targetPkgs = pkgs':
       with pkgs'; [
+        bash
+        coreutils
+        glibc_multi.bin
+
         icu
         openssl
         zlib
+      ];
+
+    multiPkgs = pkgs':
+      with pkgs'; [
+        glibc
+        libxcrypt
+        zlib
+        stdenv.cc.cc.lib
       ];
   };
 
@@ -45,9 +93,11 @@ in {
         gzip
         unzip
         xz
-        steamcmd
       ])
-      ++ javaAliases;
+      ++ javaAliases
+      ++ [
+        steamcmdRuntime
+      ];
 
     environment = {
       PUFFER_WEB_HOST = "127.0.0.1:9875";
@@ -59,11 +109,14 @@ in {
 
       PUFFER_PANEL_SETTINGS_COMPANYNAME = "LARPD";
       PUFFER_PANEL_SETTINGS_MASTERURL = "https://puff.zenisoft.net.ua";
+
+      PUFFER_STEAMCMD_HOME = "/var/lib/pufferpanel/steamcmd";
     };
   };
 
   systemd.services.pufferpanel.serviceConfig.ExecPaths = [
     "/var/lib/pufferpanel/servers"
+    "/var/lib/pufferpanel/steamcmd"
   ];
 
   networking.firewall.allowedTCPPorts = [
@@ -71,6 +124,7 @@ in {
     25565
     7777
   ];
+
   networking.firewall.allowedUDPPorts = [
     27015
     27016
