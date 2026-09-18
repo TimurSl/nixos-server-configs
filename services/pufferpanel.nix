@@ -116,7 +116,10 @@ in {
 
   systemd.services.pufferpanel.serviceConfig.ExecPaths = [
     "/var/lib/pufferpanel/servers"
-    "/var/lib/pufferpanel/steamcmd"
+  ];
+
+  systemd.tmpfiles.rules = [
+    "d /var/lib/private/pufferpanel/steamcmd 0755 pufferpanel pufferpanel -"
   ];
 
   networking.firewall.allowedTCPPorts = [
