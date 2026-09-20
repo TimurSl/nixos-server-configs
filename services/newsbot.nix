@@ -67,8 +67,8 @@
     enable = true;
 
     instances.newsbot = {
-      flakePath = "/etc/nixos";
-      flakeRef = "/etc/nixos#pussy";
+      flakePath = "/var/nixos-config";
+      flakeRef = "/var/nixos-config#pussy";
       user = "root";
       inputs = ["newsbot"];
       dates = "daily";
