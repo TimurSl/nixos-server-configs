@@ -4,4 +4,8 @@
     ./services
     ./secrets
   ];
+
+  services.memeGallery = {
+    enable = true;
+  };
 }

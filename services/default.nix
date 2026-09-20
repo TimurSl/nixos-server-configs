@@ -12,6 +12,7 @@
     ./larpfm.nix
     ./teamspeak.nix
     ./syncthing.nix
+    ./meme-gallery.nix
     ./netbirdclient.nix
     ./static.nix
     #    ./obsidian-livesync.nix
