@@ -8,11 +8,14 @@ let
   cfg = config.services.memeGallery;
   publicDirectory = "${cfg.library}/public";
   privateDirectory = "${cfg.library}/private";
+  mediaDirectory = cfg.mediaDirectory;
 
   galleryGenerator = pkgs.writeShellApplication {
     name = "meme-gallery";
     runtimeInputs = [
       pkgs.coreutils
+      pkgs.findutils
+      pkgs.imagemagick
       pkgs.python3
     ];
     text = ''
@@ -20,29 +23,45 @@ let
 
       public_directory=${lib.escapeShellArg publicDirectory}
       gallery_directory=${lib.escapeShellArg cfg.galleryDirectory}
+      media_directory=${lib.escapeShellArg mediaDirectory}
       page_size=${toString cfg.pageSize}
 
       install -d -m 0755 "$gallery_directory"
+      install -d -m 0750 -o root -g nginx "$media_directory"
       temporary_directory="$(mktemp -d "$gallery_directory.XXXXXX")"
       cleanup() {
         rm -rf -- "$temporary_directory"
       }
       trap cleanup EXIT
 
-      python3 - "$public_directory" "$gallery_directory" "$page_size" "$temporary_directory" <<'PY'
+      # FTP clients may create files with restrictive modes or the FTP user's
+      # primary group. The public tree is deliberately normalized before nginx
+      # serves it: the FTP user owns it, nginx is the read-only group.
+      if [ -d "$public_directory" ]; then
+        chown -R -- memes:nginx "$public_directory"
+        find "$public_directory" -type d -exec chmod 0750 {} +
+        find "$public_directory" -type f -exec chmod 0750 {} +
+      fi
+
+      python3 - "$public_directory" "$gallery_directory" "$media_directory" "$page_size" "$temporary_directory" <<'PY'
       import html
       import os
+      import grp
+      import subprocess
       import sys
       from pathlib import Path
       from urllib.parse import quote
 
       public_directory = Path(sys.argv[1])
       gallery_directory = Path(sys.argv[2])
-      page_size = int(sys.argv[3])
-      temporary_directory = Path(sys.argv[4])
+      media_directory = Path(sys.argv[3])
+      page_size = int(sys.argv[4])
+      temporary_directory = Path(sys.argv[5])
+      nginx_gid = grp.getgrnam("nginx").gr_gid
 
       image_extensions = {
-          ".avif", ".bmp", ".gif", ".jpeg", ".jpg", ".png", ".webp"
+          ".avif", ".bmp", ".gif", ".heic", ".heif", ".jpeg", ".jfif",
+          ".jpg", ".jxl", ".png", ".svg", ".tif", ".tiff", ".webp"
       }
 
       files = []
@@ -56,8 +75,66 @@ let
               if path.suffix.lower() in image_extensions:
                   files.append(relative_path)
 
-      files.sort(key=lambda path: str(path).casefold())
-      page_count = max(1, (len(files) + page_size - 1) // page_size)
+      files.sort(
+          key=lambda path: (
+              -(public_directory / path).stat().st_mtime_ns,
+              str(path).casefold(),
+          )
+      )
+
+      # Keep originals in /srv/memes/public, but create browser-compatible
+      # JPEGs in the cache. This handles HEIF files with a .png suffix without
+      # modifying the user's library.
+      web_files = []
+      expected_media = set()
+      for relative_path in files:
+          source = public_directory / relative_path
+          media_relative = Path(relative_path.as_posix() + ".jpg")
+          destination = media_directory / media_relative
+          destination.parent.mkdir(parents=True, exist_ok=True)
+          temporary_output = destination.with_name(destination.name + ".tmp")
+          try:
+              if (
+                  not destination.exists()
+                  or destination.stat().st_mtime_ns < source.stat().st_mtime_ns
+              ):
+                  subprocess.run(
+                      [
+                          "magick",
+                          str(source),
+                          "-auto-orient",
+                          "-strip",
+                          "-quality",
+                          "92",
+                          str(temporary_output),
+                      ],
+                      check=True,
+                      stdout=subprocess.DEVNULL,
+                      stderr=subprocess.PIPE,
+                      text=True,
+                  )
+                  os.replace(temporary_output, destination)
+              os.chown(destination, -1, nginx_gid)
+              os.chmod(destination, 0o750)
+          except (OSError, subprocess.CalledProcessError) as error:
+              if temporary_output.exists():
+                  temporary_output.unlink()
+              print(f"could not convert {source}: {error}", file=sys.stderr)
+              continue
+          web_files.append(relative_path)
+          expected_media.add(media_relative)
+
+      for cached_file in media_directory.rglob("*.jpg"):
+          if cached_file.is_file() and cached_file.relative_to(media_directory) not in expected_media:
+              cached_file.unlink()
+      for cached_directory in sorted(
+          (path for path in media_directory.rglob("*") if path.is_dir()),
+          reverse=True,
+      ):
+          if not any(cached_directory.iterdir()):
+              cached_directory.rmdir()
+
+      page_count = max(1, (len(web_files) + page_size - 1) // page_size)
 
       style = """
       :root { color-scheme: dark; font-family: system-ui, sans-serif; }
@@ -106,7 +183,7 @@ let
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>Memes</title><style>{style}</style></head><body>
       <header><h1>Memes</h1>
-      <div class="meta">{len(files)} image(s), page {page_number} of {page_count}</div>
+      <div class="meta">{len(web_files)} image(s), page {page_number} of {page_count}</div>
       <nav>{navigation_markup}</nav></header>
       <main class="grid">{"".join(cards)}</main>
       <dialog id="viewer"><div class="viewer-tools"><span id="viewer-label"></span>
@@ -133,7 +210,7 @@ let
 
       for page_number in range(1, page_count + 1):
           start = (page_number - 1) * page_size
-          page_files = files[start:start + page_size]
+          page_files = web_files[start:start + page_size]
           filename = "index.html" if page_number == 1 else f"page-{page_number}.html"
           (temporary_directory / filename).write_text(
               page_markup(page_number, page_files), encoding="utf-8"
@@ -166,6 +243,12 @@ in
       description = "Runtime directory containing generated gallery pages.";
     };
 
+    mediaDirectory = lib.mkOption {
+      type = lib.types.path;
+      default = "/var/cache/memes-gallery";
+      description = "Cached browser-compatible copies; originals are not modified.";
+    };
+
     pageSize = lib.mkOption {
       type = lib.types.ints.positive;
       default = 200;
@@ -177,13 +260,15 @@ in
     users.groups.memes = { };
 
     systemd.tmpfiles.rules = [
-      "d ${cfg.library} 2770 memes memes -"
-      "z ${cfg.library} 2770 memes memes -"
-      "d ${publicDirectory} 2775 memes memes -"
-      "z ${publicDirectory} 2775 memes memes -"
+      "d ${cfg.library} 0750 memes nginx -"
+      "z ${cfg.library} 0750 memes nginx -"
+      "d ${publicDirectory} 0750 memes nginx -"
+      "z ${publicDirectory} 0750 memes nginx -"
       "d ${privateDirectory} 2770 memes memes -"
       "z ${privateDirectory} 2770 memes memes -"
       "d ${cfg.galleryDirectory} 0755 root nginx -"
+      "d ${mediaDirectory} 0750 root nginx -"
+      "z ${mediaDirectory} 0750 root nginx -"
     ];
 
     # Reuse the existing FTP password used by the server's file account. A
@@ -208,7 +293,18 @@ in
       after = [ "local-fs.target" ];
       serviceConfig = {
         Type = "oneshot";
+        TimeoutStartSec = "infinity";
         ExecStart = "${galleryGenerator}/bin/meme-gallery";
+      };
+    };
+
+    # A direct upload into /public causes an immediate rebuild. The timer
+    # remains as a fallback for files uploaded into nested directories.
+    systemd.paths.meme-gallery = {
+      wantedBy = [ "multi-user.target" ];
+      pathConfig = {
+        Unit = "meme-gallery.service";
+        PathChanged = [ publicDirectory ];
       };
     };
 
@@ -238,6 +334,18 @@ in
       locations."~ ^/page-[0-9]+\\.html$" = {
         root = cfg.galleryDirectory;
         tryFiles = "$uri =404";
+      };
+      locations."^~ /_memes-media/" = {
+        alias = "${mediaDirectory}/";
+        extraConfig = ''
+          autoindex off;
+          add_header Cache-Control "public, max-age=300";
+        '';
+      };
+      locations."~* \\.(avif|bmp|gif|heic|heif|jpeg|jfif|jpg|jxl|png|svg|tif|tiff|webp)$" = {
+        extraConfig = ''
+          rewrite ^/(.*)$ /_memes-media/$1.jpg last;
+        '';
       };
       locations."~ (^|/)\\." = {
         return = "404";
