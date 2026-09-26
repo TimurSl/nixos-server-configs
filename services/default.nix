@@ -45,5 +45,6 @@
     #    ./dsh.nix
     ./larpotvorets.nix
     ./pufferpanel.nix
+	./dotasoundpadbot.nix
   ];
 }
