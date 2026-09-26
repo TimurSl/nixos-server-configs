@@ -33,6 +33,7 @@
     satori-komeji-fraud-bot.url = "git+ssh://git@codeberg.org/melvi/satori-komeji-fraud-bot.git";
     awesome-nixos-dsh.url = "git+https://codeberg.org/melvi/awesome-nixos-dsh.git?ref=main";
     larpotvorets.url = "git+https://codeberg.org/melvi/larpotvorets";
+    dota-voice-bot.url = "git+https://codeberg.org/melvi/dotasoundpadbot";
   };
 
   outputs = {
@@ -66,6 +67,7 @@
     satori-komeji-fraud-bot,
     awesome-nixos-dsh,
     larpotvorets,
+    dota-voice-bot,
     ...
   }: let
     system = "x86_64-linux";
@@ -103,6 +105,7 @@
         satori-komeji-fraud-bot.nixosModules.default
         awesome-nixos-dsh.nixosModules.default
         larpotvorets.nixosModules.default
+        dota-voice-bot.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [

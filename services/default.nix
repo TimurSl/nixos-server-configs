@@ -42,7 +42,7 @@
     ./lavis.nix
     ./koishi.nix
     ./satori.nix
-    ./dsh.nix
+    #    ./dsh.nix
     ./larpotvorets.nix
     ./pufferpanel.nix
   ];

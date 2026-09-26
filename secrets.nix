@@ -62,4 +62,5 @@ in {
   "secrets/satori.env.age".publicKeys = groups.all;
   "secrets/koishi.cd.key.age".publicKeys = groups.all;
   #  "secrets/larpotvorets.env.age".publicKeys = groups.all;
+  "secrets/dotasoundpad.env.age".publicKeys = groups.all;
 }

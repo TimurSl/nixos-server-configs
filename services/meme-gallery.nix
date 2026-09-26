@@ -3,8 +3,7 @@
   lib,
   pkgs,
   ...
-}:
-let
+}: let
   cfg = config.services.memeGallery;
   publicDirectory = "${cfg.library}/public";
   privateDirectory = "${cfg.library}/private";
@@ -226,8 +225,7 @@ let
       PY
     '';
   };
-in
-{
+in {
   options.services.memeGallery = {
     enable = lib.mkEnableOption "the FTP-backed meme gallery";
 
@@ -257,7 +255,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    users.groups.memes = { };
+    users.groups.memes = {};
 
     systemd.tmpfiles.rules = [
       "d ${cfg.library} 0750 memes nginx -"
@@ -282,15 +280,15 @@ in
 
     services.proftpd.globalConfig.directories.${cfg.library} = {
       limits."ALL" = {
-        allowUser = [ "memes" ];
+        allowUser = ["memes"];
         denyAll = true;
       };
     };
 
     systemd.services.meme-gallery = {
       description = "Generate the meme photo grid";
-      wantedBy = [ "multi-user.target" ];
-      after = [ "local-fs.target" ];
+      wantedBy = ["multi-user.target"];
+      after = ["local-fs.target"];
       serviceConfig = {
         Type = "oneshot";
         TimeoutStartSec = "infinity";
@@ -301,15 +299,15 @@ in
     # A direct upload into /public causes an immediate rebuild. The timer
     # remains as a fallback for files uploaded into nested directories.
     systemd.paths.meme-gallery = {
-      wantedBy = [ "multi-user.target" ];
+      wantedBy = ["multi-user.target"];
       pathConfig = {
         Unit = "meme-gallery.service";
-        PathChanged = [ publicDirectory ];
+        PathChanged = [publicDirectory];
       };
     };
 
     systemd.timers.meme-gallery = {
-      wantedBy = [ "timers.target" ];
+      wantedBy = ["timers.target"];
       timerConfig = {
         OnBootSec = "1min";
         OnUnitActiveSec = "1min";
