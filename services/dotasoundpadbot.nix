@@ -5,7 +5,6 @@
 }: {
   services.dota-voice-bot = {
     enable = true;
-    package = dota-voice-bot.packages.${pkgs.system}.default;
     dataDir = "/var/lib/dota-voice-bot/data";
     tokenFile = config.age.secrets."dotasoundpad-env".path;
     logLevel = "info";
