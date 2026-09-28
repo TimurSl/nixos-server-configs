@@ -46,5 +46,6 @@
     ./larpotvorets.nix
     ./pufferpanel.nix
     ./dotasoundpadbot.nix
+	./valoren.nix
   ];
 }

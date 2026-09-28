@@ -28,6 +28,7 @@ in {
       9696
       31982
       28080
+      14004
     ]
     ++ config.services.openssh.ports;
   networking.firewall.allowedUDPPortRanges = [
@@ -40,6 +41,7 @@ in {
   networking.firewall.allowedUDPPorts = [
     24454
     51820
+    14006
   ];
 
   networking.firewall.extraInputRules = ''
