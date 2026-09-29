@@ -221,11 +221,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1790417705,
-        "narHash": "sha256-qR1x5DH0VFwoCaPloxrzn07Z/QWaKndkrV6S2kdAyoU=",
+        "lastModified": 1790667253,
+        "narHash": "sha256-8DHsXzi3NSYrm8IMVF3sPq/q9R3tHy7MBffAHh9fOVY=",
         "ref": "refs/heads/master",
-        "rev": "0a16777f0c3aa91718f419a03fa4748760c84db9",
-        "revCount": 2,
+        "rev": "8eabbc2ee3c7fec3db7788eb8eaf68381fad994f",
+        "revCount": 3,
         "type": "git",
         "url": "https://codeberg.org/melvi/dotasoundpadbot"
       },
