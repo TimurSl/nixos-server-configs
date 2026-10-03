@@ -15,7 +15,7 @@
     };
 
     locations."/" = {
-      proxyPass = "https://10.77.0.3:7373";
+      proxyPass = "http://10.77.0.3:7373";
       proxyWebsockets = true;
 
       extraConfig = ''
