@@ -17,6 +17,7 @@
     locations."/" = {
       proxyPass = "http://10.77.0.3:7373";
       proxyWebsockets = true;
+      recommendedProxySettings = false;
 
       extraConfig = ''
         # Preserve the public origin expected by the runtime while connecting
