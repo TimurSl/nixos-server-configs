@@ -13,6 +13,38 @@
   ...
 }: let
   system = pkgs.stdenv.hostPlatform.system;
+  legacyPlugins = awesome-nixos-dsh.legacyPlugins.${system}.all;
+  legacyPluginPackage = entry:
+    if lib.isAttrs entry && entry ? package
+    then entry.package
+    else entry;
+  legacyPluginName = entry:
+    (builtins.fromJSON (builtins.readFile "${legacyPluginPackage entry}/package.json")).name;
+  workspaceSyncEntry = builtins.head (
+    builtins.filter (entry: legacyPluginName entry == "dsh-workspace-sync") legacyPlugins
+  );
+  workspaceSyncSource = legacyPluginPackage workspaceSyncEntry;
+  # The pinned workspace-sync source carries a dangling node_modules symlink
+  # to the build-time DSH store path. Preserve the package, but remove that
+  # stale link so declarative profile assembly can install its peer links from
+  # the exact runtime used by the service.
+  workspaceSyncClean = pkgs.runCommand "dsh-workspace-sync-clean" {} ''
+    mkdir -p "$out"
+    cp -a --no-preserve=mode,ownership ${workspaceSyncSource}/. "$out/"
+    if [ -L "$out/node_modules" ] || [ -e "$out/node_modules" ]; then
+      rm -rf "$out/node_modules"
+    fi
+  '';
+  legacyPluginsFixed =
+    map (
+      entry:
+        if legacyPluginName entry == "dsh-workspace-sync"
+        then {
+          package = workspaceSyncClean;
+        }
+        else entry
+    )
+    legacyPlugins;
   kanbanManifest = builtins.fromJSON (builtins.readFile "${dsh-kanban}/plugin/package.json");
   kanbanSource =
     pkgs.runCommand "dsh-kanban-source-${kanbanManifest.version}" {
@@ -58,7 +90,7 @@
 in {
   services.deepseek-harness = {
     enable = true;
-    plugins = awesome-nixos-dsh.legacyPlugins.${system}.all ++ [kanbanPlugin jevPlugin];
+    plugins = legacyPluginsFixed ++ [kanbanPlugin jevPlugin];
 
     wireguardProxy = {
       enable = true;

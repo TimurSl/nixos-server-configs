@@ -85,22 +85,33 @@
   in {
     formatter.${system} = nixpkgs.legacyPackages.${system}.alejandra;
 
-    checks.${system}.dsh-jev-compat = let
+    checks.${system} = let
       host = self.nixosConfigurations.pussy.config;
+      pkgs = nixpkgs.legacyPackages.${system};
       jev = builtins.head (
         builtins.filter (plugin: nixpkgs.lib.hasPrefix "dsh-jev-plugin-" plugin.package.name) host.services.deepseek-harness.plugins
       );
-      pkgs = nixpkgs.legacyPackages.${system};
-    in
-      pkgs.runCommand "dsh-jev-compat" {
-        nativeBuildInputs = [pkgs.bash pkgs.coreutils pkgs.nodejs_24];
-      } ''
-        bash ${./tests}/dsh-jev-compat.sh \
-          ${jev.package} \
-          ${host.services.deepseek-harness.package}/libexec/dsh/node_modules \
-          ${pkgs.nodejs_24}/bin/node
-        touch "$out"
-      '';
+    in {
+      dsh-jev-compat =
+        pkgs.runCommand "dsh-jev-compat" {
+          nativeBuildInputs = [pkgs.bash pkgs.coreutils pkgs.nodejs_24];
+        } ''
+          bash ${./tests}/dsh-jev-compat.sh \
+            ${jev.package} \
+            ${host.services.deepseek-harness.package}/libexec/dsh/node_modules \
+            ${pkgs.nodejs_24}/bin/node
+          touch "$out"
+        '';
+
+      dsh-plugin-runtime-deps =
+        pkgs.runCommand "dsh-plugin-runtime-deps" {
+          nativeBuildInputs = [pkgs.bash];
+        } ''
+          bash ${./tests}/dsh-plugin-runtime-deps.sh \
+            ${host.services.deepseek-harness.declarativePlugins.assets}
+          touch "$out"
+        '';
+    };
 
     nixosConfigurations.pussy = nixpkgs.lib.nixosSystem {
       inherit system;
