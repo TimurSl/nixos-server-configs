@@ -1,0 +1,73 @@
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -46 +46 @@
+-    "dsh": ">=0.1.1-rc.1"
++    "dsh": ">=0.1.0-rc.8"
+@@ -59 +59,2 @@
+-        "@deepseek-ai/dsh-client-runtime"
++        "@deepseek-ai/dsh-client-runtime",
++        "@deepseek-ai/dsh-client-ui-settings-plugins"
+diff --git a/cordis.patch.yml b/cordis.patch.yml
+--- a/cordis.patch.yml
++++ b/cordis.patch.yml
+@@ -3 +3 @@
+-# Registers the `jev` tool plus a Settings card (Settings → Plugins → Jev)
++# Registers the `jev` tool plus a Settings tab (Settings → Plugins → Jev)
+diff --git a/lib/index.js b/lib/index.js
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -515 +515,11 @@
+-  return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1'
++  const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
++  if (!loopback.has(address)) return false
++
++  // Nginx connects to DSH over loopback. Do not mistake a WireGuard client
++  // proxied by Nginx for a local browser; the configured proxy appends the
++  // original client address to X-Forwarded-For.
++  const forwardedFor = req?.headers?.['x-forwarded-for']
++  if (forwardedFor === undefined) return true
++  if (typeof forwardedFor !== 'string') return false
++  const hops = forwardedFor.split(',').map((hop) => hop.trim())
++  return hops.length > 0 && hops.every((hop) => loopback.has(hop))
+@@ -771,2 +781,2 @@
+-    if (typeof sctx.settings.installSection !== 'function') {
+-      sctx.logger?.warn?.('jev: this dsh-settings build has no installSection; Settings → Jev will not appear')
++    if (typeof sctx.settings.register !== 'function') {
++      sctx.logger?.warn?.('jev: this dsh-settings build has no register; settings are unavailable')
+@@ -775,6 +785,2 @@
+-    sctx.settings.installSection(ctx, NS, Config, config ?? {}, {
+-      setSource: (source) => {
+-        current = source
+-      },
+-      onChange: () => {},
+-    })
++    const scope = sctx.settings.register(NS, Config, { base: config ?? {} })
++    current = () => scope.get()
+diff --git a/lib/client.js b/lib/client.js
+--- a/lib/client.js
++++ b/lib/client.js
+@@ -4 +4 @@
+- * Registers one card in Settings → Plugins (`settings.plugin.item`) that lets
++ * Registers a standalone Jev tab in Settings → Plugins (`settings.plugins.tab`) that lets
+@@ -440,0 +441,8 @@
++    function JevTab() {
++      return h(
++        'ul',
++        { style: { listStyle: 'none', margin: 0, padding: 0 } },
++        h(JevCard, { key: 'jev' }),
++      )
++    }
++
+@@ -443 +451 @@
+-      ctx.slots.inject('settings.plugin.item', () =>
++      ctx.slots.inject('settings.plugins.tab', () =>
+@@ -446,2 +454 @@
+-            name: 'settings.plugin.item',
+-            key: NS,
++            name: 'settings.plugins.tab',
+@@ -449,0 +457 @@
++            label: 'Jev',
+@@ -452 +460 @@
+-          JevCard,
++          JevTab,

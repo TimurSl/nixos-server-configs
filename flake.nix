@@ -32,6 +32,14 @@
     hartmanns-youkai-girl-bot.url = "git+ssh://git@codeberg.org/melvi/hartmanns-youkai-girl-bot.git";
     satori-komeji-fraud-bot.url = "git+ssh://git@codeberg.org/melvi/satori-komeji-fraud-bot.git";
     awesome-nixos-dsh.url = "git+https://codeberg.org/melvi/awesome-nixos-dsh.git?ref=main";
+    dsh-kanban = {
+      url = "github:isolat-3k/dsh-kanban/d69f368e81289422a4d99c5da7ffb342e1f90a84";
+      flake = false;
+    };
+    dsh-jev-plugin = {
+      url = "github:RaulLazaro/dsh-jev-plugin/0c2dd315a7e4ba85cad638c041985941f088487c";
+      flake = false;
+    };
     larpotvorets.url = "git+https://codeberg.org/melvi/larpotvorets";
     dota-voice-bot.url = "git+https://codeberg.org/melvi/dotasoundpadbot";
   };
@@ -66,6 +74,8 @@
     hartmanns-youkai-girl-bot,
     satori-komeji-fraud-bot,
     awesome-nixos-dsh,
+    dsh-kanban,
+    dsh-jev-plugin,
     larpotvorets,
     dota-voice-bot,
     ...
@@ -74,6 +84,23 @@
     customLib = import ./lib/default.nix {lib = nixpkgs.lib;};
   in {
     formatter.${system} = nixpkgs.legacyPackages.${system}.alejandra;
+
+    checks.${system}.dsh-jev-compat = let
+      host = self.nixosConfigurations.pussy.config;
+      jev = builtins.head (
+        builtins.filter (plugin: nixpkgs.lib.hasPrefix "dsh-jev-plugin-" plugin.package.name) host.services.deepseek-harness.plugins
+      );
+      pkgs = nixpkgs.legacyPackages.${system};
+    in
+      pkgs.runCommand "dsh-jev-compat" {
+        nativeBuildInputs = [pkgs.bash pkgs.coreutils pkgs.nodejs_24];
+      } ''
+        bash ${./tests}/dsh-jev-compat.sh \
+          ${jev.package} \
+          ${host.services.deepseek-harness.package}/libexec/dsh/node_modules \
+          ${pkgs.nodejs_24}/bin/node
+        touch "$out"
+      '';
 
     nixosConfigurations.pussy = nixpkgs.lib.nixosSystem {
       inherit system;
@@ -129,7 +156,7 @@
         ./configuration.nix
       ];
       specialArgs = {
-        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions awesome-nixos-dsh;
+        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions awesome-nixos-dsh dsh-kanban dsh-jev-plugin;
         lib = nixpkgs.lib // {inherit (customLib) nginx sshKeys systemUser;};
       };
     };

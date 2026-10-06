@@ -5,12 +5,60 @@
 # the full, pinned legacy plugin catalogue and keeps its private WireGuard edge.
 {
   awesome-nixos-dsh,
+  config,
+  dsh-kanban,
+  dsh-jev-plugin,
+  lib,
   pkgs,
   ...
-}: {
+}: let
+  system = pkgs.stdenv.hostPlatform.system;
+  kanbanManifest = builtins.fromJSON (builtins.readFile "${dsh-kanban}/plugin/package.json");
+  kanbanSource =
+    pkgs.runCommand "dsh-kanban-source-${kanbanManifest.version}" {
+      nativeBuildInputs = [pkgs.jq];
+    } ''
+      mkdir -p "$out"
+      cp -a ${dsh-kanban}/plugin/{client.js,host.js,index.js,skill.js,package.json} "$out/"
+      ${pkgs.jq}/bin/jq '. + { dsh: ((.dsh // {}) + { bundle: { patch: "cordis.patch.yml" } }) }' \
+        "$out/package.json" > "$out/package.json.tmp"
+      mv "$out/package.json.tmp" "$out/package.json"
+      cat > "$out/cordis.patch.yml" <<'YAML'
+      - insert:
+          - id: kanban
+            name: dsh-kanban
+      YAML
+    '';
+  kanbanPlugin = awesome-nixos-dsh.lib.${system}.buildPlugin {
+    pname = "dsh-kanban";
+    version = kanbanManifest.version;
+    src = kanbanSource;
+    entrypoint = "index.js";
+    extraInstallFiles = ["host.js" "client.js" "skill.js"];
+  };
+  jevManifest = builtins.fromJSON (builtins.readFile "${dsh-jev-plugin}/package.json");
+  jevSource = pkgs.applyPatches {
+    name = "${jevManifest.name}-${jevManifest.version}-dsh-rc8";
+    src = dsh-jev-plugin;
+    patches = [../patches/dsh-jev-plugin-dsh-rc8.patch];
+  };
+  jevPlugin = awesome-nixos-dsh.lib.${system}.buildPlugin {
+    pname = jevManifest.name;
+    version = jevManifest.version;
+    src = jevSource;
+    entrypoint = "lib/index.js";
+    buildPeerLinks = ["@deepseek-ai/cordis" "@deepseek-ai/schemastery"];
+    extraInstallFiles = ["README.md" "LICENSE"];
+  };
+  seedJevKanban = pkgs.writeShellApplication {
+    name = "seed-jev-typesafe-kanban";
+    runtimeInputs = [pkgs.coreutils pkgs.jq];
+    text = builtins.readFile ../scripts/seed-jev-kanban.sh;
+  };
+in {
   services.deepseek-harness = {
     enable = true;
-    plugins = awesome-nixos-dsh.legacyPlugins.${pkgs.stdenv.hostPlatform.system}.all;
+    plugins = awesome-nixos-dsh.legacyPlugins.${system}.all ++ [kanbanPlugin jevPlugin];
 
     wireguardProxy = {
       enable = true;
@@ -22,7 +70,15 @@
     };
   };
 
-  # pnpm resolves git-hosted plugin dependencies by spawning the external
-  # git executable. Extend, rather than replace, the module-provided PATH.
+  # Seed a project board in the same workspace selected by the service's
+  # sandbox policy. mkAfter guarantees profile setup runs first; this hook only
+  # creates the Jev board when it is absent and preserves all existing cards.
+  systemd.services.deepseek-harness.preStart = lib.mkAfter ''
+    DSH_KANBAN_WORKSPACE_ROOT=${lib.escapeShellArg config.services.deepseek-harness.workspaceDir} \
+      ${seedJevKanban}/bin/seed-jev-typesafe-kanban
+  '';
+
+  # pnpm resolves git-hosted legacy plugins by spawning external git.
+  # Extend, rather than replace, the module-provided PATH.
   systemd.services.deepseek-harness.path = [pkgs.git pkgs.gh];
 }

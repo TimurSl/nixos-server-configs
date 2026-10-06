@@ -42,11 +42,11 @@
     ./lavis.nix
     ./koishi.nix
     ./satori.nix
-    #    ./dsh.nix
+    ./dsh.nix
     ./larpotvorets.nix
     ./pufferpanel.nix
     ./dotasoundpadbot.nix
     ./open-dub.nix
-	./valoren.nix
+    ./valoren.nix
   ];
 }
