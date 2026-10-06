@@ -13,6 +13,20 @@
   ...
 }: let
   system = pkgs.stdenv.hostPlatform.system;
+  upstreamDsh = awesome-nixos-dsh.inputs.dsh-flakes.packages.${system}.default;
+  privateDsh =
+    pkgs.runCommand "deepseek-harness-private-wg-${upstreamDsh.version}" {
+      nativeBuildInputs = [pkgs.python3 pkgs.nodejs_24];
+      passthru.version = upstreamDsh.version;
+    } ''
+        mkdir -p "$out"
+        cp -a --no-preserve=ownership ${upstreamDsh}/. "$out/"
+      chmod -R u+w "$out"
+        python ${../scripts/dsh-vpn-local.py} "$out" ${upstreamDsh}
+        python ${../scripts/dsh-vpn-local.py} "$out" ${upstreamDsh}
+        node ${../tests/dsh-vpn-local.mjs} "$out"
+        "$out/bin/dsh" --version
+    '';
   legacyPlugins = awesome-nixos-dsh.legacyPlugins.${system}.all;
   legacyPluginPackage = entry:
     if lib.isAttrs entry && entry ? package
@@ -91,6 +105,7 @@ in {
   services.deepseek-harness = {
     enable = true;
     plugins = legacyPluginsFixed ++ [kanbanPlugin jevPlugin];
+    declarativePlugins.dshPackage = privateDsh;
 
     wireguardProxy = {
       enable = true;
@@ -98,9 +113,33 @@ in {
       listenAddress = "10.77.0.1";
       port = 3080;
       authority = "10.77.0.1:3080";
-      allowedSourceCidrs = ["10.77.0.0/24"];
+      allowedSourceCidrs = ["10.77.0.1/32" "10.77.0.3/32"];
     };
   };
+
+  # This edge grants local privileges: validate the client, not its supplied
+  # forwarding chain, and keep the original same-origin authority intact.
+  services.nginx.appendHttpConfig = lib.mkAfter ''
+    map $http_origin $dsh_private_origin_allowed {
+      default 0;
+      "" 1;
+      "http://10.77.0.1:3080" 1;
+    }
+  '';
+  services.nginx.virtualHosts."10.77.0.1".locations."/".extraConfig = lib.mkForce ''
+    allow 10.77.0.1;
+    allow 10.77.0.3;
+    deny all;
+    if ($http_host != "10.77.0.1:3080") { return 421; }
+    if ($dsh_private_origin_allowed = 0) { return 403; }
+    if ($http_sec_fetch_site = "cross-site") { return 403; }
+    proxy_set_header Host 10.77.0.1:3080;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Host 10.77.0.1:3080;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_buffering off;
+  '';
 
   # Seed a project board in the same workspace selected by the service's
   # sandbox policy. mkAfter guarantees profile setup runs first; this hook only

@@ -22,14 +22,14 @@ diff --git a/lib/index.js b/lib/index.js
 +  const loopback = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 +  if (!loopback.has(address)) return false
 +
-+  // Nginx connects to DSH over loopback. Do not mistake a WireGuard client
-+  // proxied by Nginx for a local browser; the configured proxy appends the
-+  // original client address to X-Forwarded-For.
++  // The private WG edge overwrites forwarding headers and admits only these
++  // two addresses. Keep the socket loopback-only and reject every other hop.
++  const localPeers = new Set([...loopback, '10.77.0.1', '10.77.0.3'])
 +  const forwardedFor = req?.headers?.['x-forwarded-for']
 +  if (forwardedFor === undefined) return true
 +  if (typeof forwardedFor !== 'string') return false
 +  const hops = forwardedFor.split(',').map((hop) => hop.trim())
-+  return hops.length > 0 && hops.every((hop) => loopback.has(hop))
++  return hops.length > 0 && hops.every((hop) => localPeers.has(hop))
 @@ -771,2 +781,2 @@
 -    if (typeof sctx.settings.installSection !== 'function') {
 -      sctx.logger?.warn?.('jev: this dsh-settings build has no installSection; Settings → Jev will not appear')

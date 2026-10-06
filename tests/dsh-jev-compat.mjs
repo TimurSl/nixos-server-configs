@@ -97,7 +97,14 @@ test('the host registers Jev settings with DSH and reads live settings', async (
   assert.match(result.value.endpointError, /custom provider needs a base URL/)
 })
 
-test('the loopback bridge rejects WireGuard clients forwarded by Nginx', () => {
+test('the private bridge accepts only explicit VPN peers behind a loopback proxy', () => {
+  for (const peer of ['10.77.0.1', '10.77.0.3']) {
+    assert.equal(isLoopbackRequest({ socket: { remoteAddress: '127.0.0.1' }, headers: { 'x-forwarded-for': peer } }), true)
+    assert.equal(isLoopbackRequest({ socket: { remoteAddress: peer }, headers: {} }), false)
+  }
+  for (const forwarded of ['10.77.0.4', '10.77.0.3, 203.0.113.1', '', '10.77.0.30']) {
+    assert.equal(isLoopbackRequest({ socket: { remoteAddress: '127.0.0.1' }, headers: { 'x-forwarded-for': forwarded } }), false)
+  }
   assert.equal(
     isLoopbackRequest({
       socket: { remoteAddress: '127.0.0.1' },
