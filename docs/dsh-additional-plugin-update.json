@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "auditedAtUtc": "2026-10-06T14:01:41Z",
+  "scope": "additional-plugin-source audit only; no consumer flake/service/test edits, commits, pushes or live activation",
+  "runtime": {
+    "source": "/var/lib/hermes/.hermes/cache/scratch/dsh-upstream-update",
+    "revision": "5badb15009ae1756c3afe0ae0cef1faafc290ccc",
+    "version": "0.2.1-alpha.1",
+    "builtRuntimeAvailableAtAudit": false,
+    "schemaSourceBundledAndExercised": true,
+    "cordisVersion": "4.0.5-alpha.1",
+    "schemasteryVersion": "3.18.5-alpha.1"
+  },
+  "plugins": [
+    {
+      "input": "dsh-kanban",
+      "repository": "https://github.com/isolat-3k/dsh-kanban.git",
+      "defaultBranch": "main",
+      "upstreamVersion": "1.0.0",
+      "locked": {
+        "lastModified": 1786855061,
+        "narHash": "sha256-TLKgbwHsko3dN+eBGcICOsDv5e3QpqmyKk2McKyLmdo=",
+        "owner": "isolat-3k",
+        "repo": "dsh-kanban",
+        "rev": "d69f368e81289422a4d99c5da7ffb342e1f90a84",
+        "type": "github"
+      },
+      "verifiedHead": "d69f368e81289422a4d99c5da7ffb342e1f90a84",
+      "verifiedNarHash": "sha256-TLKgbwHsko3dN+eBGcICOsDv5e3QpqmyKk2McKyLmdo=",
+      "headMatchesConsumerLock": true,
+      "storeSource": "/nix/store/7p3khqf67c4bc7pnd9m7clgpfdy1vf3s-source",
+      "sourcePackageSubdirectory": "plugin",
+      "main": "./host.js",
+      "exports": {
+        ".": "./host.js",
+        "./client": "./client.js",
+        "./package.json": "./package.json"
+      },
+      "newPatch": "patches/new-dsh-kanban-dsh-021-alpha1.patch",
+      "patchSha256": "51b44f511b5b89fe8eda6a6d5c11eef9dd4a7d116fba0cd897a9d5b452eb33a9",
+      "patchAppliesToPristineHead": true,
+      "recommendedStatus": "retain-source-pin-and-apply-new-compatibility-patch",
+      "requirements": [
+        "real AbortController signal for subagent cancellation",
+        "settings.describe and settings/document-updated for locale preference",
+        "client inject includes slots",
+        "retain all five plugin entrypoint/assets files and generated bundle patch"
+      ],
+      "builtPackageVerified": false,
+      "liveBrowserVerified": false
+    },
+    {
+      "input": "dsh-jev-plugin",
+      "repository": "https://github.com/RaulLazaro/dsh-jev-plugin.git",
+      "defaultBranch": "master",
+      "upstreamVersion": "0.2.1",
+      "locked": {
+        "lastModified": 1791146718,
+        "narHash": "sha256-vfO8LGvxKwH/68QLCnethBKXRitDBTOI7AiqKxJ59qI=",
+        "owner": "RaulLazaro",
+        "repo": "dsh-jev-plugin",
+        "rev": "0c2dd315a7e4ba85cad638c041985941f088487c",
+        "type": "github"
+      },
+      "verifiedHead": "0c2dd315a7e4ba85cad638c041985941f088487c",
+      "verifiedNarHash": "sha256-vfO8LGvxKwH/68QLCnethBKXRitDBTOI7AiqKxJ59qI=",
+      "headMatchesConsumerLock": true,
+      "storeSource": "/nix/store/v4nb9fqx0bjda8r1744l6780v85ylgm9-source",
+      "sourcePackageSubdirectory": ".",
+      "main": "lib/index.js",
+      "exports": {
+        ".": "./lib/index.js",
+        "./client": "./lib/client.js",
+        "./package.json": "./package.json"
+      },
+      "newPatch": "patches/new-dsh-jev-plugin-dsh-021-alpha1.patch",
+      "patchSha256": "2154d04560e152a0a1b33dbf3a8a91c56168fbe5fc739b5875216bd5a131cf8f",
+      "patchAppliesToPristineHead": true,
+      "recommendedStatus": "retain-source-pin-and-apply-new-compatibility-patch",
+      "requirements": [
+        "replace rc8 patch; do not stack patches",
+        "volatile Config fields, per-call get snapshots, settings.configure(auto=false, owner fiber)",
+        "fixed profile entry id jev for revisioned settings.mutate",
+        "settings.plugins.tab and explicit ui-settings-plugins client dependency",
+        "loopback socket plus exact single sanitized XFF peer, hostile Origin rejection",
+        "retain credentials reference store/env names and ledger paths",
+        "include explicit current prerelease peers and dsh engine range"
+      ],
+      "builtPackageVerified": false,
+      "liveBrowserVerified": false
+    }
+  ],
+  "security": {
+    "edgeAuthority": "10.77.0.1:3080",
+    "allowedAdministrativePeers": [
+      "10.77.0.1",
+      "10.77.0.3"
+    ],
+    "applicationBindMustRemain": "127.0.0.1",
+    "forwardedForMustBeOverwritten": "$remote_addr",
+    "originAllowlist": [
+      "",
+      "http://10.77.0.1:3080"
+    ],
+    "denyCrossSiteFetch": true,
+    "noSecretStoreMigrationOrCredentialValuesRead": true,
+    "jeVForwardingChainsRejected": true
+  },
+  "verification": {
+    "sourceAndManifestAudit": true,
+    "freshRemoteHeadsQueried": true,
+    "nixFlakePrefetchMatchesLock": true,
+    "pristineGitApplyChecksPassed": 2,
+    "javascriptSyntaxChecksPassed": 4,
+    "sourceCompatibilityTests": {
+      "passed": 8,
+      "failed": 0,
+      "testFiles": [
+        "/var/lib/hermes/.hermes/cache/scratch/dsh-additional-audit/compat.mjs",
+        "/var/lib/hermes/.hermes/cache/scratch/dsh-additional-audit/kanban-compat.mjs"
+      ],
+      "hostServices": "test doubles matching inspected current contracts; not a running Cordis composition",
+      "schema": "real latest schemastery bundled with real latest cosmokit via esbuild",
+      "browser": "VM registration only; not rendered production browser"
+    },
+    "upstreamJevTests": {
+      "passed": 51,
+      "failed": 0,
+      "cwd": "/var/lib/hermes/.hermes/cache/scratch/dsh-additional-audit/jev",
+      "schema": "real latest schemastery/cosmokit",
+      "providerNetwork": "mock fetch; no live provider calls"
+    },
+    "semverChecks": {
+      "originalDshAndTwoPeersAcceptedCurrentPrereleases": false,
+      "patchedDshAndTwoPeersAcceptedCurrentPrereleases": true
+    }
+  },
+  "remainingGates": [
+    "parent must package both plugins against new built DSH runtime, replacing old Jev patch",
+    "rewrite rc8 compatibility fixture to real current Config/fiber/volatile contracts; remove chain-acceptance expectation",
+    "build real plugin compatibility checks and declarative profile assets",
+    "verify settings persistence/migration, credentials set/unset, browser mounting/rendering and subagent lifecycle on actual runtime",
+    "verify effective generated Nginx/systemd policy and WG HTTP/WebSocket negative matrix before any separate authorized activation"
+  ],
+  "commands": [
+    "nix shell nixpkgs#git -c git ls-remote --symref https://github.com/isolat-3k/dsh-kanban.git HEAD",
+    "nix shell nixpkgs#git -c git ls-remote --symref https://github.com/RaulLazaro/dsh-jev-plugin.git HEAD",
+    "nix flake prefetch github:isolat-3k/dsh-kanban/d69f368e81289422a4d99c5da7ffb342e1f90a84 --json",
+    "nix flake prefetch github:RaulLazaro/dsh-jev-plugin/0c2dd315a7e4ba85cad638c041985941f088487c --json",
+    "nix shell nixpkgs#esbuild -c esbuild /var/lib/hermes/.hermes/cache/scratch/dsh-upstream-update/vendor/schemastery/src/index.ts --bundle --platform=node --format=esm --alias:@deepseek-ai/cosmokit=/var/lib/hermes/.hermes/cache/scratch/dsh-upstream-update/vendor/cosmokit/src/index.ts --outfile=/var/lib/hermes/.hermes/cache/scratch/dsh-additional-audit/jev/node_modules/@deepseek-ai/schemastery/index.js",
+    "nix shell nixpkgs#nodejs_24 -c node --test /var/lib/hermes/.hermes/cache/scratch/dsh-additional-audit/compat.mjs /var/lib/hermes/.hermes/cache/scratch/dsh-additional-audit/kanban-compat.mjs",
+    "cd /var/lib/hermes/.hermes/cache/scratch/dsh-additional-audit/jev && nix shell nixpkgs#nodejs_24 -c node --test",
+    "nix shell nixpkgs#git -c git -C /var/lib/hermes/.hermes/cache/scratch/dsh-additional-audit/jev-clean apply --check /var/lib/hermes/workspace/nixos-server-configs/patches/new-dsh-jev-plugin-dsh-021-alpha1.patch",
+    "nix shell nixpkgs#git -c git -C /var/lib/hermes/.hermes/cache/scratch/dsh-additional-audit/kanban-clean apply --check /var/lib/hermes/workspace/nixos-server-configs/patches/new-dsh-kanban-dsh-021-alpha1.patch"
+  ]
+}

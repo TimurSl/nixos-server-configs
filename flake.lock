@@ -72,11 +72,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1788038238,
-        "narHash": "sha256-gvT+wZgQyprW7Qet5G4XVCKGx6e7yGqx02P6h+/fJfI=",
+        "lastModified": 1791387618,
+        "narHash": "sha256-uFS4oTaZeEe0ozhyzWj6/I8twwANS1rKRo6dtTfGY3w=",
         "ref": "main",
-        "rev": "709a799977f7fd80fa45fd8680024a480d6c7860",
-        "revCount": 14,
+        "rev": "70287e283af046f837b3d1e54dbf43b441e167ec",
+        "revCount": 15,
         "type": "git",
         "url": "https://codeberg.org/melvi/awesome-nixos-dsh.git"
       },
@@ -177,11 +177,11 @@
     "deepseekHarness": {
       "flake": false,
       "locked": {
-        "lastModified": 1787152310,
-        "narHash": "sha256-FzToX43k6upXkwTxTYXHRK5IdatxibxeZgZBpuDE7S4=",
+        "lastModified": 1790999293,
+        "narHash": "sha256-/mScgSeh7/1HdIeWGAnxkzlXTjZsxscpnWkwnhR8hsU=",
         "owner": "deepseek-ai",
         "repo": "deepseek-harness",
-        "rev": "141eb6fef83422698aef7a981029e843e8161534",
+        "rev": "5badb15009ae1756c3afe0ae0cef1faafc290ccc",
         "type": "github"
       },
       "original": {
@@ -215,16 +215,16 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1787252764,
-        "narHash": "sha256-njBhrNUYHNRmH4apsTlQDkxZPjzsYGpPzuULCWMwBYI=",
+        "lastModified": 1791386929,
+        "narHash": "sha256-4RZi3PQJ6cZ4T3gUERqwl6JlpKHH4JvnrcNGP+FkmMo=",
         "ref": "refs/heads/main",
-        "rev": "c85465c57714a7f4d2ba09604ceb562e855c4480",
-        "revCount": 5,
+        "rev": "4f9232e11017af78a22604843bcf0c084fb1796b",
+        "revCount": 6,
         "type": "git",
         "url": "https://codeberg.org/melvi/dsh-flakes.git"
       },
       "original": {
-        "rev": "c85465c57714a7f4d2ba09604ceb562e855c4480",
+        "rev": "4f9232e11017af78a22604843bcf0c084fb1796b",
         "type": "git",
         "url": "https://codeberg.org/melvi/dsh-flakes.git"
       }

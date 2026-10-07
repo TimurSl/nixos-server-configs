@@ -1,0 +1,97 @@
+diff --git a/plugin/client.js b/plugin/client.js
+index eb83765..9b69a0e 100644
+--- a/plugin/client.js
++++ b/plugin/client.js
+@@ -1215,7 +1215,7 @@ window.__ModuleLoader__.load({
+       })
+     }
+ 
+-    exports.inject = ['timer']
++    exports.inject = ['timer', 'slots']
+     exports.apply = apply
+     return module.exports
+   },
+diff --git a/plugin/host.js b/plugin/host.js
+index eb74fda..aa68c7d 100644
+--- a/plugin/host.js
++++ b/plugin/host.js
+@@ -8,7 +8,7 @@
+ import { KANBAN_SKILLS } from './skill.js'
+ import { createHash } from 'node:crypto'
+ 
+-export const inject = ['fs', 'timer', 'llm', 'webServer', 'tools', 'subagents', 'agents', 'sandboxPolicy', 'skills']
++export const inject = ['fs', 'timer', 'llm', 'webServer', 'tools', 'subagents', 'agents', 'sandboxPolicy', 'skills', 'settings']
+ 
+ export function apply(ctx) {
+   const sandboxPolicy = ctx.get('sandboxPolicy')
+@@ -484,34 +484,11 @@ export function apply(ctx) {
+   }
+ 
+   function makeSignal() {
+-    const listeners = new Set()
+-    const signal = {
+-      aborted: false,
+-      reason: undefined,
+-      addEventListener(type, callback) {
+-        if (type !== 'abort' || typeof callback !== 'function') return
+-        if (signal.aborted) {
+-          try { callback() } catch (err) {}
+-          return
+-        }
+-        listeners.add(callback)
+-      },
+-      removeEventListener(type, callback) {
+-        if (type !== 'abort') return
+-        listeners.delete(callback)
+-      },
+-      dispatchEvent() { return true },
+-    }
+-    signal._abort = (reason) => {
+-      if (signal.aborted) return
+-      signal.aborted = true
+-      signal.reason = reason
+-      for (const callback of Array.from(listeners)) {
+-        listeners.delete(callback)
+-        try { callback() } catch (err) {}
+-      }
+-    }
+-    return signal
++    // Current providers compose/check genuine AbortSignals. Preserve local
++    // cancellation entrypoints without supplying a duck-typed signal.
++    const controller = new AbortController()
++    controller.signal._abort = (reason) => controller.abort(reason)
++    return controller.signal
+   }
+ 
+   async function storeTarget() {
+@@ -1899,20 +1876,17 @@ export function apply(ctx) {
+     if (!isLang(prefLang)) applyLang(pickLang())
+   }
+ 
+-  // 初始语言：读平台设置 locale.preference（设置页 Language 行）；随后监听设置变化
++  // DSH 0.2 exposes live Config forms, not the removed settings.get API.
+   const settings = ctx.get('settings')
+-  if (settings && typeof settings.get === 'function') {
+-    try {
+-      const loc = settings.get('locale')
+-      if (loc && isLang(loc.preference)) prefLang = loc.preference
+-    } catch (err) {}
+-    disposers.push(ctx.on('settings/updated', (ns, next) => {
+-      if (String(ns) !== 'locale') return
+-      const p = (next && isLang(next.preference)) ? next.preference : null
+-      if (p !== prefLang) {
+-        prefLang = p
+-        applyLang(pickLang())
+-      }
++  if (settings && typeof settings.describe === 'function') {
++    const readPreference = () => {
++      const loc = settings.describe({ redactSecrets: true }).find(row => String(row.ns) === 'locale')?.value
++      const p = loc && isLang(loc.preference) ? loc.preference : null
++      if (p !== prefLang) { prefLang = p; applyLang(pickLang()) }
++    }
++    try { readPreference() } catch (err) {}
++    disposers.push(ctx.on('settings/document-updated', (ns) => {
++      if (String(ns) === 'locale') readPreference()
+     }))
+   }
+   // 首次注册（applyLang 只在语言变化时才重建注册，这里保证启动时必有注册）

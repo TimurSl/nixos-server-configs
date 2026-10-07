@@ -91,7 +91,30 @@
       jev = builtins.head (
         builtins.filter (plugin: nixpkgs.lib.hasPrefix "dsh-jev-plugin-" plugin.package.name) host.services.deepseek-harness.plugins
       );
+      subscriptions = builtins.head (
+        builtins.filter (plugin: nixpkgs.lib.hasPrefix "dsh-plugin-subscriptions-" plugin.package.name) host.services.deepseek-harness.plugins
+      );
+      kanban = builtins.head (
+        builtins.filter (plugin: nixpkgs.lib.hasPrefix "dsh-kanban-" plugin.package.name) host.services.deepseek-harness.plugins
+      );
     in {
+      dsh-kanban-compat =
+        pkgs.runCommand "dsh-kanban-compat" {
+          nativeBuildInputs = [pkgs.nodejs_24];
+        } ''
+          node ${./tests/dsh-kanban-compat.mjs} ${kanban.package}
+          touch "$out"
+        '';
+
+      dsh-subscriptions-compat =
+        pkgs.runCommand "dsh-subscriptions-compat" {
+          nativeBuildInputs = [pkgs.nodejs_24];
+        } ''
+          node ${./tests/dsh-subscriptions-compat.mjs} \
+            ${subscriptions.package} ${host.services.deepseek-harness.package}
+          touch "$out"
+        '';
+
       dsh-jev-compat =
         pkgs.runCommand "dsh-jev-compat" {
           nativeBuildInputs = [pkgs.bash pkgs.coreutils pkgs.nodejs_24];

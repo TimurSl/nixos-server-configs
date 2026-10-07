@@ -27,7 +27,12 @@
         node ${../tests/dsh-vpn-local.mjs} "$out"
         "$out/bin/dsh" --version
     '';
-  legacyPlugins = awesome-nixos-dsh.legacyPlugins.${system}.all;
+  updatedPlugins = import ./dsh-updated-plugins.nix {
+    inherit pkgs;
+    dshRuntime = upstreamDsh;
+    dshLib = awesome-nixos-dsh.lib.${system};
+  };
+  legacyPlugins = updatedPlugins.all;
   legacyPluginPackage = entry:
     if lib.isAttrs entry && entry ? package
     then entry.package
@@ -60,12 +65,17 @@
     )
     legacyPlugins;
   kanbanManifest = builtins.fromJSON (builtins.readFile "${dsh-kanban}/plugin/package.json");
+  kanbanPatched = pkgs.applyPatches {
+    name = "dsh-kanban-${kanbanManifest.version}-dsh-021-alpha1";
+    src = dsh-kanban;
+    patches = [../patches/new-dsh-kanban-dsh-021-alpha1.patch];
+  };
   kanbanSource =
     pkgs.runCommand "dsh-kanban-source-${kanbanManifest.version}" {
       nativeBuildInputs = [pkgs.jq];
     } ''
       mkdir -p "$out"
-      cp -a ${dsh-kanban}/plugin/{client.js,host.js,index.js,skill.js,package.json} "$out/"
+      cp -a ${kanbanPatched}/plugin/{client.js,host.js,index.js,skill.js,package.json} "$out/"
       ${pkgs.jq}/bin/jq '. + { dsh: ((.dsh // {}) + { bundle: { patch: "cordis.patch.yml" } }) }' \
         "$out/package.json" > "$out/package.json.tmp"
       mv "$out/package.json.tmp" "$out/package.json"
@@ -84,9 +94,9 @@
   };
   jevManifest = builtins.fromJSON (builtins.readFile "${dsh-jev-plugin}/package.json");
   jevSource = pkgs.applyPatches {
-    name = "${jevManifest.name}-${jevManifest.version}-dsh-rc8";
+    name = "${jevManifest.name}-${jevManifest.version}-dsh-021-alpha1";
     src = dsh-jev-plugin;
-    patches = [../patches/dsh-jev-plugin-dsh-rc8.patch];
+    patches = [../patches/new-dsh-jev-plugin-dsh-021-alpha1.patch];
   };
   jevPlugin = awesome-nixos-dsh.lib.${system}.buildPlugin {
     pname = jevManifest.name;
