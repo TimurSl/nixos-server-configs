@@ -89,6 +89,7 @@
           mkdir -p "$out"
           cp -a --no-preserve=mode,ownership ./. "$out/"
           rm -rf "$out/.git" "$out/.npm-cache" "$out/.github"
+          node ${../scripts/dsh-plugin-manifest.mjs} "$out"
           test -f "$out/${entrypoint}"
           patch="$(jq -er '.dsh.bundle.patch' "$out/package.json")"
           test -f "$out/$patch"
@@ -169,9 +170,11 @@
     entrypoint = "engines/remote-hosts-ui.mjs";
   };
 
-  modelTier = pkgs.runCommand "dsh-model-tier-0.1.0" {} ''
+  modelTier = pkgs.runCommand "dsh-model-tier-0.1.0" {nativeBuildInputs = [pkgs.nodejs_24];} ''
     mkdir -p "$out"
     cp -a ${science}/packages/dsh-model-tier/. "$out/"
+    chmod -R u+w "$out"
+    node ${../scripts/dsh-plugin-manifest.mjs} "$out"
     test -f "$out/package.json"
   '';
 

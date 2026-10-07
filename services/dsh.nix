@@ -97,14 +97,21 @@
     src = dsh-jev-plugin;
     patches = [../patches/new-dsh-jev-plugin-dsh-021-alpha1.patch];
   };
-  jevPlugin = awesome-nixos-dsh.lib.${system}.buildPlugin {
-    pname = jevManifest.name;
-    version = jevManifest.version;
-    src = jevSource;
-    entrypoint = "lib/index.js";
-    buildPeerLinks = ["@deepseek-ai/cordis" "@deepseek-ai/schemastery"];
-    extraInstallFiles = ["README.md" "LICENSE"];
-  };
+  jevPlugin =
+    (awesome-nixos-dsh.lib.${system}.buildPlugin {
+      pname = jevManifest.name;
+      version = jevManifest.version;
+      src = jevSource;
+      entrypoint = "lib/index.js";
+      buildPeerLinks = ["@deepseek-ai/cordis" "@deepseek-ai/schemastery"];
+      extraInstallFiles = ["README.md" "LICENSE"];
+    }).overrideAttrs (old: {
+      postInstall =
+        (old.postInstall or "")
+        + ''
+          node ${../scripts/dsh-plugin-manifest.mjs} "$out"
+        '';
+    });
   seedJevKanban = pkgs.writeShellApplication {
     name = "seed-jev-typesafe-kanban";
     runtimeInputs = [pkgs.coreutils pkgs.jq];
