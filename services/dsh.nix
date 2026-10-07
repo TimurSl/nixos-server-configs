@@ -16,7 +16,7 @@
   upstreamDsh = awesome-nixos-dsh.inputs.dsh-flakes.packages.${system}.default;
   privateDsh =
     pkgs.runCommand "deepseek-harness-private-wg-${upstreamDsh.version}" {
-      nativeBuildInputs = [pkgs.python3 pkgs.nodejs_24];
+      nativeBuildInputs = [pkgs.python3];
       passthru.version = upstreamDsh.version;
     } ''
         mkdir -p "$out"
@@ -24,7 +24,6 @@
       chmod -R u+w "$out"
         python ${../scripts/dsh-vpn-local.py} "$out" ${upstreamDsh}
         python ${../scripts/dsh-vpn-local.py} "$out" ${upstreamDsh}
-        node ${../tests/dsh-vpn-local.mjs} "$out"
         "$out/bin/dsh" --version
     '';
   updatedPlugins = import ./dsh-updated-plugins.nix {

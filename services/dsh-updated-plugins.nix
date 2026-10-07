@@ -1,5 +1,4 @@
 # Updated full legacy catalogue; immutable sources, no startup downloads.
-# Audit evidence: ../docs/dsh-plugin-update-inventory.{md,json}.
 # Wired by services/dsh.nix against the locked DSH runtime.
 {
   pkgs,
