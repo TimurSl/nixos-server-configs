@@ -8,6 +8,18 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Downstream support is restricted to the pinned catalogue and exact runtime.
+// Do not turn a tested prerelease into a promise about future DSH releases.
+const runtimePeerVersion = '0.2.1-alpha.1';
+const runtimePeerMigrations = new Map([
+  ['dsh-plugin-subscriptions', '0.9.7'],
+  ['dsh-proof', '0.1.0'],
+  ['dsh-token-billing', '0.8.1'],
+  ['@minybear/dsh-pet', '0.4.0'],
+  ['dsh-workspace-sync', '0.1.0'],
+  ['dsh-git-workspace-plugin', '0.1.0'],
+  ['dsh-llm-verifier', '0.1.0'],
+]);
 const retiredRuntime = '@deepseek-ai/dsh-client-runtime';
 const sessionController = '@deepseek-ai/dsh-api-session-controller';
 const remotes = '@deepseek-ai/dsh-api-remotes';
@@ -88,6 +100,19 @@ export function adaptManifest(root) {
     manifest.devDependencies ??= {};
     manifest.devDependencies['pinyin-pro'] ??= manifest.dependencies['pinyin-pro'];
     delete manifest.dependencies['pinyin-pro'];
+  }
+
+  if (runtimePeerMigrations.has(manifest.name)) {
+    assert.equal(manifest.version, runtimePeerMigrations.get(manifest.name),
+      `unreviewed runtime peer migration: ${manifest.name}@${manifest.version}`);
+    for (const [dependency, requirement] of Object.entries(manifest.peerDependencies ?? {})) {
+      if (dependency !== '@deepseek-ai/dsh' && !dependency.startsWith('@deepseek-ai/dsh-')) continue;
+      assert.equal(typeof requirement, 'string', `invalid DSH peer: ${dependency}`);
+      const alternatives = requirement.split('||').map(value => value.trim());
+      if (!alternatives.includes(runtimePeerVersion)) {
+        manifest.peerDependencies[dependency] = `${requirement} || ${runtimePeerVersion}`;
+      }
+    }
   }
 
   // The assembly validator recognizes optionalDependencies but not npm's

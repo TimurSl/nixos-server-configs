@@ -89,6 +89,8 @@
           mkdir -p "$out"
           cp -a --no-preserve=mode,ownership ./. "$out/"
           rm -rf "$out/.git" "$out/.npm-cache" "$out/.github"
+          node ${../scripts/dsh-plugin-import-adapter.mjs} "$out"
+          node ${../scripts/dsh-blocked-plugin-adapter.mjs} "$out"
           node ${../scripts/dsh-plugin-manifest.mjs} "$out"
           test -f "$out/${entrypoint}"
           patch="$(jq -er '.dsh.bundle.patch' "$out/package.json")"
