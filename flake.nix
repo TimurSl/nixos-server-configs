@@ -135,6 +135,15 @@
                 };
               });
             })
+			
+            (final: prev: {
+                steamcmd = prev.steamcmd.overrideAttrs (_: {
+                  src = prev.fetchurl {
+                    url = "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz";
+                    hash = "sha256-zr8ARr/QjPRdprwJSuR6o56/QVXl7eQTc7V5uPEHHnw=";
+                  };
+                });
+              })
           ];
         })
 
