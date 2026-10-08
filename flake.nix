@@ -42,6 +42,7 @@
     };
     larpotvorets.url = "git+https://codeberg.org/melvi/larpotvorets";
     dota-voice-bot.url = "git+https://codeberg.org/melvi/dotasoundpadbot";
+    opendub-online.url = "git+https://codeberg.org/melvi/opendub-online.git";
   };
 
   outputs = {
@@ -77,6 +78,7 @@
     dsh-jev-plugin,
     larpotvorets,
     dota-voice-bot,
+    opendub-online,
     ...
   }: let
     system = "x86_64-linux";
@@ -115,6 +117,7 @@
         awesome-nixos-dsh.nixosModules.default
         larpotvorets.nixosModules.default
         dota-voice-bot.nixosModules.default
+        opendub-online.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [

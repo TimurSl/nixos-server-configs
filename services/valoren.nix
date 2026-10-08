@@ -1,4 +1,3 @@
-{lib,...}:
-{
-	services.nginx.virtualHosts."game.zenisoft.net.ua" = lib.nginx.mkProxy 14005 "";
+{lib, ...}: {
+  services.nginx.virtualHosts."game.zenisoft.net.ua" = lib.nginx.mkProxy 14005 "";
 }
