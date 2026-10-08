@@ -10,8 +10,7 @@
     wireGuardAdminCidrs = ["10.77.0.0/24"];
   };
 
-  services.patchouli-deployment = {
-    enable = true;
+  services.patchouli = {
     instances.opendub = {
       flakePath = "/var/nixos-config";
       flakeRef = "/var/nixos-config#pussy";
