@@ -1317,11 +1317,11 @@
         "nixpkgs": "nixpkgs_23"
       },
       "locked": {
-        "lastModified": 1791481319,
-        "narHash": "sha256-gUP4ZNRYTba5zfDjkVjNwo0i9gP7GQQH6P4vZWg2dxo=",
+        "lastModified": 1791485377,
+        "narHash": "sha256-F5aG/tW1xDfTXDzr8WmPIakaMQ7zZ+hU7EbURyblNNs=",
         "ref": "refs/heads/master",
-        "rev": "2c66893e82ee6a828c63eadc16cd4a2b027fd0b2",
-        "revCount": 11,
+        "rev": "6327427503239dee175880638d386de53163ee27",
+        "revCount": 16,
         "type": "git",
         "url": "https://codeberg.org/melvi/opendub-online.git"
       },
