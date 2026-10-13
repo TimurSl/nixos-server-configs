@@ -42,7 +42,7 @@
     ./lavis.nix
     ./koishi.nix
     ./satori.nix
-    ./dsh.nix
+    ./ai-suite.nix
     ./larpotvorets.nix
     ./pufferpanel.nix
     ./dotasoundpadbot.nix

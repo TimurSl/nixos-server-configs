@@ -1,0 +1,5 @@
+{...}: {
+  services.aiSuite = {
+    enable = true;
+  };
+}

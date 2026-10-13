@@ -45,7 +45,7 @@ in {
   ];
 
   networking.firewall.extraInputRules = ''
-    iifname "wg0" ip saddr 10.77.0.0/24 tcp dport { 3080, 9119 } accept
+    iifname "wg0" ip saddr 10.77.0.0/24 tcp dport { 38429, 9119 } accept
     tcp dport 25565 ct state new log prefix "MC_CONNECT: " level info
     tcp dport 25565 ip saddr { ${lib.concatStringsSep ", " blockedMinecraftIPs} } reject with tcp reset
     ip saddr 164.68.104.150 drop

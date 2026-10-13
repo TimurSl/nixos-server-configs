@@ -31,15 +31,7 @@
     lavis-extensions.url = "github:TimurSl/lavis-extensions";
     hartmanns-youkai-girl-bot.url = "git+ssh://git@codeberg.org/melvi/hartmanns-youkai-girl-bot.git";
     satori-komeji-fraud-bot.url = "git+ssh://git@codeberg.org/melvi/satori-komeji-fraud-bot.git";
-    awesome-nixos-dsh.url = "git+https://codeberg.org/melvi/awesome-nixos-dsh.git?ref=main";
-    dsh-kanban = {
-      url = "github:isolat-3k/dsh-kanban/d69f368e81289422a4d99c5da7ffb342e1f90a84";
-      flake = false;
-    };
-    dsh-jev-plugin = {
-      url = "github:RaulLazaro/dsh-jev-plugin/0c2dd315a7e4ba85cad638c041985941f088487c";
-      flake = false;
-    };
+    ai-suite.url = "git+https://codeberg.org/melvi/aisuite";
     larpotvorets.url = "git+https://codeberg.org/melvi/larpotvorets";
     dota-voice-bot.url = "git+https://codeberg.org/melvi/dotasoundpadbot";
     opendub-online.url = "git+https://codeberg.org/melvi/opendub-online.git";
@@ -73,9 +65,7 @@
     lavis-extensions,
     hartmanns-youkai-girl-bot,
     satori-komeji-fraud-bot,
-    awesome-nixos-dsh,
-    dsh-kanban,
-    dsh-jev-plugin,
+    ai-suite,
     larpotvorets,
     dota-voice-bot,
     opendub-online,
@@ -114,7 +104,7 @@
         patchouli.nixosModules.default
         hartmanns-youkai-girl-bot.nixosModules.default
         satori-komeji-fraud-bot.nixosModules.default
-        awesome-nixos-dsh.nixosModules.default
+        ai-suite.nixosModules.default
         larpotvorets.nixosModules.default
         dota-voice-bot.nixosModules.default
         opendub-online.nixosModules.default
@@ -135,22 +125,22 @@
                 };
               });
             })
-			
+
             (final: prev: {
-                steamcmd = prev.steamcmd.overrideAttrs (_: {
-                  src = prev.fetchurl {
-                    url = "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz";
-                    hash = "sha256-zr8ARr/QjPRdprwJSuR6o56/QVXl7eQTc7V5uPEHHnw=";
-                  };
-                });
-              })
+              steamcmd = prev.steamcmd.overrideAttrs (_: {
+                src = prev.fetchurl {
+                  url = "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz";
+                  hash = "sha256-zr8ARr/QjPRdprwJSuR6o56/QVXl7eQTc7V5uPEHHnw=";
+                };
+              });
+            })
           ];
         })
 
         ./configuration.nix
       ];
       specialArgs = {
-        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions awesome-nixos-dsh dsh-kanban dsh-jev-plugin;
+        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions;
         lib = nixpkgs.lib // {inherit (customLib) nginx sshKeys systemUser;};
       };
     };
