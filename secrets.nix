@@ -64,4 +64,5 @@ in {
   #  "secrets/larpotvorets.env.age".publicKeys = groups.all;
   "secrets/dotasoundpad.env.age".publicKeys = groups.all;
   "secrets/opendub.cd.token.age".publicKeys = groups.all;
+  "secrets/paperclip.env.age".publicKeys = groups.all;
 }

@@ -43,6 +43,7 @@
     ./koishi.nix
     ./satori.nix
     ./ai-suite.nix
+    ./paperclip.nix
     ./larpotvorets.nix
     ./pufferpanel.nix
     ./dotasoundpadbot.nix
