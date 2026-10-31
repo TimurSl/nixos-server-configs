@@ -2016,11 +2016,11 @@
         "nixpkgs": "nixpkgs_29"
       },
       "locked": {
-        "lastModified": 1793428137,
-        "narHash": "sha256-GMwErQ3aEcABTQudvHQFk0+gmUOnWz5ghjyPWmlsb6w=",
+        "lastModified": 1793430086,
+        "narHash": "sha256-tGxCQNLv13DIFzX1m6o10D+Smeb6MygEVPtmIFCgobg=",
         "ref": "refs/heads/main",
-        "rev": "1da14b8122493bb061770265472fc20c12a122ad",
-        "revCount": 1341,
+        "rev": "12f0dc041c778530a21687184796dc0f0982799f",
+        "revCount": 1343,
         "type": "git",
         "url": "https://codeberg.org/melvi/ttvdropminer"
       },
