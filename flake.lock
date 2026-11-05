@@ -1314,11 +1314,11 @@
     },
     "nixpkgs_24": {
       "locked": {
-        "lastModified": 1791956154,
-        "narHash": "sha256-jBYGPi4udQ9uo4KQp9m2J0546nJVQitG15gvZSaVVAs=",
+        "lastModified": 1793726008,
+        "narHash": "sha256-jQp1wKvbwWdLBASTXkSi/VYmDJ5AbBi1WvcMt9HWJC8=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "55bfb4d7437bd4e09ab7cba58a43bd68eb310044",
+        "rev": "1d060086d60cb76a40cf37109f979d88a5bd6396",
         "type": "github"
       },
       "original": {
@@ -1579,17 +1579,17 @@
         "nixpkgs": "nixpkgs_24"
       },
       "locked": {
-        "lastModified": 1792270322,
-        "narHash": "sha256-Le+KpBD1imuDpVqHZVitLSkdG+ahgxy4aSwFRFQLNjI=",
-        "ref": "refs/heads/master",
-        "rev": "c224fd2a9e26087caf5898d4921b2e8d8f73b10e",
-        "revCount": 17,
-        "type": "git",
-        "url": "https://codeberg.org/melvi/opendub-online.git"
+        "lastModified": 1793873115,
+        "narHash": "sha256-5S6UdW/SL1/2J/4aXas3fdE6OztqyKkYbj2LLzVxXL8=",
+        "owner": "TimurSl",
+        "repo": "opendub",
+        "rev": "f7968a9b8d1190cd439895515887a70a22dc83ab",
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "https://codeberg.org/melvi/opendub-online.git"
+        "owner": "TimurSl",
+        "repo": "opendub",
+        "type": "github"
       }
     },
     "patchouli": {

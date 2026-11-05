@@ -34,7 +34,7 @@
     ai-suite.url = "git+https://codeberg.org/melvi/aisuite";
     larpotvorets.url = "git+https://codeberg.org/melvi/larpotvorets";
     dota-voice-bot.url = "git+https://codeberg.org/melvi/dotasoundpadbot";
-    opendub-online.url = "git+https://codeberg.org/melvi/opendub-online.git";
+    opendub-online.url = "github:TimurSl/opendub";
   };
 
   outputs = {
