@@ -1579,11 +1579,11 @@
         "nixpkgs": "nixpkgs_24"
       },
       "locked": {
-        "lastModified": 1793873115,
-        "narHash": "sha256-5S6UdW/SL1/2J/4aXas3fdE6OztqyKkYbj2LLzVxXL8=",
+        "lastModified": 1794018609,
+        "narHash": "sha256-4XFU/8HnYO+aOrjPe3TElJMgDN95aTGrxoTgtROstMc=",
         "owner": "TimurSl",
         "repo": "opendub",
-        "rev": "f7968a9b8d1190cd439895515887a70a22dc83ab",
+        "rev": "af6af70cae33b7635789a7cb858c2f12caabcf1a",
         "type": "github"
       },
       "original": {
