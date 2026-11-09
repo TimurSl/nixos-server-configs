@@ -1975,11 +1975,11 @@
         "nixpkgs": "nixpkgs_28"
       },
       "locked": {
-        "lastModified": 1794223696,
-        "narHash": "sha256-nUvskcffwVV5ogrpFawE3pqukYwL14IJQU93kHwg+So=",
+        "lastModified": 1794226559,
+        "narHash": "sha256-+IwsIBIdshlYjlsKi1gpaew5hOkTSCkbfjgkVrwSCKc=",
         "owner": "TimurSl",
         "repo": "tiktok-downloader-bot",
-        "rev": "60683a2c1f06adee0f777cb3c7611ec1324248ba",
+        "rev": "f0c4eaca1d00c0db67a5f63caa42d37543821151",
         "type": "github"
       },
       "original": {
