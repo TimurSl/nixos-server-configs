@@ -9,7 +9,7 @@
     lasttg.url = "git+https://codeberg.org/larpdHQ/lastTG";
     because-bot.url = "git+https://codeberg.org/melvi/because-bot";
     poctik-bot.url = "git+https://github.com/TimurSl/poctik-gif-bot";
-    telegram-automation-bot.url = "git+https://codeberg.org/melvi/telegram-guest-automation-bot";
+    telegram-automation-bot.url = "github:TimurSl/tiktok-downloader-bot";
     larpdhqdotorg.url = "git+https://codeberg.org/larpdHQ/larpdhqdotorg";
     larpdhqdotorg.flake = false;
     cool-ruby-pug.url = "git+ssh://git@codeberg.org/melvi/cool-ruby-pug.git";

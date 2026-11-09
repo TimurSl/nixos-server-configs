@@ -1975,17 +1975,17 @@
         "nixpkgs": "nixpkgs_28"
       },
       "locked": {
-        "lastModified": 1786128906,
-        "narHash": "sha256-DFh7FxZcxOBFK0JfMSffIZEMKkKv895DbmoQ0guqeX4=",
-        "ref": "refs/heads/main",
-        "rev": "c839d6ecb999e2d1621850deb9be5951af776676",
-        "revCount": 27,
-        "type": "git",
-        "url": "https://codeberg.org/melvi/telegram-guest-automation-bot"
+        "lastModified": 1794223696,
+        "narHash": "sha256-nUvskcffwVV5ogrpFawE3pqukYwL14IJQU93kHwg+So=",
+        "owner": "TimurSl",
+        "repo": "tiktok-downloader-bot",
+        "rev": "60683a2c1f06adee0f777cb3c7611ec1324248ba",
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "https://codeberg.org/melvi/telegram-guest-automation-bot"
+        "owner": "TimurSl",
+        "repo": "tiktok-downloader-bot",
+        "type": "github"
       }
     },
     "treefmt-nix": {
