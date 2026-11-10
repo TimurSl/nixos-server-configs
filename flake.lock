@@ -2118,11 +2118,11 @@
         "nixpkgs": "nixpkgs_30"
       },
       "locked": {
-        "lastModified": 1794302061,
-        "narHash": "sha256-FzuKX4syjbywqCK2BDPykbn5gX8Vm/wntWkaGhstuLI=",
+        "lastModified": 1794303802,
+        "narHash": "sha256-KM6Al9x6Ynk8wavxImZgZyqZpytfMHM+RO2fUaZ3EdM=",
         "owner": "TimurSl",
         "repo": "webmaze",
-        "rev": "6ccec7bfef5bf9f70236e0a31350dcaf9f2be7ea",
+        "rev": "fe5a0ce13c3a90c706cb3f85f096f0e14373438d",
         "type": "github"
       },
       "original": {
