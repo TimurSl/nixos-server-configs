@@ -1,4 +1,4 @@
-{config,...}: {
+{config, ...}: {
   services.opendub = {
     enable = true;
     domain = "dub.zenisoft.net.ua";

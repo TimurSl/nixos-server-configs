@@ -29,25 +29,26 @@
     ./telegram-bot-api.nix
     ./mail.nix
     ./fireshare.nix
-    ./gtnh.nix
+    #./gtnh.nix
     #./minecraft-forge-1_20_1.nix
     #    ./beammp.nix
     ./wikijs.nix
     ./ttvdropbot.nix
     #    ./authentik.nix
-    ./duneadmin.nix
+    #./duneadmin.nix
     ./hermes.nix
     #    ./erinerin.nix
     ./newsbot.nix
     ./lavis.nix
     ./koishi.nix
-    ./satori.nix
-    ./ai-suite.nix
-    ./paperclip.nix
+    #./satori.nix
+    #./ai-suite.nix
+    #./paperclip.nix
     ./larpotvorets.nix
     ./pufferpanel.nix
     ./dotasoundpadbot.nix
     ./open-dub.nix
-    ./valoren.nix
+    #    ./valoren.nix
+    ./webmaze.nix
   ];
 }

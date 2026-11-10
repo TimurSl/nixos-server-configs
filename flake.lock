@@ -1426,6 +1426,22 @@
     },
     "nixpkgs_30": {
       "locked": {
+        "lastModified": 1794042290,
+        "narHash": "sha256-ziZn2PvCJE5JEEpqTdxXwJpPB+L3YqoCpTAMCzyaP3U=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f4a03c008967841f2a0b3cb7c436fc6fc31671f6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_31": {
+      "locked": {
         "lastModified": 1780243769,
         "narHash": "sha256-x5UQuRsH3MqI0U9afaXSNqzTPSeZlRLvFAav2Ux1pNw=",
         "owner": "NixOS",
@@ -1792,6 +1808,7 @@
         "shulte-game": "shulte-game",
         "telegram-automation-bot": "telegram-automation-bot",
         "ttvdropbot": "ttvdropbot",
+        "webmaze": "webmaze",
         "wikijs": "wikijs"
       }
     },
@@ -2096,9 +2113,27 @@
         "type": "github"
       }
     },
-    "wikijs": {
+    "webmaze": {
       "inputs": {
         "nixpkgs": "nixpkgs_30"
+      },
+      "locked": {
+        "lastModified": 1794302061,
+        "narHash": "sha256-FzuKX4syjbywqCK2BDPykbn5gX8Vm/wntWkaGhstuLI=",
+        "owner": "TimurSl",
+        "repo": "webmaze",
+        "rev": "6ccec7bfef5bf9f70236e0a31350dcaf9f2be7ea",
+        "type": "github"
+      },
+      "original": {
+        "owner": "TimurSl",
+        "repo": "webmaze",
+        "type": "github"
+      }
+    },
+    "wikijs": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_31"
       },
       "locked": {
         "lastModified": 1780935026,

@@ -35,6 +35,7 @@
     larpotvorets.url = "git+https://codeberg.org/melvi/larpotvorets";
     dota-voice-bot.url = "git+https://codeberg.org/melvi/dotasoundpadbot";
     opendub-online.url = "github:TimurSl/opendub";
+    webmaze.url = "github:TimurSl/webmaze";
   };
 
   outputs = {
@@ -69,6 +70,7 @@
     larpotvorets,
     dota-voice-bot,
     opendub-online,
+    webmaze,
     ...
   }: let
     system = "x86_64-linux";
@@ -108,6 +110,7 @@
         larpotvorets.nixosModules.default
         dota-voice-bot.nixosModules.default
         opendub-online.nixosModules.default
+        webmaze.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [
