@@ -36,6 +36,7 @@
     dota-voice-bot.url = "git+https://codeberg.org/melvi/dotasoundpadbot";
     opendub-online.url = "github:TimurSl/opendub";
     webmaze.url = "github:TimurSl/webmaze";
+    unigif.url = "github:TimurSl/unigif";
   };
 
   outputs = {
@@ -71,6 +72,7 @@
     dota-voice-bot,
     opendub-online,
     webmaze,
+    unigif,
     ...
   }: let
     system = "x86_64-linux";
@@ -111,6 +113,7 @@
         dota-voice-bot.nixosModules.default
         opendub-online.nixosModules.default
         webmaze.nixosModules.default
+        unigif.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [
@@ -143,7 +146,7 @@
         ./configuration.nix
       ];
       specialArgs = {
-        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions;
+        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions unigif;
         lib = nixpkgs.lib // {inherit (customLib) nginx sshKeys systemUser;};
       };
     };

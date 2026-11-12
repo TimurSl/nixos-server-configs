@@ -50,5 +50,6 @@
     ./open-dub.nix
     #    ./valoren.nix
     ./webmaze.nix
+    ./unigif.nix
   ];
 }
