@@ -1426,6 +1426,19 @@
     },
     "nixpkgs_30": {
       "locked": {
+        "lastModified": 1794165970,
+        "narHash": "sha256-YqwBRaXgqn0+I8BCsZVLkzd746X/84fr1/FvZiocsYE=",
+        "rev": "ac588ef1c914865dad517b337ea0eb9694a4021c",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/26.05/nixos-26.05.13936.ac588ef1c914/nixexprs.tar.xz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz"
+      }
+    },
+    "nixpkgs_31": {
+      "locked": {
         "lastModified": 1794042290,
         "narHash": "sha256-ziZn2PvCJE5JEEpqTdxXwJpPB+L3YqoCpTAMCzyaP3U=",
         "owner": "NixOS",
@@ -1440,7 +1453,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_31": {
+    "nixpkgs_32": {
       "locked": {
         "lastModified": 1780243769,
         "narHash": "sha256-x5UQuRsH3MqI0U9afaXSNqzTPSeZlRLvFAav2Ux1pNw=",
@@ -1808,6 +1821,7 @@
         "shulte-game": "shulte-game",
         "telegram-automation-bot": "telegram-automation-bot",
         "ttvdropbot": "ttvdropbot",
+        "unigif": "unigif",
         "webmaze": "webmaze",
         "wikijs": "wikijs"
       }
@@ -2046,6 +2060,24 @@
         "url": "https://codeberg.org/melvi/ttvdropminer"
       }
     },
+    "unigif": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_30"
+      },
+      "locked": {
+        "lastModified": 1794564825,
+        "narHash": "sha256-hy0/0T0SyR0LjX+MeB5Wqyf7fFRMgaZXekv9tJEE1Do=",
+        "owner": "TimurSl",
+        "repo": "unigif",
+        "rev": "b89a3a94da9c4e4dfac2831b328eb9be28843192",
+        "type": "github"
+      },
+      "original": {
+        "owner": "TimurSl",
+        "repo": "unigif",
+        "type": "github"
+      }
+    },
     "universal-modder": {
       "flake": false,
       "locked": {
@@ -2115,7 +2147,7 @@
     },
     "webmaze": {
       "inputs": {
-        "nixpkgs": "nixpkgs_30"
+        "nixpkgs": "nixpkgs_31"
       },
       "locked": {
         "lastModified": 1794316533,
@@ -2133,7 +2165,7 @@
     },
     "wikijs": {
       "inputs": {
-        "nixpkgs": "nixpkgs_31"
+        "nixpkgs": "nixpkgs_32"
       },
       "locked": {
         "lastModified": 1780935026,
