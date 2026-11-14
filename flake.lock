@@ -2065,11 +2065,11 @@
         "nixpkgs": "nixpkgs_30"
       },
       "locked": {
-        "lastModified": 1794642241,
-        "narHash": "sha256-RpkgBPNUfPx9ipcpIhSeZvLf5r19g5Zh89wIANvwY8Y=",
+        "lastModified": 1794658531,
+        "narHash": "sha256-WkqIPJLwELCosEbXsY5a3dhCkQEu8OAPuiQ1mqjMwlk=",
         "owner": "TimurSl",
         "repo": "unigif",
-        "rev": "49b8a213dbaa0600048c5dcd33fd07e81fd4aaaa",
+        "rev": "0945334c945512f53c1c35b2964948c163f0ae5f",
         "type": "github"
       },
       "original": {
