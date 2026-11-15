@@ -23,17 +23,17 @@
     }
     {
       text = "До апгрейда VPS {days} {word}";
-      until = "2026-11-24";
+      until = "2026-11-23";
     }
   ];
 
   payments = [
     {
       name = "Contabo VPS";
-      amount = 0;
+      amount = 32;
       currency = "EUR";
       every = "1m";
-      from = "2026-10-24";
+      from = "2026-10-22";
     }
   ];
 
