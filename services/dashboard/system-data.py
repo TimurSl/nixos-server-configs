@@ -219,11 +219,103 @@ def security():
     return data
 
 
+# --- трафик (vnstat) -------------------------------------------------------
+
+
+def human_bytes(b):
+    for unit in ("Б", "КБ", "МБ", "ГБ", "ТБ"):
+        if b < 1024 or unit == "ТБ":
+            return f"{b:.1f} {unit}" if unit != "Б" else f"{b} {unit}"
+        b /= 1024
+
+
+def traffic():
+    data = json.loads(run("vnstat", "--json"))
+    iface = CONFIG["trafficInterface"]
+    ifaces = data.get("interfaces", [])
+    i = next((x for x in ifaces if x.get("name") == iface), ifaces[0] if ifaces else None)
+    if i is None:
+        return {"items": [], "error": "vnstat ещё не собрал данные"}
+    t = i.get("traffic", {})
+
+    def last(kind):
+        rows = t.get(kind) or [{}]
+        return rows[-1]
+
+    day, month, total = last("day"), last("month"), t.get("total", {})
+    months = []
+    for m in (t.get("month") or [])[-6:]:
+        d = m.get("date", {})
+        months.append({"name": f'{d.get("month", 0):02d}.{d.get("year", 0)}', "rx": human_bytes(m.get("rx", 0)), "tx": human_bytes(m.get("tx", 0)), "sum": human_bytes(m.get("rx", 0) + m.get("tx", 0))})
+    return {
+        "items": list(reversed(months)),
+        "iface": i.get("name", ""),
+        "todayRx": human_bytes(day.get("rx", 0)),
+        "todayTx": human_bytes(day.get("tx", 0)),
+        "monthRx": human_bytes(month.get("rx", 0)),
+        "monthTx": human_bytes(month.get("tx", 0)),
+        "total": human_bytes(total.get("rx", 0) + total.get("tx", 0)),
+    }
+
+
+# --- генерации NixOS -------------------------------------------------------
+
+
+def generations():
+    profiles = "/nix/var/nix/profiles"
+    current = os.path.realpath("/run/current-system")
+    booted = os.path.realpath("/run/booted-system")
+    repo = CONFIG["configRepo"]
+    gens = []
+    for name in os.listdir(profiles):
+        m = re.fullmatch(r"system-(\d+)-link", name)
+        if not m:
+            continue
+        link = os.path.join(profiles, name)
+        target = os.path.realpath(link)
+        try:
+            info = json.loads(run(os.path.join(link, "sw/bin/nixos-version"), "--json") or "{}")
+        except (ValueError, OSError):
+            info = {}
+        version = info.get("nixosVersion") or target.split("-nixos-system-")[-1].split("-", 1)[-1]
+        rev = info.get("configurationRevision") or ""
+        dirty = rev.endswith("-dirty")
+        rev = rev.removesuffix("-dirty")
+        msg = ""
+        if rev:
+            msg = run("git", "-c", "safe.directory=*", "-C", repo, "log", "-1", "--format=%s", rev).strip()
+        gens.append({
+            "n": int(m.group(1)),
+            "version": version,
+            "nixpkgs": (info.get("nixpkgsRevision") or version.rsplit(".", 1)[-1])[:7],
+            "rev": rev[:7],
+            "dirty": "yes" if dirty else "no",
+            "msg": msg[:80] or ("без ревизии конфига" if not rev else ""),
+            "when": ago(os.lstat(link).st_mtime),
+            "current": "yes" if target == current else "no",
+            "booted": "yes" if target == booted else "no",
+            "path": os.path.basename(target)[:12],
+        })
+    gens.sort(key=lambda g: -g["n"])
+    cur = next((g for g in gens if g["current"] == "yes"), None)
+    return {
+        "items": gens[: CONFIG["generationsShown"]],
+        "current": str(cur["n"]) if cur else "?",
+        "rebootNeeded": "yes" if any(
+            os.path.realpath(f"{current}/{x}") != os.path.realpath(f"{booted}/{x}")
+            for x in ("kernel", "initrd", "kernel-modules")
+        ) else "no",
+    }
+
+
 if __name__ == "__main__":
     guarded("failed.json", failed_units)
     guarded("bots.json", bots)
     guarded("certs.json", certs)
     guarded("security.json", security)
+    guarded("generations.json", generations)
+    if CONFIG["traffic"]:
+        guarded("traffic.json", traffic)
     if CONFIG["docker"]:
         guarded("docker.json", docker)
     guarded("disk.json", disk)  # последним: du может идти минутами

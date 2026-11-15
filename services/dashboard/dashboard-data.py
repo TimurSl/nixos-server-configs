@@ -13,11 +13,14 @@ import subprocess
 import sys
 import time
 import urllib.request
+from datetime import datetime, timedelta, timezone
 
 CONFIG = json.load(open(sys.argv[1]))
 STATE = CONFIG["stateDir"]
 PUBLIC = os.path.join(STATE, "public")
 UPSTREAM_CACHE = os.path.join(STATE, "upstream-cache.json")
+DOMAIN_CACHE = os.path.join(STATE, "domain-cache.json")
+GIT_CACHE = os.path.join(STATE, "git-cache.json")
 NOW = time.time()
 
 BUILD_STATUS = {
@@ -286,6 +289,181 @@ def updates():
     }
 
 
+# --- Счётчики дней ---------------------------------------------------------
+
+
+def parse_date(text):
+    return datetime.strptime(text, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+
+
+def plural(n, one, few, many):
+    n = abs(n)
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return few
+    return many
+
+
+def counters():
+    today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    items = []
+    for c in CONFIG["counters"]:
+        if "since" in c:
+            days = (today - parse_date(c["since"])).days
+        else:
+            days = (parse_date(c["until"]) - today).days
+        word = plural(days, "день", "дня", "дней")
+        text = c["text"].replace("{days}", str(days)).replace("{word}", word)
+        items.append({"text": text, "days": str(days), "past": "yes" if days < 0 else "no"})
+    return {"items": items}
+
+
+# --- Оплаты и домены -------------------------------------------------------
+
+
+def add_period(d, every):
+    num, unit = int(every[:-1]), every[-1]
+    if unit == "d":
+        return d + timedelta(days=num)
+    months = num * (12 if unit == "y" else 1)
+    m = d.month - 1 + months
+    year, month = d.year + m // 12, m % 12 + 1
+    day = min(d.day, [31, 29 if year % 4 == 0 and (year % 100 or year % 400 == 0) else 28,
+                      31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1])
+    return d.replace(year=year, month=month, day=day)
+
+
+def next_due(start, every, today):
+    d = start
+    while d < today:
+        d = add_period(d, every)
+    return d
+
+
+def domain_expiry(domain, cache):
+    hit = cache.get(domain)
+    if hit and NOW - hit["t"] < CONFIG["domainTtl"]:
+        return hit["expires"]
+    expires = None
+    try:
+        req = urllib.request.Request(f"https://rdap.org/domain/{domain}", headers={"Accept": "application/rdap+json"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            for e in json.load(r).get("events", []):
+                if e.get("eventAction") == "expiration":
+                    expires = e["eventDate"][:10]
+    except Exception:  # noqa: BLE001
+        pass
+    if not expires:
+        try:
+            out = subprocess.run(["whois", domain], capture_output=True, text=True, timeout=30, check=False).stdout
+        except (OSError, subprocess.TimeoutExpired):
+            out = ""
+        m = re.search(r"(?im)^\s*(?:registry expiry date|registrar registration expiration date|expiry date|expires|paid-till|expiration date)\s*:\s*(\d{4}-\d{2}-\d{2})", out)
+        expires = m.group(1) if m else None
+    cache[domain] = {"expires": expires, "t": NOW if expires else NOW - CONFIG["domainTtl"] + 3600}
+    return expires
+
+
+def payments():
+    today = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    try:
+        cache = json.load(open(DOMAIN_CACHE))
+    except (OSError, ValueError):
+        cache = {}
+    items = []
+    for p in CONFIG["payments"]:
+        due = next_due(parse_date(p["from"]), p["every"], today)
+        items.append({"name": p["name"], "due": due, "amount": f'{p["amount"]} {p["currency"]}' if p.get("amount") else "", "kind": "оплата"})
+    for d in CONFIG["domains"]:
+        exp = domain_expiry(d, cache)
+        price = CONFIG["domainPrices"].get(d, "")
+        if exp:
+            items.append({"name": d, "due": parse_date(exp), "amount": price, "kind": "домен"})
+        else:
+            items.append({"name": d, "due": None, "amount": price, "kind": "домен"})
+    with open(DOMAIN_CACHE, "w") as f:
+        json.dump(cache, f)
+    out = []
+    for i in sorted(items, key=lambda i: i["due"] or datetime.max.replace(tzinfo=timezone.utc)):
+        if i["due"] is None:
+            out.append({**i, "due": "?", "days": "?", "state": "unknown"})
+            continue
+        days = (i["due"] - today).days
+        state = "late" if days < 0 else "urgent" if days <= CONFIG["payUrgentDays"] else "soon" if days <= CONFIG["paySoonDays"] else "ok"
+        out.append({**i, "due": i["due"].strftime("%d.%m.%Y"), "days": str(days),
+                    "when": "сегодня" if days == 0 else f"через {days} {plural(days, 'день', 'дня', 'дней')}" if days > 0 else f"просрочено на {-days} дн",
+                    "state": state})
+    totals = {}
+    for p in CONFIG["payments"]:
+        if not p.get("amount"):
+            continue
+        num, unit = int(p["every"][:-1]), p["every"][-1]
+        per_month = p["amount"] / num if unit == "m" else p["amount"] / (12 * num) if unit == "y" else p["amount"] * 30 / num
+        totals[p["currency"]] = totals.get(p["currency"], 0) + per_month
+    summary = " · ".join(f"{v:.2f} {k}/мес" for k, v in totals.items())
+    return {"items": out, "summary": summary}
+
+
+# --- Коммиты Codeberg / GitHub --------------------------------------------
+
+
+def repo_commits(spec, limit):
+    host, rest = spec.split(":", 1)
+    repo, _, branch = rest.partition("@")
+    if host == "codeberg":
+        url = f"https://codeberg.org/api/v1/repos/{repo}/commits?limit={limit}&stat=false&verification=false&files=false"
+        if branch:
+            url += f"&sha={branch}"
+        web = f"https://codeberg.org/{repo}/commit/"
+    else:
+        url = f"https://api.github.com/repos/{repo}/commits?per_page={limit}"
+        if branch:
+            url += f"&sha={branch}"
+        web = f"https://github.com/{repo}/commit/"
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "pussy-dashboard"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        data = json.load(r)
+    out = []
+    for c in data:
+        date = c["commit"]["author"]["date"]
+        ts = datetime.fromisoformat(date.replace("Z", "+00:00")).timestamp()
+        out.append({
+            "repo": repo.split("/")[-1],
+            "host": host,
+            "sha": c["sha"][:7],
+            "msg": c["commit"]["message"].splitlines()[0][:90],
+            "author": c["commit"]["author"]["name"],
+            "ts": ts,
+            "url": web + c["sha"],
+        })
+    return out
+
+
+def commits():
+    try:
+        cache = json.load(open(GIT_CACHE))
+    except (OSError, ValueError):
+        cache = {}
+    if NOW - cache.get("t", 0) > CONFIG["gitTtl"]:
+        found, errors = [], []
+        for spec in CONFIG["gitRepos"]:
+            try:
+                found += repo_commits(spec, CONFIG["gitPerRepo"])
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"{spec}: {e}")
+        cache = {"t": NOW, "commits": found, "errors": errors}
+        with open(GIT_CACHE, "w") as f:
+            json.dump(cache, f)
+    items = sorted(cache["commits"], key=lambda c: -c["ts"])[: CONFIG["gitTotal"]]
+    for c in items:
+        c["when"] = ago(c["ts"])
+    data = {"items": items}
+    if cache.get("errors"):
+        data["error"] = "; ".join(cache["errors"])[:300]
+    return data
+
+
 def cache_info():
     try:
         key = open(CONFIG["cachePublicKey"]).read().strip()
@@ -301,3 +479,6 @@ if __name__ == "__main__":
     guarded("patchouli.json", patchouli)
     guarded("updates.json", updates)
     guarded("cache.json", cache_info)
+    guarded("counters.json", counters)
+    guarded("commits.json", commits)
+    guarded("payments.json", payments)

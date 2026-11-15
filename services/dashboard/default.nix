@@ -16,6 +16,54 @@
 
   weatherLocation = "Kyiv, Ukraine";
 
+  counters = [
+    {
+      text = "Прошло {days} {word} с первого коммита nixos-server-configs";
+      since = "2026-03-30";
+    }
+    {
+      text = "До апгрейда VPS {days} {word}";
+      until = "2026-11-24";
+    }
+  ];
+
+  payments = [
+    {
+      name = "Contabo VPS";
+      amount = 0;
+      currency = "EUR";
+      every = "1m";
+      from = "2026-10-24";
+    }
+  ];
+
+  extraDomains = [];
+
+  domainPrices = {};
+
+  gitRepos = [
+    "codeberg:melvi/nixos-server-configs"
+    "codeberg:melvi/nixos-config@laptop"
+    "codeberg:melvi/patchouli-deployment"
+    "github:TimurSl/lavis-nix"
+    "github:TimurSl/opendub"
+  ];
+
+  registrable = name: let
+    parts = lib.splitString "." name;
+    n = builtins.length parts;
+    keep =
+      if n >= 3 && builtins.elem (lib.concatStringsSep "." (lib.drop (n - 2) parts)) ["net.ua" "com.ua" "org.ua" "in.ua" "kiev.ua" "co.uk"]
+      then 3
+      else 2;
+  in
+    lib.concatStringsSep "." (lib.drop (n - keep) parts);
+
+  domains = lib.unique (
+    map registrable (lib.filter (lib.hasInfix ".") (lib.attrNames config.services.nginx.virtualHosts))
+    ++ extraDomains
+  );
+
   data = file: "http://127.0.0.1:${toString dataPort}/${file}";
 
   dataConfig = pkgs.writeText "dashboard-data.json" (builtins.toJSON {
@@ -41,6 +89,14 @@
       }
     ];
     upstreamTtl = 1800;
+    inherit counters domains domainPrices gitRepos;
+    payments = map (p: p // lib.optionalAttrs (p.amount == 0) {amount = null;}) payments;
+    domainTtl = 43200;
+    payUrgentDays = 3;
+    paySoonDays = 7;
+    gitPerRepo = 5;
+    gitTotal = 15;
+    gitTtl = 600;
     cacheUrl = "http://${wgIp}:${toString cachePort}";
     cachePublicKey = "/var/lib/nix-cache-key/public";
   });
@@ -54,6 +110,10 @@
     docker = config.virtualisation.docker.enable;
     mail = config.services.postfix.enable;
     fail2ban = config.services.fail2ban.enable;
+    traffic = config.services.vnstat.enable;
+    trafficInterface = "ens18";
+    configRepo = "/var/nixos-config";
+    generationsShown = 6;
   });
 
   publicSites =
@@ -95,6 +155,13 @@
               }
             ];
           }
+          (customApi "Счётчики" "counters.json" "1h" ''
+            <ul class="list list-gap-8">
+            {{ range .JSON.Array "items" }}
+              <li class="size-h5 {{ if eq (.String "past") "yes" }}color-subdue{{ else }}color-highlight{{ end }}">{{ .String "text" }}</li>
+            {{ end }}
+            </ul>
+          '')
           {
             type = "server-stats";
             servers = [
@@ -115,6 +182,16 @@
             {{ end }}
             </ul>
             <p class="size-h6 color-subdue margin-top-5">размеры папок замерены {{ .JSON.String "measured" }} назад</p>
+          '')
+          (customApi "Трафик" "traffic.json" "10m" ''
+            <div class="flex justify-between"><span>Сегодня</span><span class="color-subdue">↓ {{ .JSON.String "todayRx" }} · ↑ {{ .JSON.String "todayTx" }}</span></div>
+            <div class="flex justify-between margin-top-5"><span>Этот месяц</span><span class="color-highlight">↓ {{ .JSON.String "monthRx" }} · ↑ {{ .JSON.String "monthTx" }}</span></div>
+            <ul class="list list-gap-4 margin-top-10">
+            {{ range .JSON.Array "items" }}
+              <li class="flex justify-between size-h6 color-subdue"><span>{{ .String "name" }}</span><span>{{ .String "sum" }}</span></li>
+            {{ end }}
+            </ul>
+            <p class="size-h6 color-subdue margin-top-5">{{ .JSON.String "iface" }}, всего {{ .JSON.String "total" }}</p>
           '')
           {
             type = "monitor";
@@ -214,6 +291,28 @@
             {{ end }}
           '')
 
+          (customApi "Генерации NixOS" "generations.json" "1m" ''
+            <p class="size-h6 color-subdue">текущая #{{ .JSON.String "current" }}{{ if eq (.JSON.String "rebootNeeded") "yes" }} · <span class="color-negative">ядро обновилось, нужна перезагрузка</span>{{ end }}</p>
+            <div class="margin-top-10">
+            {{ range .JSON.Array "items" }}
+              <div style="display:flex;gap:12px">
+                <div style="display:flex;flex-direction:column;align-items:center;width:12px;flex-shrink:0">
+                  <span style="width:12px;height:12px;border-radius:50%;margin-top:5px;box-sizing:border-box;{{ if eq (.String "current") "yes" }}background:var(--color-positive){{ else }}border:2px solid var(--color-text-subdue){{ end }}"></span>
+                  <span style="flex:1;width:2px;min-height:12px;background:var(--color-separator)"></span>
+                </div>
+                <div style="flex:1;min-width:0;padding-bottom:12px">
+                  <div class="flex justify-between gap-10">
+                    <span class="size-h4 {{ if eq (.String "current") "yes" }}color-highlight{{ end }}">#{{ .String "n" }} <span class="color-primary">{{ .String "rev" }}</span>{{ if eq (.String "dirty") "yes" }}<span class="color-negative">-dirty</span>{{ end }}</span>
+                    <span class="color-subdue">{{ .String "when" }} назад</span>
+                  </div>
+                  <div class="size-h6 text-truncate">{{ .String "msg" }}</div>
+                  <div class="size-h6 color-subdue">nixpkgs {{ .String "nixpkgs" }} · {{ .String "version" }}{{ if eq (.String "booted") "yes" }} · загружена{{ end }}</div>
+                </div>
+              </div>
+            {{ end }}
+            </div>
+          '')
+
           (customApi "Боты" "bots.json" "1m" ''
             <p class="color-subdue size-h6">{{ .JSON.String "summary" }}</p>
             <ul class="list list-gap-10 margin-top-5 collapsible-container" data-collapse-after="8">
@@ -272,6 +371,19 @@
                 {{ end }}
                 </ul>
               '')
+              (customApi "Коммиты" "commits.json" "5m" ''
+                <ul class="list list-gap-10 collapsible-container" data-collapse-after="8">
+                {{ range .JSON.Array "items" }}
+                  <li>
+                    <div class="flex justify-between gap-10">
+                      <span class="text-truncate"><a class="color-primary" href="{{ .String "url" }}" target="_blank" rel="noreferrer">{{ .String "sha" }}</a> {{ .String "msg" }}</span>
+                      <span class="color-subdue">{{ .String "when" }}</span>
+                    </div>
+                    <div class="size-h6 color-subdue">{{ .String "host" }}:{{ .String "repo" }} · {{ .String "author" }}</div>
+                  </li>
+                {{ end }}
+                </ul>
+              '')
             ];
           }
         ];
@@ -280,6 +392,21 @@
       {
         size = "small";
         widgets = [
+          (customApi "Оплаты" "payments.json" "1h" ''
+            <ul class="list list-gap-10">
+            {{ range .JSON.Array "items" }}
+              <li>
+                <div class="flex justify-between gap-10">
+                  <span class="size-h4 text-truncate">{{ .String "name" }}</span>
+                  <span class="{{ if eq (.String "state") "ok" }}color-subdue{{ else if eq (.String "state") "soon" }}color-highlight{{ else }}color-negative{{ end }}">{{ if eq (.String "state") "unknown" }}дата неизвестна{{ else }}{{ .String "when" }}{{ end }}</span>
+                </div>
+                <div class="size-h6 color-subdue">{{ .String "kind" }} · {{ .String "due" }}{{ if .String "amount" }} · {{ .String "amount" }}{{ end }}</div>
+              </li>
+            {{ end }}
+            </ul>
+            {{ if .JSON.String "summary" }}<p class="size-h6 color-subdue margin-top-10">{{ .JSON.String "summary" }}</p>{{ end }}
+          '')
+
           (customApi "Patchouli (CD)" "patchouli.json" "1m" ''
             <ul class="list list-gap-10">
             {{ range .JSON.Array "items" }}
@@ -438,7 +565,7 @@ in {
     description = "Collect Hydra, Patchouli and flake update data for Glance";
     after = ["network-online.target" "hydra-server.service"];
     wants = ["network-online.target"];
-    path = [pkgs.git pkgs.systemd];
+    path = [pkgs.git pkgs.systemd pkgs.whois];
     serviceConfig = {
       Type = "oneshot";
       User = "dashboard-data";
@@ -463,7 +590,8 @@ in {
   systemd.services.dashboard-system-data = {
     description = "Collect failed units, bots, disk, certs, docker, mail and fail2ban data for Glance";
     path =
-      [pkgs.systemd pkgs.coreutils pkgs.openssl]
+      [pkgs.systemd pkgs.coreutils pkgs.openssl pkgs.git]
+      ++ lib.optional config.services.vnstat.enable pkgs.vnstat
       ++ lib.optional config.virtualisation.docker.enable config.virtualisation.docker.package
       ++ lib.optional config.services.postfix.enable config.services.postfix.package
       ++ lib.optional config.services.fail2ban.enable config.services.fail2ban.package;
@@ -499,6 +627,8 @@ in {
     '';
   };
 
+
+  services.vnstat.enable = true;
 
   services.glance = {
     enable = true;

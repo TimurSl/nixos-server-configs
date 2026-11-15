@@ -147,6 +147,7 @@
         })
 
         ./configuration.nix
+        {system.configurationRevision = self.rev or self.dirtyRev or null;}
       ];
       specialArgs = {
         inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions unigif;
