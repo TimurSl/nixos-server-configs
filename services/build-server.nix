@@ -1,4 +1,3 @@
-
 {
   config,
   lib,
@@ -7,7 +6,6 @@
 }: let
   hydraPort = 3300;
   cachePort = 5050;
-
 
   builderKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM1Z9XKMGmTXyGwvLvA9aLvF3hnJiMZt/EjQO8bkqaA3 root@spice-must-flow";
 
@@ -46,7 +44,6 @@ in {
     '';
   };
 
-
   nix.buildMachines = [
     {
       hostName = "localhost";
@@ -57,11 +54,9 @@ in {
     }
   ];
 
-
   services.postgresql.authentication = lib.mkBefore ''
     local all hydra peer map=hydra
   '';
-
 
   nix.settings = {
     max-jobs = maxJobs;
@@ -80,7 +75,6 @@ in {
     MemoryHigh = "24G";
     MemoryMax = "32G";
   };
-
 
   zramSwap = {
     enable = true;
@@ -118,11 +112,13 @@ in {
 
   users.users.builder = lib.systemUser.mkSystemUser "builder" {
     useDefaultShell = true;
-    openssh.authorizedKeys.keys = lib.optional (builderKey != "")
+    hashedPassword = "*";
+    useDefaultShell = true;
+    openssh.authorizedKeys.keys =
+      lib.optional (builderKey != "")
       ''restrict,command="${config.nix.package}/bin/nix-daemon --stdio" ${builderKey}'';
   };
   users.groups.builder = {};
-
 
   networking.firewall.extraInputRules = ''
     iifname "wg0" ip saddr 10.77.0.0/24 tcp dport { ${toString hydraPort}, ${toString cachePort} } accept

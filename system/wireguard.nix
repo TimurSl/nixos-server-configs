@@ -6,7 +6,6 @@
     mode = "0400";
   };
 
-
   networking.wireguard.interfaces.wg0 = {
     ips = ["10.77.0.1/24"];
     listenPort = 51820;
@@ -18,7 +17,7 @@
         allowedIPs = ["10.77.0.2/32"];
       }
       {
-        # spice-must-flow 
+        # spice-must-flow
         publicKey = "1jUtI3aE3LlRs6fj2STqgt76lUiDOWk6rLdZYlBsKCA=";
         allowedIPs = ["10.77.0.3/32"];
       }
