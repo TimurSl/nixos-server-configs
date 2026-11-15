@@ -51,5 +51,7 @@
     #    ./valoren.nix
     ./webmaze.nix
     ./unigif.nix
+    ./build-server.nix
+    ./dashboard
   ];
 }
