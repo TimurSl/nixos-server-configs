@@ -21,6 +21,11 @@
         publicKey = "1jUtI3aE3LlRs6fj2STqgt76lUiDOWk6rLdZYlBsKCA=";
         allowedIPs = ["10.77.0.3/32"];
       }
+      {
+      	# strongbad
+      	publicKey = "bAz3bqNuzkgXvB8dBXJBH2HslKXb7djXYLNCwHLzfR8=";
+      	allowedIPs = ["10.77.0.4/32"];
+      }
     ];
   };
 
