@@ -6,21 +6,20 @@
     mode = "0400";
   };
 
-  # Private management network. Add only explicitly approved client public
-  # keys to `peers`; no peer is trusted implicitly by this module.
+
   networking.wireguard.interfaces.wg0 = {
     ips = ["10.77.0.1/24"];
     listenPort = 51820;
     privateKeyFile = config.age.secrets."wireguard-server-key".path;
     peers = [
       {
-        # primary-client
+        # phone
         publicKey = "pLE5TRlnZea3zXYPb8jO+1HbvCX7FXkmTZiRqSCSoVg=";
         allowedIPs = ["10.77.0.2/32"];
       }
       {
-        # spice-must-flow / Open Dub desktop
-        publicKey = "8MlGcRn6H1kTMlRi7SwO3nw9f2+dEerMjBoNFEv8cQo=";
+        # spice-must-flow 
+        publicKey = "1jUtI3aE3LlRs6fj2STqgt76lUiDOWk6rLdZYlBsKCA=";
         allowedIPs = ["10.77.0.3/32"];
       }
     ];
