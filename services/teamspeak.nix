@@ -3,12 +3,12 @@
   pkgs,
   ...
 }: let
-  version = "v6.0.0-beta12.1";
+  version = "v6.0.0-beta13.1";
   ts6 = pkgs.stdenv.mkDerivation {
     name = "teamspeak6-server";
     src = pkgs.fetchurl {
       url = "https://github.com/teamspeak/teamspeak6-server/releases/download/${version}/teamspeak6-server-linux-amd64.tar.xz";
-      sha256 = "v9lbRuOwU0dSm0U7aRQG4XFWfasH8HTYMHZxXztsuNM=";
+      hash = "sha256-1cuq5F4x5mSZFFig8QBpFYlk7e4UMyjUNT8sq83Okho=";
     };
 
     sourceRoot = ".";
