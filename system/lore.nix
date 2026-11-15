@@ -85,14 +85,12 @@ in {
     mode = "0400";
   };
 
-  # Reverse proxy for the HTTP API/UI
   services.nginx.virtualHosts."lore.zenisoft.net.ua" = lib.recursiveUpdate (lib.nginx.mkProxy 41339 "") {
     locations."/lore." = grpcLocation;
     locations."/urc." = grpcLocation;
     locations."/epic_urc." = grpcLocation;
   };
 
-  # Reverse proxy for the Lore CLI gRPC API.
   services.nginx.virtualHosts."lore-grpc.zenisoft.net.ua" = {
     forceSSL = true;
     enableACME = true;
@@ -100,6 +98,5 @@ in {
     locations."/" = grpcLocation;
   };
 
-  # Reverse proxy for the UCS Auth Bridge.
   services.nginx.virtualHosts."auth.lore.zenisoft.net.ua" = lib.nginx.mkProxy 4180 "";
 }

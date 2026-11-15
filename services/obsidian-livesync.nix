@@ -20,7 +20,7 @@ in {
     port = port;
     databaseDir = "/var/lib/couchdb";
     adminUser = adminUser;
-    adminPass = "placeholder"; # перезапишется через ExecStartPre
+    adminPass = "placeholder";
 
     extraConfig = {
       chttpd = {

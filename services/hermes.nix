@@ -92,7 +92,6 @@ in {
     };
   };
 
-  # Nginx proxy: WireGuard → loopback, Host header rewritten to satisfy hermes' DNS-rebinding check
   services.nginx.virtualHosts."hermes-dashboard" = {
     listen = [
       {

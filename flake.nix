@@ -81,8 +81,6 @@
   in {
     formatter.${system} = nixpkgs.legacyPackages.${system}.alejandra;
 
-    # Что собирает Hydra (проект server, jobset pussy). Сервер собирает свою же
-    # систему в свой /nix/store, так что patchouli/nh потом ничего не пересобирают.
     hydraJobs.pussy = self.nixosConfigurations.pussy.config.system.build.toplevel;
 
     nixosConfigurations.pussy = nixpkgs.lib.nixosSystem {

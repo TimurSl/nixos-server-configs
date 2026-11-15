@@ -72,8 +72,6 @@ in {
   services.nginx = {
     virtualHosts = {
       "srv1.zenisoft.net.ua" = {
-        #forceSSL = true;
-        #enableACME = true;
         root = "/var/www/pelican/public";
 
         extraConfig = ''

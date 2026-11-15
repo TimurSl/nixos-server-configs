@@ -15,7 +15,6 @@
   extraCaches = {
     "https://nix-community.cachix.org" = "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=";
     "https://cache.nixos-cuda.org" = "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=";
-    "https://cuda-maintainers.cachix.org" = "cuda-maintainers.cachix.org-1:0dq3bujKpuEPMCX6U4WylrUDZ9JyUG0VpVZa7CNfq5E=";
     "https://numtide.cachix.org" = "numtide.cachix.org-1:2ps1kLBUWjxIneOy1Ik6cQjb41X0iXVXeHigGmycPPE=";
     "https://ai.cachix.org" = "ai.cachix.org-1:N9dzRK+alWwoKXQlnn0H6aUx0lU/mspIoz8hMvGvbbc=";
     "https://vicinae.cachix.org" = "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc=";
@@ -26,7 +25,6 @@
   coresPerJob = 4;
   buildFeatures = ["big-parallel" "benchmark"];
 in {
-  ### Hydra
 
   services.hydra = {
     enable = true;
@@ -68,6 +66,8 @@ in {
 
     allowed-uris = ["github:" "gitlab:" "git+https://" "git+ssh://" "https://"];
   };
+
+  nix.settings.keep-outputs = lib.mkForce false;
 
   nix.daemonCPUSchedPolicy = "idle";
   nix.daemonIOSchedClass = "idle";

@@ -40,7 +40,6 @@
 
     runScript = lib.getExe pkgs.pufferpanel;
 
-    # SteamCMD и часть старых dedicated servers используют 32-bit ELF.
     multiArch = true;
     includeClosures = true;
 

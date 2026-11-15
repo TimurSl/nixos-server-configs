@@ -5,7 +5,6 @@ let
   };
 
   users = {
-    # personal keys (maybe)
     melvi = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEETuYo8vW18NQN1ha1fB/zxd8ZoM9Cfe+rk5unXNv74";
   };
 
@@ -61,7 +60,6 @@ in {
   "secrets/koishi.env.age".publicKeys = groups.all;
   "secrets/satori.env.age".publicKeys = groups.all;
   "secrets/koishi.cd.key.age".publicKeys = groups.all;
-  #  "secrets/larpotvorets.env.age".publicKeys = groups.all;
   "secrets/dotasoundpad.env.age".publicKeys = groups.all;
   "secrets/opendub.cd.token.age".publicKeys = groups.all;
   "secrets/paperclip.env.age".publicKeys = groups.all;

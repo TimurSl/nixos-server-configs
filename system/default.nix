@@ -19,7 +19,5 @@
     ./nixld.nix
     ./patchouli.nix
     ./shell.nix
-    #    ./marisa.nix
-    #    ./lore.nix
   ];
 }

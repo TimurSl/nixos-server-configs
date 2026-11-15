@@ -269,9 +269,6 @@ in {
       "z ${mediaDirectory} 0750 root nginx -"
     ];
 
-    # Reuse the existing FTP password used by the server's file account. A
-    # separate age secret can be substituted later without changing the FTP
-    # or FolderSync layout.
     services.proftpd.ftpUsers.memes = {
       home = "${cfg.library}/";
       group = "memes";
@@ -296,8 +293,6 @@ in {
       };
     };
 
-    # A direct upload into /public causes an immediate rebuild. The timer
-    # remains as a fallback for files uploaded into nested directories.
     systemd.paths.meme-gallery = {
       wantedBy = ["multi-user.target"];
       pathConfig = {
@@ -319,8 +314,6 @@ in {
       forceSSL = true;
       enableACME = true;
 
-      # The gallery itself is generated outside the library. The normal
-      # prefix serves only /public, so /private is never exposed by nginx.
       locations."= /" = {
         root = cfg.galleryDirectory;
         index = "index.html";

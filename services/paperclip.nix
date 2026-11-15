@@ -2,7 +2,6 @@
   vpnAddress = "10.77.0.1";
   vpnPort = 38430;
 in {
-  # Paperclip's embedded PostgreSQL, workspace files and signing keys live here.
   systemd.tmpfiles.rules = ["d /var/lib/paperclip 0700 root root -"];
 
   age.secrets."paperclip-env" = {
@@ -13,7 +12,6 @@ in {
 
   virtualisation.oci-containers.backend = "docker";
   virtualisation.oci-containers.containers.paperclip = {
-    # Pinned stable GHCR image (linux/amd64); update the digest deliberately.
     image = "ghcr.io/paperclipai/paperclip@sha256:1661b3dd3fdf7a9b59542d1ced464c3faf9dc8309798b4d15a9923ed32795307";
     ports = ["127.0.0.1:13100:3100"];
     volumes = ["/var/lib/paperclip:/paperclip"];
@@ -28,7 +26,6 @@ in {
     extraOptions = ["--pids-limit=2048" "--stop-timeout=90"];
   };
 
-  # Only WireGuard clients can reach this endpoint; the container is loopback-only.
   services.nginx.virtualHosts."paperclip-vpn" = {
     listen = [
       {
@@ -42,7 +39,6 @@ in {
     locations."/" = {
       proxyPass = "http://127.0.0.1:13100";
       proxyWebsockets = true;
-      # The global recommended headers use $host (which strips :port).
       recommendedProxySettings = false;
       extraConfig = ''
         proxy_set_header Host ${vpnAddress}:${toString vpnPort};

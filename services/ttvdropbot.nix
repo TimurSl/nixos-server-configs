@@ -20,7 +20,6 @@
     forceSSL = true;
     enableACME = true;
 
-    #basicAuthFile = config.age.secrets."ttv-auth".path;
 
     locations."/" = {
       proxyPass = "http://127.0.0.1:8235";

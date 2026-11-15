@@ -40,8 +40,6 @@ in {
   services.nginx.virtualHosts."fm.larpdev.pro" = lib.nginx.mkProxy 5000 "";
 
   services.patchouli = {
-    # Patchouli instances define what to update. Webhook projects only map
-    # token files to instances.
     instances.larpfm = {
       flakePath = "/var/nixos-config";
       flakeRef = null;

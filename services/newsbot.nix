@@ -9,8 +9,6 @@
     mode = "0400";
   };
 
-  # The encrypted file is intentionally managed separately; no token value is
-  # stored in this Nix module.
   age.secrets."patchouli-newsbot-token" = {
     file = ../secrets/patchouli-newsbot.token.age;
     mode = "0400";
