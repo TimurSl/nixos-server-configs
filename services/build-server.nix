@@ -111,7 +111,6 @@ in {
   };
 
   users.users.builder = lib.systemUser.mkSystemUser "builder" {
-    useDefaultShell = true;
     hashedPassword = "*";
     useDefaultShell = true;
     openssh.authorizedKeys.keys =
