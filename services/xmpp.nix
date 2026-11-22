@@ -133,7 +133,10 @@ in {
 
     httpFileShare = {
       domain = uploadDomain;
-      http_external_url = "https://${uploadDomain}/";
+      # Serve uploads under the main host (https://xmpp.zenisoft.net.ua/file_share/...).
+      # Routing by the upload.* Host header returned 404 behind nginx.
+      http_host = domain;
+      http_external_url = "https://${domain}/";
       size_limit = 100 * 1024 * 1024;
       daily_quota = 1024 * 1024 * 1024;
       global_quota = 20 * 1024 * 1024 * 1024;
