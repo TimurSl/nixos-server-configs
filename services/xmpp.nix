@@ -187,7 +187,6 @@ in {
     after = ["acme-${domain}.service"];
     wants = ["acme-${domain}.service"];
     serviceConfig = {
-      SupplementaryGroups = [certGroup];
       LoadCredential = ["turn-secret:${config.age.secrets."xmpp-turn-secret".path}"];
       # The rendered config in /run/prosody contains the TURN secret.
       RuntimeDirectoryMode = "0750";
@@ -259,7 +258,9 @@ in {
   };
 
   # One cert for the XMPP domain and its components, obtained through nginx (HTTP-01).
-  users.groups.${certGroup}.members = [config.services.nginx.user];
+  # prosody is a real group member (not just SupplementaryGroups on the unit)
+  # so `sudo prosodyctl ...` can read the key too.
+  users.groups.${certGroup}.members = [config.services.nginx.user config.services.prosody.user];
   security.acme.certs.${domain} = {
     group = certGroup;
     # prosody reloads certs on SIGHUP; coturn has no reload, so it gets restarted.
