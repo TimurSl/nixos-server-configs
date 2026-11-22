@@ -64,4 +64,5 @@ in {
   "secrets/opendub.cd.token.age".publicKeys = groups.all;
   "secrets/paperclip.env.age".publicKeys = groups.all;
   "secrets/unigif.password.age".publicKeys = groups.all;
+  "secrets/xmpp.turn-secret.age".publicKeys = groups.all;
 }

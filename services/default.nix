@@ -31,6 +31,7 @@
     ./webmaze.nix
     ./unigif.nix
     ./build-server.nix
+    ./xmpp.nix
     ./dashboard
   ];
 }
