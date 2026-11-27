@@ -48,5 +48,6 @@
     p7zip
     nix-prefetch-github
     hartmanns-youkai-girl-bot.packages.${pkgs.stdenv.hostPlatform.system}.default
+	screen
   ];
 }
