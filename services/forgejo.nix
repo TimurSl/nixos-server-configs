@@ -49,9 +49,9 @@ in {
 
   environment.systemPackages = [cfg.package];
 
-  services.nginx.virtualHosts.${domain} = lib.nginx.mkProxy httpPort ''
+  services.nginx.virtualHosts.${domain} = lib.recursiveUpdate (lib.nginx.mkProxy httpPort ''
     client_max_body_size 1g;
-  '';
+  '') {locations."/".recommendedProxySettings = false;};
 
   systemd.services.forgejo-runner-register = {
     description = "Register the local Forgejo Actions runner";
@@ -136,9 +136,11 @@ in {
     serverAliases = map (owner: "${owner}.${pagesDomain}") (lib.tail pagesOwners);
     forceSSL = true;
     enableACME = true;
-    locations."/" = lib.nginx.mkLocationProxy pagesPort ''
-      client_max_body_size 512m;
-    '';
+    locations."/" =
+      lib.nginx.mkLocationProxy pagesPort ''
+        client_max_body_size 512m;
+      ''
+      // {recommendedProxySettings = false;};
   };
 
   networking.firewall.allowedTCPPorts = [sshPort];
