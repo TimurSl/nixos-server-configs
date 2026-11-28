@@ -32,6 +32,7 @@
     ./unigif.nix
     ./build-server.nix
     ./xmpp.nix
+    ./forgejo.nix
     ./dashboard
   ];
 }
