@@ -34,5 +34,6 @@
     ./xmpp.nix
     ./forgejo.nix
     ./dashboard
+	./anki-sync-server.nix
   ];
 }

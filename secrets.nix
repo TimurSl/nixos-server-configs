@@ -65,4 +65,5 @@ in {
   "secrets/paperclip.env.age".publicKeys = groups.all;
   "secrets/unigif.password.age".publicKeys = groups.all;
   "secrets/xmpp.turn-secret.age".publicKeys = groups.all;
+  "secrets/anki.pass.age".publicKeys = groups.all;
 }
