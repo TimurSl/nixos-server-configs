@@ -128,6 +128,7 @@
           nixpkgs.overlays = [
             mdgh.overlays.minecraft
             lore.overlays.default
+            pufferpanel.overlays.default  
 
             (final: prev: {
               p4d = prev.p4d.overrideAttrs (_old: {
