@@ -1598,16 +1598,16 @@
         "nixpkgs": "nixpkgs_27"
       },
       "locked": {
-        "lastModified": 1796039196,
-        "narHash": "sha256-krtf8WlxnTvl7Ta3piujihzdzStZl0ymk4PhESVlLkc=",
+        "lastModified": 1796064099,
+        "narHash": "sha256-LUNwz6IzB699+5VamI4nhZyuO1P9KVB4da/cMuTfFMg=",
         "owner": "TimurSl",
-        "repo": "pufferpanel-with-backups",
-        "rev": "38a17162d2391377eaf0c24066564c157abbfe17",
+        "repo": "pufferpanel",
+        "rev": "00eb84a8f10c898800f0f6f61887940e963e49c2",
         "type": "github"
       },
       "original": {
         "owner": "TimurSl",
-        "repo": "pufferpanel-with-backups",
+        "repo": "pufferpanel",
         "type": "github"
       }
     },

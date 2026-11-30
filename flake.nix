@@ -37,7 +37,7 @@
     opendub-online.url = "github:TimurSl/opendub";
     webmaze.url = "github:TimurSl/webmaze";
     unigif.url = "github:TimurSl/unigif";
-    pufferpanel.url = "github:TimurSl/pufferpanel-with-backups";
+    pufferpanel.url = "github:TimurSl/pufferpanel";
   };
 
   outputs = {
