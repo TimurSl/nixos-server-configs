@@ -34,6 +34,7 @@
     ./xmpp.nix
     ./forgejo.nix
     ./dashboard
-	./anki-sync-server.nix
+    ./anki-sync-server.nix
+    ./obsidian-livesync.nix
   ];
 }

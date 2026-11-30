@@ -19,6 +19,7 @@ in {
   "secrets/larpfm.env.age".publicKeys = groups.all;
   "secrets/yarosh.netbird.setup.key.age".publicKeys = groups.all;
   "secrets/obsidian.env.age".publicKeys = groups.all;
+  "secrets/obsidian-livesync.pass.age".publicKeys = groups.all;
   "secrets/docmost.secret.age".publicKeys = groups.all;
   "secrets/docmost.db-pass.age".publicKeys = groups.all;
   "secrets/docmost.smtp-pass.age".publicKeys = groups.all;
