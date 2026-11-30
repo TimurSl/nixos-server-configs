@@ -113,14 +113,41 @@ in {
     };
   };
 
-  systemd.services.pufferpanel.serviceConfig.ExecPaths = [
-    "/var/lib/pufferpanel/servers"
-  ];
+  #systemd.services.pufferpanel.serviceConfig.ExecPaths = [
+  #  "/var/lib/pufferpanel/servers"
+  #];
+
+  #systemd.tmpfiles.rules = [
+  #  "d /var/lib/private/pufferpanel/steamcmd 0755 pufferpanel pufferpanel -"
+  #];
+
+  users.users.pufferpanel = {
+    isSystemUser = true;
+    group = "pufferpanel";
+  };
+  users.groups.pufferpanel = {};
+
+  systemd.services.pufferpanel.serviceConfig = {
+    # DynamicUser makes systemd force RestrictSUIDSGID, whose seccomp filter
+    # blocks openat2, so run as a fixed system user instead
+    DynamicUser = lib.mkForce false;
+    User = "pufferpanel";
+    Group = "pufferpanel";
+    # the hardening DynamicUser turned on, except RestrictSUIDSGID
+    ProtectSystem = "strict";
+    PrivateTmp = true;
+    RemoveIPC = true;
+    NoNewPrivileges = true;
+
+    ExecPaths = [
+      "/var/lib/pufferpanel/servers"
+    ];
+  };
 
   systemd.tmpfiles.rules = [
-    "d /var/lib/private/pufferpanel/steamcmd 0755 pufferpanel pufferpanel -"
+    "d /var/lib/pufferpanel/steamcmd 0755 pufferpanel pufferpanel -"
   ];
-
+  
   networking.firewall.allowedTCPPorts = [
     5657
     25565
