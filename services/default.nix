@@ -36,5 +36,6 @@
     ./dashboard
     ./anki-sync-server.nix
     ./obsidian-livesync.nix
+    ./fallout-tabletop.nix
   ];
 }

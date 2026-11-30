@@ -38,6 +38,8 @@
     webmaze.url = "github:TimurSl/webmaze";
     unigif.url = "github:TimurSl/unigif";
     pufferpanel.url = "github:TimurSl/pufferpanel";
+    fallout-tabletop-hub.url = "github:ArtemSl1nko/fallout-tabletop-hub";
+    fallout-tabletop-hub.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {
@@ -76,6 +78,7 @@
     webmaze,
     unigif,
     pufferpanel,
+    fallout-tabletop-hub,
     ...
   }: let
     system = "x86_64-linux";
@@ -120,6 +123,7 @@
         webmaze.nixosModules.default
         unigif.nixosModules.default
         pufferpanel.nixosModules.default
+        fallout-tabletop-hub.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [
