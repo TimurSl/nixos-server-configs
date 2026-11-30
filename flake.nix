@@ -37,6 +37,7 @@
     opendub-online.url = "github:TimurSl/opendub";
     webmaze.url = "github:TimurSl/webmaze";
     unigif.url = "github:TimurSl/unigif";
+    pufferpanel.url = "github:TimurSl/pufferpanel-with-backups";
   };
 
   outputs = {
@@ -74,6 +75,7 @@
     opendub-online,
     webmaze,
     unigif,
+    pufferpanel,
     ...
   }: let
     system = "x86_64-linux";
@@ -117,6 +119,7 @@
         opendub-online.nixosModules.default
         webmaze.nixosModules.default
         unigif.nixosModules.default
+        pufferpanel.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [
