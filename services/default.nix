@@ -5,7 +5,7 @@
     ./n8n.nix
     ./p4.nix
     ./larpfm.nix
-    ./teamspeak.nix
+#    ./teamspeak.nix
     ./syncthing.nix
     ./meme-gallery.nix
     ./netbirdclient.nix
