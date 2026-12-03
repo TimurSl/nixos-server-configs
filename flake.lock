@@ -321,6 +321,26 @@
         "url": "https://codeberg.org/melvi/helpmeerin"
       }
     },
+    "fallout-tabletop-hub": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796075680,
+        "narHash": "sha256-KnGnsYpgZpifW9EdeYN1g+/i0qTXITS5BQsqO86JzbY=",
+        "owner": "ArtemSl1nko",
+        "repo": "fallout-tabletop-hub",
+        "rev": "f6da1161bf2d45ceb795bdaf9299212c59952e33",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ArtemSl1nko",
+        "repo": "fallout-tabletop-hub",
+        "type": "github"
+      }
+    },
     "fireshare": {
       "inputs": {
         "nixpkgs": "nixpkgs_10"
@@ -1721,6 +1741,7 @@
         "cool-ruby-pug": "cool-ruby-pug",
         "dota-voice-bot": "dota-voice-bot",
         "erinerin": "erinerin",
+        "fallout-tabletop-hub": "fallout-tabletop-hub",
         "fireshare": "fireshare",
         "hartmanns-youkai-girl-bot": "hartmanns-youkai-girl-bot",
         "hermes-agent": "hermes-agent",
@@ -1988,11 +2009,11 @@
         "nixpkgs": "nixpkgs_31"
       },
       "locked": {
-        "lastModified": 1794658531,
-        "narHash": "sha256-WkqIPJLwELCosEbXsY5a3dhCkQEu8OAPuiQ1mqjMwlk=",
+        "lastModified": 1796251055,
+        "narHash": "sha256-5WLmG2HVbkiHkWYtQVFllKIJ21e0Z5QphzITgqVmOic=",
         "owner": "TimurSl",
         "repo": "unigif",
-        "rev": "0945334c945512f53c1c35b2964948c163f0ae5f",
+        "rev": "2f09393d753e843a48cec8d69550484ff9af165b",
         "type": "github"
       },
       "original": {
