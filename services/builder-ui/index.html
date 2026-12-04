@@ -35,7 +35,6 @@
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
-  /* Ambient glow */
   body::before, body::after {
     content: ""; position: fixed; z-index: -1; border-radius: 50%;
     filter: blur(90px); opacity: .55; pointer-events: none;
@@ -53,7 +52,6 @@
   button { font: inherit; color: inherit; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 22px 80px; }
 
-  /* Header */
   header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 34px; }
   .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
   .logo {
@@ -77,14 +75,12 @@
   @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,.55); } 80%,100% { box-shadow: 0 0 0 8px rgba(52,211,153,0); } }
   @keyframes ping-blue { 0% { box-shadow: 0 0 0 0 rgba(96,165,250,.6); } 80%,100% { box-shadow: 0 0 0 8px rgba(96,165,250,0); } }
 
-  /* Cards */
   .card {
     background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
     border: 1px solid var(--line); border-radius: var(--radius);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   }
 
-  /* Add input */
   .add { padding: 22px; position: relative; overflow: hidden; margin-bottom: 30px; }
   .add::before {
     content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
@@ -123,7 +119,6 @@
   .add-opts .hint { margin-left: auto; }
   .add-opts .hint a { color: var(--violet); text-decoration: none; cursor: pointer; }
 
-  /* Switch */
   .switch { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
   .switch input { display: none; }
   .switch .track { width: 34px; height: 20px; border-radius: 99px; background: rgba(255,255,255,.12); position: relative; transition: background .2s; flex: none; }
@@ -131,12 +126,10 @@
   .switch input:checked + .track { background: linear-gradient(90deg, #8b5cf6, #22d3ee); }
   .switch input:checked + .track::after { transform: translateX(14px); background: #fff; }
 
-  /* Section header */
   .section-head { display: flex; align-items: baseline; gap: 12px; margin: 0 4px 14px; }
   .section-head h2 { margin: 0; font-size: 15px; font-weight: 650; }
   .section-head .count { color: var(--faint); font-size: 13px; }
 
-  /* Inputs */
   .inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); gap: 16px; align-items: start; }
   .input { min-width: 0; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 14px; transition: border-color .2s; animation: rise .35s ease both; }
   .input:hover { border-color: var(--line-2); }
@@ -191,7 +184,6 @@
   .empty h3 { color: var(--text); margin: 0 0 6px; }
   .banner { margin-bottom: 20px; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(251,113,133,.3); background: rgba(251,113,133,.08); color: #fecdd3; font-size: 14px; }
 
-  /* Setup guide */
   .guide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .step { padding: 22px; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; }
   .step > div, .twocol > div { min-width: 0; }
@@ -213,7 +205,6 @@
   .twocol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .twocol h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
 
-  /* Toasts */
   .toasts { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 20; align-items: center; }
   .toast {
     padding: 11px 16px; border-radius: 12px; background: rgba(20,19,30,.92); border: 1px solid var(--line-2); font-size: 14px;
@@ -254,7 +245,6 @@
     <a class="pill" id="hydra-link" href="#" target="_blank" rel="noopener">Hydra ↗</a>
   </header>
 
-  <!-- INPUTS -->
   <main id="tab-inputs">
     <div id="banner" class="banner hidden"></div>
 
@@ -286,7 +276,6 @@
     <div id="inputs" class="inputs"></div>
   </main>
 
-  <!-- SETUP -->
   <main id="tab-setup" class="hidden">
     <div class="guide" id="guide"></div>
   </main>
@@ -319,7 +308,6 @@ let state = null;
 let busy = new Set();
 let setup = null;
 
-// ---------- helpers ----------
 function ago(ts) {
   if (!ts) return "never";
   const d = Math.max(0, Math.floor(Date.now() / 1000 - ts));
@@ -377,7 +365,6 @@ function slugFromFlake(url) {
   return name.slice(0, 64);
 }
 
-// ---------- rendering: inputs ----------
 function renderStatus() {
   const dot = $("#status-dot"), text = $("#status-text");
   if (!state) return;
@@ -464,7 +451,6 @@ function renderInputs() {
     return;
   }
   box.style.display = "";
-  // Keep focus/scroll stable: only re-render when something changed.
   const html = inputs.map(inputCard).join("");
   if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
 }
@@ -479,7 +465,6 @@ async function refresh() {
   renderInputs();
 }
 
-// ---------- actions ----------
 async function act(name, action, extra) {
   if (action === "delete") {
     if (!confirm(`Delete "${name}"?\n\nIts Hydra jobset and build history are removed. Paths already in the cache stay until garbage collection.`)) return;
@@ -536,7 +521,6 @@ $("#add-form").addEventListener("submit", async (ev) => {
   }
 });
 
-// ---------- tabs ----------
 function showTab(t) {
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
   $("#tab-inputs").classList.toggle("hidden", t !== "inputs");
@@ -553,7 +537,6 @@ document.addEventListener("click", (ev) => {
   setTimeout(() => { const el = document.getElementById("step-" + g.dataset.goto); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
 });
 
-// ---------- rendering: client setup guide ----------
 function hl(code, lang) {
   let s = esc(code);
   if (lang === "nix") {
@@ -687,7 +670,6 @@ $("#guide").addEventListener("click", (ev) => {
   if (c) copy(c.dataset.copy, c);
 });
 
-// ---------- boot ----------
 if (location.hash === "#setup") showTab("setup");
 refresh();
 setInterval(() => { if (!document.hidden) refresh(); }, 4000);

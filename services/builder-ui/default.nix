@@ -1,6 +1,3 @@
-# Builder UI: a very small front-end for Hydra at http://10.77.0.1:3301
-# (WireGuard only). Add a flake, press Build, get it in the binary cache.
-# The page also has a "Client setup" tab with ready-to-paste config.
 {
   config,
   lib,
@@ -26,10 +23,8 @@
     hydraUrl = "http://127.0.0.1:${toString hydra.port}";
     hydraPublicUrl = hydra.hydraURL;
     hydraUser = user;
-    # Every input becomes a flake jobset in this Hydra project.
     project = "inputs";
     projectDisplayName = "Builder inputs";
-    # "Auto" inputs are checked for new commits this often (seconds).
     autoInterval = 300;
     keepEvaluations = 3;
 
@@ -48,8 +43,6 @@ in {
   users.users.${user} = lib.systemUser.mkSystemUser user {};
   users.groups.${user} = {};
 
-  # Creates (or refreshes) an admin account in Hydra for the UI, with a random
-  # password that only lives on this machine.
   systemd.services.builder-ui-hydra-user = {
     description = "Create the Hydra account used by Builder UI";
     wantedBy = ["multi-user.target"];

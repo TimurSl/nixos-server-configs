@@ -1,16 +1,3 @@
-"""Builder UI: a tiny, friendly front-end for Hydra.
-
-One "input" is one flake. Each input is stored as a flake jobset inside a
-single Hydra project, so Hydra still does all the real work (evaluation,
-building, logs) and Harmonia serves the results as a binary cache.
-
-The UI only knows a handful of actions: add an input, build it, retry
-failures, stop it, toggle automatic rebuilds and delete it.
-
-Run: app.py <config.json>
-Only the Python standard library is used.
-"""
-
 import http.cookiejar
 import json
 import os
@@ -31,10 +18,9 @@ PROJECT = CONFIG["project"]
 HERE = os.path.dirname(os.path.abspath(__file__))
 INDEX_HTML = open(CONFIG.get("indexHtml") or os.path.join(HERE, "index.html"), "rb").read()
 
-MAX_BUILDS = 40  # builds shown per input
-STATE_TTL = 3  # seconds a computed snapshot is reused
+MAX_BUILDS = 40
+STATE_TTL = 3
 
-# https://github.com/NixOS/hydra: $jobsetNameRE / $projectNameRE
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]{0,63}$")
 FLAKE_RE = re.compile(r"^[A-Za-z][^\s\"'<>`]{0,499}$")
 
@@ -52,16 +38,13 @@ BUILD_STATUS = {
     12: "non-deterministic",
 }
 
-
 class HydraError(Exception):
     def __init__(self, status, message):
         super().__init__(message)
         self.status = status
         self.message = message
 
-
 class Hydra:
-    """Minimal Hydra REST client that logs in on demand."""
 
     def __init__(self):
         self.jar = http.cookiejar.CookieJar()
@@ -74,7 +57,6 @@ class Hydra:
         req.add_header("Accept", "application/json")
         if data is not None:
             req.add_header("Content-Type", "application/json")
-        # Hydra rejects POSTs whose Referer/Origin is not its own base URL.
         req.add_header("Referer", HYDRA + "/")
         req.add_header("Origin", HYDRA)
         try:
@@ -112,36 +94,23 @@ class Hydra:
             self.login()
         return self._request(method, path, body)
 
-
 hydra = Hydra()
-# Finished builds rarely change (only when restarted), so cache them briefly.
-build_cache = {}  # id -> (fetched_at, simplified build)
+build_cache = {}
 BUILD_CACHE_TTL = 60
 build_cache_lock = threading.Lock()
-# Separate pools: input lookups fan out into build lookups, and sharing one
-# pool between the two levels could deadlock.
 input_pool = ThreadPoolExecutor(max_workers=6)
 build_pool = ThreadPoolExecutor(max_workers=8)
-
 
 def q(s):
     return urllib.parse.quote(s, safe="")
 
-
 def split_name(nixname):
-    """myapp-1.2.3 -> (myapp, 1.2.3), like builtins.parseDrvName."""
     m = re.match(r"^(.*?)-(\d.*)$", nixname or "")
     return (m.group(1), m.group(2)) if m else (nixname or "", "")
 
-
 def short_rev(flake):
-    """Pull a short commit id out of a locked flake URL, if there is one."""
     m = re.search(r"(?:[?&]rev=|/)([0-9a-f]{40})(?:[?&#]|$)", flake or "")
     return m.group(1)[:7] if m else ""
-
-
-# --- reading state ---------------------------------------------------------
-
 
 def simplify_build(b):
     outputs = b.get("buildoutputs") or {}
@@ -165,7 +134,6 @@ def simplify_build(b):
         "url": f"{HYDRA_PUBLIC}/build/{b.get('id')}",
     }
 
-
 def get_build(build_id):
     with build_cache_lock:
         cached = build_cache.get(build_id)
@@ -179,7 +147,6 @@ def get_build(build_id):
             build_cache.pop(build_id, None)
     return b
 
-
 def jobset_names():
     try:
         project = hydra.call("GET", f"/project/{q(PROJECT)}")
@@ -188,7 +155,6 @@ def jobset_names():
             return []
         raise
     return sorted(project.get("jobsets") or [], key=str.lower)
-
 
 def input_state(name):
     base = f"/jobset/{q(PROJECT)}/{q(name)}"
@@ -241,17 +207,14 @@ def input_state(name):
         "url": f"{HYDRA_PUBLIC}/jobset/{q(PROJECT)}/{q(name)}",
     }
 
-
 def safe_input_state(name):
     try:
         return input_state(name)
     except HydraError as e:
         return {"name": name, "phase": "error", "error": e.message, "builds": [], "counts": {}}
 
-
 _snapshot = {"time": 0, "data": None}
 _snapshot_lock = threading.Lock()
-
 
 def state(fresh=False):
     with _snapshot_lock:
@@ -268,7 +231,6 @@ def state(fresh=False):
         _snapshot.update(time=time.time(), data=data)
         return data
 
-
 def setup_info():
     try:
         with open(CONFIG["cachePublicKeyFile"]) as f:
@@ -283,15 +245,11 @@ def setup_info():
         "autoInterval": CONFIG["autoInterval"],
     }
 
-
-# --- changing state ----------------------------------------------------------
-
-
 def jobset_body(name, flake, auto, description=""):
     return {
         "name": name,
         "description": description,
-        "type": 1,  # flake
+        "type": 1,
         "flake": flake,
         "enabled": 1,
         "visible": True,
@@ -300,7 +258,6 @@ def jobset_body(name, flake, auto, description=""):
         "keepnr": CONFIG["keepEvaluations"],
         "emailoverride": "",
     }
-
 
 def ensure_project():
     try:
@@ -320,10 +277,8 @@ def ensure_project():
             },
         )
 
-
 def trigger(name):
     hydra.call("POST", f"/api/push?jobsets={q(PROJECT + ':' + name)}&force=1")
-
 
 def add_input(body):
     name = str(body.get("name") or "").strip()
@@ -339,13 +294,11 @@ def add_input(body):
     if body.get("build", True):
         trigger(name)
 
-
 def latest_eval(name):
     evals = (hydra.call("GET", f"/jobset/{q(PROJECT)}/{q(name)}/evals") or {}).get("evals") or []
     if not evals:
         raise HydraError(409, "This input hasn't been evaluated yet.")
     return evals[0]["id"]
-
 
 def set_auto(name, auto):
     js = hydra.call("GET", f"/jobset/{q(PROJECT)}/{q(name)}")
@@ -354,7 +307,6 @@ def set_auto(name, auto):
         f"/jobset/{q(PROJECT)}/{q(name)}",
         jobset_body(name, js["flake"], auto, js.get("description") or ""),
     )
-
 
 def run_action(name, action, body):
     if action == "build":
@@ -368,10 +320,6 @@ def run_action(name, action, body):
         set_auto(name, bool(body.get("auto")))
     else:
         raise HydraError(404, "Unknown action.")
-
-
-# --- HTTP --------------------------------------------------------------------
-
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "builder-ui"
@@ -392,8 +340,6 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def body(self):
-        # Cross-site forms can't send application/json without a CORS
-        # preflight, which we never answer: a cheap CSRF guard.
         if not (self.headers.get("Content-Type") or "").startswith("application/json"):
             raise HydraError(415, "Expected application/json.")
         length = int(self.headers.get("Content-Length") or 0)
@@ -435,7 +381,7 @@ class Handler(BaseHTTPRequestHandler):
         except HydraError as e:
             status = e.status if 400 <= e.status < 600 else 502
             self.send(status, {"error": e.message})
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             self.send(500, {"error": f"{type(e).__name__}: {e}"})
 
     def do_GET(self):
@@ -447,13 +393,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self):
         self.route("DELETE")
 
-
 def main():
     server = ThreadingHTTPServer((CONFIG.get("listenAddress", "0.0.0.0"), int(CONFIG["port"])), Handler)
     server.daemon_threads = True
     print(f"builder-ui listening on {server.server_address}, Hydra at {HYDRA}", flush=True)
     server.serve_forever()
-
 
 if __name__ == "__main__":
     main()
