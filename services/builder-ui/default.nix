@@ -51,7 +51,7 @@ in {
     before = ["builder-ui.service"];
     path = [pkgs.coreutils pkgs.libargon2];
     environment = {
-      HYDRA_DBI = hydra.dbi;
+      HYDRA_DATABASE_URL = lib.replaceStrings ["%"] ["%%"] hydra.dbUrl;
       HYDRA_DATA = "/var/lib/hydra";
       HYDRA_CONFIG = "/var/lib/hydra/hydra.conf";
     };
