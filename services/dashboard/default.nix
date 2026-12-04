@@ -204,6 +204,11 @@
                 check-url = "http://127.0.0.1:${toString hydraPort}";
               }
               {
+                title = "Builder";
+                url = "http://${wgIp}:3301";
+                check-url = "http://127.0.0.1:3301";
+              }
+              {
                 title = "Binary cache";
                 url = "http://${wgIp}:${toString cachePort}/nix-cache-info";
                 check-url = "http://127.0.0.1:${toString cachePort}/nix-cache-info";

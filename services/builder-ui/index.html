@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builder</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M16 2l12 7v14l-12 7-12-7V9z'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #07070c;
+    --panel: rgba(255, 255, 255, 0.035);
+    --panel-2: rgba(255, 255, 255, 0.06);
+    --line: rgba(255, 255, 255, 0.08);
+    --line-2: rgba(255, 255, 255, 0.14);
+    --text: #ecebf5;
+    --muted: #8f8ca6;
+    --faint: #5d5a72;
+    --violet: #a78bfa;
+    --cyan: #22d3ee;
+    --ok: #34d399;
+    --bad: #fb7185;
+    --warn: #fbbf24;
+    --run: #60a5fa;
+    --grad: linear-gradient(135deg, #a78bfa 0%, #818cf8 45%, #22d3ee 100%);
+    --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  /* Ambient glow */
+  body::before, body::after {
+    content: ""; position: fixed; z-index: -1; border-radius: 50%;
+    filter: blur(90px); opacity: .55; pointer-events: none;
+  }
+  body::before { width: 620px; height: 620px; left: -180px; top: -220px; background: radial-gradient(circle, #6d28d9 0%, transparent 65%); }
+  body::after { width: 560px; height: 560px; right: -200px; top: 120px; background: radial-gradient(circle, #0e7490 0%, transparent 65%); opacity: .4; }
+  .grid-bg {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 70%);
+    opacity: .5;
+  }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 22px 80px; }
+
+  /* Header */
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 34px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+  .logo {
+    width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px;
+    background: var(--grad); box-shadow: 0 8px 30px -8px rgba(139, 92, 246, .7);
+  }
+  .brand h1 { margin: 0; font-size: 21px; letter-spacing: -.02em; font-weight: 700; }
+  .brand small { display: block; color: var(--muted); font-size: 12.5px; margin-top: -2px; }
+  .tabs { display: flex; padding: 4px; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .tab { border: 0; background: none; padding: 7px 14px; border-radius: 9px; cursor: pointer; color: var(--muted); font-weight: 550; font-size: 14px; }
+  .tab.active { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--line); color: var(--muted); font-size: 13px; text-decoration: none;
+  }
+  a.pill:hover { color: var(--text); border-color: var(--line-2); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+  .dot.live { background: var(--ok); box-shadow: 0 0 0 0 rgba(52, 211, 153, .6); animation: ping 2s infinite; }
+  .dot.busy { background: var(--run); animation: ping-blue 1.6s infinite; }
+  .dot.down { background: var(--bad); }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,.55); } 80%,100% { box-shadow: 0 0 0 8px rgba(52,211,153,0); } }
+  @keyframes ping-blue { 0% { box-shadow: 0 0 0 0 rgba(96,165,250,.6); } 80%,100% { box-shadow: 0 0 0 8px rgba(96,165,250,0); } }
+
+  /* Cards */
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+    border: 1px solid var(--line); border-radius: var(--radius);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+
+  /* Add input */
+  .add { padding: 22px; position: relative; overflow: hidden; margin-bottom: 30px; }
+  .add::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: linear-gradient(135deg, rgba(167,139,250,.55), transparent 40%, transparent 60%, rgba(34,211,238,.45));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  .add h2 { margin: 0 0 4px; font-size: 17px; letter-spacing: -.01em; }
+  .add p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+  .add-row { display: grid; grid-template-columns: 1fr 220px auto; gap: 10px; }
+  .field { position: relative; }
+  .field label { position: absolute; left: 14px; top: 8px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); pointer-events: none; }
+  .field input {
+    width: 100%; height: 56px; padding: 22px 14px 8px; border-radius: 12px; outline: none;
+    background: rgba(0,0,0,.35); border: 1px solid var(--line-2); color: var(--text);
+    font: 14.5px var(--mono); transition: border-color .15s, box-shadow .15s;
+  }
+  .field input::placeholder { color: #4a475c; }
+  .field input:focus { border-color: rgba(167,139,250,.7); box-shadow: 0 0 0 4px rgba(167,139,250,.15); }
+  .btn {
+    height: 40px; padding: 0 16px; border-radius: 11px; border: 1px solid var(--line-2); background: var(--panel-2);
+    cursor: pointer; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .08s, background .15s, border-color .15s, opacity .15s; white-space: nowrap; text-decoration: none;
+  }
+  .btn:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.22); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: .45; cursor: default; transform: none; }
+  .btn.primary { border: 0; background: var(--grad); color: #0b0a14; box-shadow: 0 8px 28px -10px rgba(129,140,248,.9); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.big { height: 56px; padding: 0 24px; font-size: 15px; border-radius: 12px; }
+  .btn.ghost { background: none; border-color: transparent; color: var(--muted); }
+  .btn.ghost:hover { color: var(--text); background: var(--panel-2); }
+  .btn.danger:hover { color: var(--bad); border-color: rgba(251,113,133,.4); background: rgba(251,113,133,.08); }
+  .btn.sm { height: 32px; padding: 0 11px; font-size: 13px; border-radius: 9px; }
+  .add-opts { display: flex; align-items: center; gap: 22px; margin-top: 14px; flex-wrap: wrap; color: var(--muted); font-size: 13.5px; }
+  .add-opts .hint { margin-left: auto; }
+  .add-opts .hint a { color: var(--violet); text-decoration: none; cursor: pointer; }
+
+  /* Switch */
+  .switch { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; }
+  .switch input { display: none; }
+  .switch .track { width: 34px; height: 20px; border-radius: 99px; background: rgba(255,255,255,.12); position: relative; transition: background .2s; flex: none; }
+  .switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #cfcde0; transition: transform .2s; }
+  .switch input:checked + .track { background: linear-gradient(90deg, #8b5cf6, #22d3ee); }
+  .switch input:checked + .track::after { transform: translateX(14px); background: #fff; }
+
+  /* Section header */
+  .section-head { display: flex; align-items: baseline; gap: 12px; margin: 0 4px 14px; }
+  .section-head h2 { margin: 0; font-size: 15px; font-weight: 650; }
+  .section-head .count { color: var(--faint); font-size: 13px; }
+
+  /* Inputs */
+  .inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); gap: 16px; align-items: start; }
+  .input { min-width: 0; padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 14px; transition: border-color .2s; animation: rise .35s ease both; }
+  .input:hover { border-color: var(--line-2); }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .input-top { display: flex; align-items: flex-start; gap: 12px; }
+  .input-title { min-width: 0; flex: 1; }
+  .input-title h3 { margin: 0; font-size: 17px; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
+  .flake { font: 12.5px var(--mono); color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip { font: 11.5px var(--mono); padding: 2px 7px; border-radius: 6px; background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); font-weight: 400; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid; flex: none; text-transform: capitalize;
+  }
+  .badge .dot { width: 7px; height: 7px; }
+  .b-ok { color: var(--ok); border-color: rgba(52,211,153,.3); background: rgba(52,211,153,.08); } .b-ok .dot { background: var(--ok); }
+  .b-failed, .b-error { color: var(--bad); border-color: rgba(251,113,133,.3); background: rgba(251,113,133,.08); } .b-failed .dot, .b-error .dot { background: var(--bad); }
+  .b-building, .b-evaluating { color: var(--run); border-color: rgba(96,165,250,.3); background: rgba(96,165,250,.08); }
+  .b-building .dot, .b-evaluating .dot { background: var(--run); animation: ping-blue 1.6s infinite; }
+  .b-waiting { color: var(--warn); border-color: rgba(251,191,36,.3); background: rgba(251,191,36,.07); } .b-waiting .dot { background: var(--warn); }
+  .b-new { color: var(--muted); border-color: var(--line-2); background: var(--panel); }
+
+  .bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,.06); overflow: hidden; display: flex; }
+  .bar span { height: 100%; transition: width .5s ease; }
+  .bar .s-ok { background: var(--ok); } .bar .s-failed { background: var(--bad); }
+  .bar .s-pending { background: repeating-linear-gradient(45deg, #3b82f6 0 6px, #60a5fa 6px 12px); background-size: 17px 17px; animation: stripes 1s linear infinite; }
+  .bar.indeterminate span { width: 35%; background: var(--grad); animation: slide 1.4s ease-in-out infinite; border-radius: 99px; }
+  @keyframes stripes { to { background-position: 17px 0; } }
+  @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; color: var(--faint); font-size: 12.5px; }
+  .meta b { color: var(--muted); font-weight: 550; }
+
+  .builds { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: rgba(0,0,0,.2); }
+  .build { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center; padding: 9px 12px; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .build:first-child { border-top: 0; }
+  .build .dot.ok { background: var(--ok); } .build .dot.failed { background: var(--bad); } .build .dot.pending { background: var(--run); animation: ping-blue 1.6s infinite; }
+  .build-name { min-width: 0; }
+  .build-name .job { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .build-name .sub { font: 11.5px var(--mono); color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .build-actions { display: flex; gap: 4px; align-items: center; }
+  .icon-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent; background: none; cursor: pointer; color: var(--muted); display: grid; place-items: center; text-decoration: none; }
+  .icon-btn:hover { background: var(--panel-2); border-color: var(--line); color: var(--text); }
+  .more { padding: 8px 12px; color: var(--faint); font-size: 12.5px; border-top: 1px solid var(--line); }
+  .err {
+    font: 12px/1.55 var(--mono); color: #fecdd3; background: rgba(251,113,133,.07); border: 1px solid rgba(251,113,133,.22);
+    border-radius: 12px; padding: 10px 12px; max-height: 160px; overflow: auto; white-space: pre-wrap; word-break: break-word; margin: 0;
+  }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding-top: 2px; }
+  .actions .spacer { flex: 1; }
+
+  .empty { text-align: center; padding: 56px 20px; color: var(--muted); }
+  .empty .big-ico { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 18px; display: grid; place-items: center; background: var(--panel-2); border: 1px solid var(--line-2); }
+  .empty h3 { color: var(--text); margin: 0 0 6px; }
+  .banner { margin-bottom: 20px; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(251,113,133,.3); background: rgba(251,113,133,.08); color: #fecdd3; font-size: 14px; }
+
+  /* Setup guide */
+  .guide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .step { padding: 22px; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; }
+  .step > div, .twocol > div { min-width: 0; }
+  .step-n { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; background: var(--panel-2); border: 1px solid var(--line-2); }
+  .step:first-child .step-n { background: var(--grad); color: #0b0a14; border: 0; }
+  .step h3 { margin: 2px 0 6px; font-size: 16.5px; letter-spacing: -.01em; }
+  .step p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+  .step p code, .note code { font: 12.5px var(--mono); background: var(--panel-2); padding: 1px 6px; border-radius: 5px; color: var(--text); }
+  .step .opt { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); border: 1px solid var(--line-2); border-radius: 6px; padding: 1px 6px; margin-left: 8px; vertical-align: middle; }
+  .code { position: relative; margin: 0 0 12px; }
+  .code pre {
+    margin: 0; padding: 14px 16px; padding-right: 76px; border-radius: 12px; background: rgba(0,0,0,.45); border: 1px solid var(--line);
+    font: 13px/1.6 var(--mono); color: #d8d6e8; overflow-x: auto;
+  }
+  .code .tag { position: absolute; right: 12px; bottom: 10px; font: 10.5px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .06em; }
+  .code .copy { position: absolute; top: 8px; right: 8px; }
+  .tok-c { color: #6b6884; } .tok-s { color: #86efac; } .tok-k { color: #c4b5fd; }
+  .note { font-size: 13.5px; color: var(--muted); border-left: 2px solid var(--violet); padding: 2px 0 2px 12px; margin: 4px 0 0; }
+  .twocol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .twocol h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  /* Toasts */
+  .toasts { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 20; align-items: center; }
+  .toast {
+    padding: 11px 16px; border-radius: 12px; background: rgba(20,19,30,.92); border: 1px solid var(--line-2); font-size: 14px;
+    box-shadow: 0 16px 40px -12px rgba(0,0,0,.8); backdrop-filter: blur(10px); animation: rise .25s ease both; max-width: min(560px, 92vw);
+    display: flex; gap: 10px; align-items: center;
+  }
+  .toast.bad { border-color: rgba(251,113,133,.45); }
+  .toast.good .dot { background: var(--ok); } .toast.bad .dot { background: var(--bad); }
+
+  .spin { width: 15px; height: 15px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: rot .7s linear infinite; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  .hidden { display: none !important; }
+
+  @media (max-width: 760px) {
+    .add-row { grid-template-columns: 1fr; }
+    .step { grid-template-columns: minmax(0, 1fr); }
+    .brand { width: 100%; }
+    .add-opts .hint { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b0a14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
+      </div>
+      <div><h1>Builder</h1><small>Build flakes, fill the cache</small></div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="inputs">Inputs</button>
+      <button class="tab" data-tab="setup">Client setup</button>
+    </nav>
+    <span class="pill" id="status-pill"><span class="dot" id="status-dot"></span><span id="status-text">Connecting…</span></span>
+    <a class="pill" id="hydra-link" href="#" target="_blank" rel="noopener">Hydra ↗</a>
+  </header>
+
+  <!-- INPUTS -->
+  <main id="tab-inputs">
+    <div id="banner" class="banner hidden"></div>
+
+    <form class="card add" id="add-form" autocomplete="off">
+      <h2>Add input</h2>
+      <p class="sub">Paste any flake. Everything in its <code style="font-family:var(--mono)">hydraJobs</code> output gets built and lands in the cache.</p>
+      <div class="add-row">
+        <div class="field">
+          <label for="flake">Flake URL</label>
+          <input id="flake" placeholder="github:owner/repo" required spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" placeholder="my-flake" required spellcheck="false" pattern="[A-Za-z_][A-Za-z0-9_.\-]*">
+        </div>
+        <button class="btn primary big" id="add-btn" type="submit">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add input
+        </button>
+      </div>
+      <div class="add-opts">
+        <label class="switch"><input type="checkbox" id="opt-build" checked><span class="track"></span>Build right away</label>
+        <label class="switch"><input type="checkbox" id="opt-auto"><span class="track"></span>Rebuild when it changes</label>
+        <span class="hint">No <code style="font-family:var(--mono)">hydraJobs</code> yet? <a data-goto="jobs">Here's the 3-line fix →</a></span>
+      </div>
+    </form>
+
+    <div class="section-head"><h2>Your inputs</h2><span class="count" id="count"></span></div>
+    <div id="inputs" class="inputs"></div>
+  </main>
+
+  <!-- SETUP -->
+  <main id="tab-setup" class="hidden">
+    <div class="guide" id="guide"></div>
+  </main>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const ICON = {
+  copy: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  check: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  ext: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+  play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>',
+  retry: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  stop: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
+  trash: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+  term: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-5-6-5M12 19h8"/></svg>',
+  box: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="url(#eg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>',
+};
+
+const PHASE = {
+  ok: "Built", failed: "Failed", error: "Error", building: "Building", evaluating: "Evaluating",
+  waiting: "Queued", new: "Not built yet",
+};
+
+let state = null;
+let busy = new Set();
+let setup = null;
+
+// ---------- helpers ----------
+function ago(ts) {
+  if (!ts) return "never";
+  const d = Math.max(0, Math.floor(Date.now() / 1000 - ts));
+  if (d < 60) return "just now";
+  if (d < 3600) return Math.floor(d / 60) + " min ago";
+  if (d < 86400) return Math.floor(d / 3600) + " h ago";
+  return Math.floor(d / 86400) + " d ago";
+}
+function dur(s) {
+  if (s == null) return "";
+  if (s < 60) return s + "s";
+  if (s < 3600) return Math.floor(s / 60) + "m " + (s % 60) + "s";
+  return Math.floor(s / 3600) + "h " + Math.floor((s % 3600) / 60) + "m";
+}
+function toast(msg, kind = "good") {
+  const el = document.createElement("div");
+  el.className = "toast " + kind;
+  el.innerHTML = '<span class="dot"></span><span></span>';
+  el.lastChild.textContent = msg;
+  $("#toasts").append(el);
+  setTimeout(() => el.remove(), kind === "bad" ? 7000 : 3200);
+}
+async function api(method, url, body) {
+  const opts = { method, headers: {} };
+  if (method !== "GET") {
+    opts.headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(body || {});
+  }
+  const r = await fetch(url, opts);
+  let data = null;
+  try { data = await r.json(); } catch (_) {}
+  if (!r.ok) throw new Error((data && data.error) || r.status + " " + r.statusText);
+  return data;
+}
+async function copy(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  if (btn) {
+    const old = btn.innerHTML;
+    btn.innerHTML = ICON.check + (btn.classList.contains("btn") ? " Copied" : "");
+    btn.style.color = "var(--ok)";
+    setTimeout(() => { btn.innerHTML = old; btn.style.color = ""; }, 1300);
+  } else toast("Copied to clipboard");
+}
+function slugFromFlake(url) {
+  let s = url.trim().replace(/[?#].*$/, "").replace(/\.git$/, "").replace(/\/+$/, "");
+  const parts = s.split(/[\/:]/).filter(Boolean);
+  let name = parts.length ? parts[parts.length - 1] : "";
+  if (/^(github|gitlab|sourcehut|git\+https|git\+ssh|https|http|path|git)$/.test(name)) name = "";
+  name = name.replace(/[^A-Za-z0-9_.-]/g, "-").replace(/^[^A-Za-z_]+/, "");
+  return name.slice(0, 64);
+}
+
+// ---------- rendering: inputs ----------
+function renderStatus() {
+  const dot = $("#status-dot"), text = $("#status-text");
+  if (!state) return;
+  $("#hydra-link").href = state.hydraUrl;
+  if (state.error) { dot.className = "dot down"; text.textContent = "Hydra unreachable"; }
+  else if (state.queue > 0) { dot.className = "dot busy"; text.textContent = state.queue + " build" + (state.queue === 1 ? "" : "s") + " in queue"; }
+  else { dot.className = "dot live"; text.textContent = "Idle · ready"; }
+  const b = $("#banner");
+  b.classList.toggle("hidden", !state.error);
+  b.textContent = state.error ? "Couldn't talk to Hydra: " + state.error : "";
+}
+
+function barHtml(inp) {
+  const c = inp.counts || {};
+  const total = (c.ok || 0) + (c.failed || 0) + (c.pending || 0);
+  if (inp.phase === "evaluating" || inp.phase === "waiting") return '<div class="bar indeterminate"><span></span></div>';
+  if (!total) return '<div class="bar"></div>';
+  const seg = (k) => c[k] ? `<span class="s-${k}" style="width:${(c[k] / total) * 100}%"></span>` : "";
+  return `<div class="bar">${seg("ok")}${seg("failed")}${seg("pending")}</div>`;
+}
+
+function buildRow(b) {
+  const cls = b.status === "ok" ? "ok" : b.status === "pending" ? "pending" : "failed";
+  const sub = [b.version, b.system, b.status !== "ok" && b.status !== "pending" ? b.status : "", b.duration != null ? dur(b.duration) : "", b.status === "pending" ? "in progress" : ""]
+    .filter(Boolean).join(" · ");
+  let actions = "";
+  if (b.path) {
+    actions += `<button class="icon-btn" title="Copy store path" data-copy="${esc(b.path)}">${ICON.copy}</button>`;
+    const cmd = b.isNixos
+      ? `sudo nix-env -p /nix/var/nix/profiles/system --set ${b.path} && sudo ${b.path}/bin/switch-to-configuration switch`
+      : `nix-store --realise ${b.path}`;
+    actions += `<button class="icon-btn" title="${b.isNixos ? "Copy command to switch a machine to this system" : "Copy command to download this from the cache"}" data-copy="${esc(cmd)}">${ICON.term}</button>`;
+  }
+  actions += `<a class="icon-btn" title="Open log in Hydra" href="${esc(b.url)}" target="_blank" rel="noopener">${ICON.ext}</a>`;
+  return `<div class="build"><span class="dot ${cls}"></span>
+    <div class="build-name"><span class="job" title="${esc(b.job)}">${esc(b.job)}</span><span class="sub" title="${esc(b.path)}">${esc(sub || b.path)}</span></div>
+    <div class="build-actions">${actions}</div></div>`;
+}
+
+function inputCard(inp) {
+  const n = esc(inp.name);
+  const isBusy = busy.has(inp.name);
+  const running = ["building", "evaluating", "waiting"].includes(inp.phase);
+  const builds = inp.builds || [];
+  const c = inp.counts || {};
+  const meta = [];
+  if (inp.evalTime) meta.push(`<span>Evaluated <b>${ago(inp.evalTime)}</b></span>`);
+  if (inp.totalBuilds) meta.push(`<span><b>${c.ok || 0}/${inp.totalBuilds}</b> built</span>`);
+  if (c.failed) meta.push(`<span><b style="color:var(--bad)">${c.failed}</b> failed</span>`);
+  if (inp.auto) meta.push(`<span>Rebuilds automatically</span>`);
+  return `<article class="card input" data-name="${n}">
+    <div class="input-top">
+      <div class="input-title">
+        <h3>${n}${inp.rev ? `<span class="chip" title="Commit that was built">${esc(inp.rev)}</span>` : ""}</h3>
+        <div class="flake" title="${esc(inp.flake)}">${esc(inp.flake)}</div>
+      </div>
+      <span class="badge b-${esc(inp.phase)}"><span class="dot"></span>${PHASE[inp.phase] || esc(inp.phase)}</span>
+    </div>
+    ${barHtml(inp)}
+    ${meta.length ? `<div class="meta">${meta.join("<span>·</span>")}</div>` : ""}
+    ${inp.error ? `<pre class="err">${esc(inp.error)}</pre>` : ""}
+    ${/hydraJobs/.test(inp.error || "") ? `<div class="meta"><span>Missing <b>hydraJobs</b>? <a data-goto="jobs" href="#" style="color:var(--violet)">Here's the 3-line fix →</a></span></div>` : ""}
+    ${builds.length ? `<div class="builds">${builds.map(buildRow).join("")}${inp.totalBuilds > builds.length ? `<div class="more">+ ${inp.totalBuilds - builds.length} more in Hydra</div>` : ""}</div>` : ""}
+    <div class="actions">
+      <button class="btn primary sm" data-act="build" ${isBusy ? "disabled" : ""}>${isBusy ? '<span class="spin"></span>' : ICON.play} Build</button>
+      ${c.failed && !running ? `<button class="btn sm" data-act="retry" ${isBusy ? "disabled" : ""}>${ICON.retry} Retry failed</button>` : ""}
+      ${inp.phase === "building" ? `<button class="btn sm" data-act="cancel" ${isBusy ? "disabled" : ""}>${ICON.stop} Stop</button>` : ""}
+      <span class="spacer"></span>
+      <label class="switch" title="Rebuild automatically when the flake changes"><input type="checkbox" data-act="auto" ${inp.auto ? "checked" : ""}><span class="track"></span><span style="font-size:13px;color:var(--muted)">Auto</span></label>
+      <a class="btn ghost sm" href="${esc(inp.url)}" target="_blank" rel="noopener" title="Open in Hydra">${ICON.ext}</a>
+      <button class="btn ghost sm danger" data-act="delete" title="Delete input">${ICON.trash}</button>
+    </div>
+  </article>`;
+}
+
+function renderInputs() {
+  const box = $("#inputs");
+  const inputs = (state && state.inputs) || [];
+  $("#count").textContent = inputs.length ? inputs.length + (inputs.length === 1 ? " input" : " inputs") : "";
+  if (!inputs.length) {
+    box.style.display = "block";
+    box.innerHTML = `<div class="card empty"><div class="big-ico">${ICON.box}</div><h3>Nothing here yet</h3>
+      <div>Add a flake above and hit <b>Add input</b>. Its build results show up here.</div></div>`;
+    return;
+  }
+  box.style.display = "";
+  // Keep focus/scroll stable: only re-render when something changed.
+  const html = inputs.map(inputCard).join("");
+  if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
+}
+
+async function refresh() {
+  try {
+    state = await api("GET", "/api/state");
+  } catch (e) {
+    state = Object.assign({}, state || { inputs: [] }, { error: e.message });
+  }
+  renderStatus();
+  renderInputs();
+}
+
+// ---------- actions ----------
+async function act(name, action, extra) {
+  if (action === "delete") {
+    if (!confirm(`Delete "${name}"?\n\nIts Hydra jobset and build history are removed. Paths already in the cache stay until garbage collection.`)) return;
+  }
+  busy.add(name); renderInputs();
+  try {
+    state = action === "delete"
+      ? await api("DELETE", "/api/inputs/" + encodeURIComponent(name))
+      : await api("POST", `/api/inputs/${encodeURIComponent(name)}/${action}`, extra);
+    toast({ build: `Build of ${name} started`, retry: `Retrying failed builds of ${name}`, cancel: `Stopped ${name}`,
+            delete: `Deleted ${name}`, auto: extra && extra.auto ? `${name} now rebuilds automatically` : `${name} only builds when you ask` }[action]);
+  } catch (e) {
+    toast(e.message, "bad");
+  } finally {
+    busy.delete(name);
+    renderStatus(); renderInputs();
+  }
+}
+
+$("#inputs").addEventListener("click", (ev) => {
+  const copyBtn = ev.target.closest("[data-copy]");
+  if (copyBtn) return copy(copyBtn.dataset.copy, copyBtn);
+  const btn = ev.target.closest("button[data-act]");
+  if (!btn) return;
+  act(btn.closest("[data-name]").dataset.name, btn.dataset.act);
+});
+$("#inputs").addEventListener("change", (ev) => {
+  const t = ev.target;
+  if (t.matches('input[data-act="auto"]')) act(t.closest("[data-name]").dataset.name, "auto", { auto: t.checked });
+});
+
+let nameTouched = false;
+$("#flake").addEventListener("input", () => { if (!nameTouched) $("#name").value = slugFromFlake($("#flake").value); });
+$("#name").addEventListener("input", () => { nameTouched = $("#name").value !== ""; });
+
+$("#add-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const btn = $("#add-btn");
+  const name = $("#name").value.trim();
+  btn.disabled = true;
+  const label = btn.innerHTML;
+  btn.innerHTML = '<span class="spin"></span> Adding…';
+  try {
+    state = await api("POST", "/api/inputs", {
+      name, flake: $("#flake").value.trim(), auto: $("#opt-auto").checked, build: $("#opt-build").checked,
+    });
+    toast($("#opt-build").checked ? `Added ${name}, build started` : `Added ${name}`);
+    $("#flake").value = ""; $("#name").value = ""; nameTouched = false;
+    renderStatus(); renderInputs();
+  } catch (e) {
+    toast(e.message, "bad");
+  } finally {
+    btn.disabled = false; btn.innerHTML = label;
+  }
+});
+
+// ---------- tabs ----------
+function showTab(t) {
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
+  $("#tab-inputs").classList.toggle("hidden", t !== "inputs");
+  $("#tab-setup").classList.toggle("hidden", t !== "setup");
+  if (t === "setup") renderGuide();
+  history.replaceState(null, "", t === "setup" ? "#setup" : "#");
+}
+document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+document.addEventListener("click", (ev) => {
+  const g = ev.target.closest("[data-goto]");
+  if (!g || g.dataset.goto === "top") return;
+  ev.preventDefault();
+  showTab("setup");
+  setTimeout(() => { const el = document.getElementById("step-" + g.dataset.goto); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+});
+
+// ---------- rendering: client setup guide ----------
+function hl(code, lang) {
+  let s = esc(code);
+  if (lang === "nix") {
+    s = s.replace(/(&quot;.*?&quot;)/g, '<span class="tok-s">$1</span>')
+         .replace(/(^|\s)(#[^\n]*)/g, '$1<span class="tok-c">$2</span>')
+         .replace(/\b(true|false|inherit|let|in)\b/g, '<span class="tok-k">$1</span>');
+  } else {
+    s = s.replace(/(^|\n)(#[^\n]*)/g, '$1<span class="tok-c">$2</span>');
+  }
+  return s;
+}
+function codeBlock(code, lang) {
+  return `<div class="code"><pre>${hl(code, lang)}</pre><span class="tag">${esc(lang)}</span>
+    <button class="btn sm copy" data-copy="${esc(code)}">${ICON.copy} Copy</button></div>`;
+}
+
+async function renderGuide() {
+  if (!setup) {
+    try { setup = await api("GET", "/api/setup"); }
+    catch (e) { $("#guide").innerHTML = `<div class="banner">${esc(e.message)}</div>`; return; }
+  }
+  const s = setup, b = s.builder;
+  const key = s.publicKey || "<cache public key: see /var/lib/nix-cache-key/public on the server>";
+  const host = b.host, alias = b.alias;
+
+  const nixosCache = `nix.settings = {
+  extra-substituters = [ "${s.cacheUrl}" ];
+  extra-trusted-public-keys = [ "${key}" ];
+  connect-timeout = 5;  # don't hang when you're off the VPN
+  fallback = true;      # build locally if the cache is unreachable
+};`;
+  const confCache = `# /etc/nix/nix.conf
+extra-substituters = ${s.cacheUrl}
+extra-trusted-public-keys = ${key}
+connect-timeout = 5
+fallback = true`;
+  const check = `curl ${s.cacheUrl}/nix-cache-info
+# Should print "StoreDir: /nix/store" and a priority line.`;
+  const jobs = `{
+  outputs = { self, nixpkgs, ... }: {
+    # ...your existing outputs...
+
+    hydraJobs = {
+      # a NixOS machine
+      my-pc = self.nixosConfigurations.my-pc.config.system.build.toplevel;
+      # and/or every package of the flake
+      inherit (self) packages;
+    };
+  };
+}`;
+  const rebuild = `# Push your commit, wait for the build to go green in Builder, then:
+sudo nixos-rebuild switch --flake .#my-pc
+# Same commit and flake.lock as the build means everything is downloaded.`;
+  const builderNix = `nix.distributedBuilds = true;
+nix.settings.builders-use-substitutes = true;
+
+nix.buildMachines = [{
+  hostName = "${alias}";
+  sshUser = "${b.user}";
+  sshKey = "/root/.ssh/id_ed25519";
+  protocol = "ssh-ng";
+  system = "${b.system}";
+  maxJobs = ${b.maxJobs};
+  speedFactor = 2;
+  supportedFeatures = [ ${b.features.map((f) => `"${f}"`).join(" ")} ];
+}];
+
+# The server runs SSH on port ${b.port}, so give it an alias.
+programs.ssh.extraConfig = ''
+  Host ${alias}
+    HostName ${host}
+    Port ${b.port}
+'';`;
+  const builderKey = `# On the client: print root's public key (create one if needed)
+sudo test -f /root/.ssh/id_ed25519 || sudo ssh-keygen -t ed25519 -N "" -f /root/.ssh/id_ed25519
+sudo cat /root/.ssh/id_ed25519.pub`;
+  const builderTrust = `# Trust the server's host key once, then test the connection
+sudo sh -c 'ssh-keyscan -p ${b.port} -t ed25519 ${host} >> /root/.ssh/known_hosts'
+sudo nix store info --store ssh-ng://${alias}   # older Nix: nix store ping`;
+
+  $("#guide").innerHTML = `
+  <section class="card step" id="step-vpn"><div class="step-n">1</div><div>
+    <h3>Join the VPN</h3>
+    <p>Builder, the cache and Hydra are only reachable over WireGuard (<code>${esc(host)}</code>, subnet <code>10.77.0.0/24</code>).
+    Add your device as a peer in <code>system/wireguard.nix</code> on the server and bring the tunnel up on the client.</p>
+  </div></section>
+
+  <section class="card step" id="step-cache"><div class="step-n">2</div><div>
+    <h3>Use the binary cache</h3>
+    <p>This is the important part: once the client trusts the cache, anything Builder has built is downloaded instead of compiled.</p>
+    <div class="twocol">
+      <div><h4>NixOS: configuration.nix, then <code style="font-family:var(--mono)">nixos-rebuild switch</code></h4>${codeBlock(nixosCache, "nix")}</div>
+      <div><h4>Other Linux / macOS: append, then restart nix-daemon</h4>${codeBlock(confCache, "conf")}</div>
+    </div>
+    <p>Check that it works:</p>
+    ${codeBlock(check, "shell")}
+  </div></section>
+
+  <section class="card step" id="step-jobs"><div class="step-n">3</div><div>
+    <h3>Tell Hydra what to build</h3>
+    <p>Hydra builds whatever is in your flake's <code>hydraJobs</code> output. Add it next to your other outputs:</p>
+    ${codeBlock(jobs, "nix")}
+    <p class="note">Public URLs (<code>github:</code>, <code>gitlab:</code>, <code>git+https://</code>) work out of the box. Private repos need the server's <code>hydra</code> user to have access, e.g. an SSH deploy key.</p>
+  </div></section>
+
+  <section class="card step" id="step-build"><div class="step-n">4</div><div>
+    <h3>Add it in Builder and hit Build</h3>
+    <p>Go to <a data-goto="top" href="#" style="color:var(--violet)">Inputs</a>, paste the flake URL and press <b>Add input</b>.
+    Turn on <b>Auto</b> to rebuild whenever the flake changes (checked every ${Math.round(s.autoInterval / 60)} min).
+    When it's green, rebuild the client as usual:</p>
+    ${codeBlock(rebuild, "shell")}
+    <p class="note">Cache hits only happen for the <i>exact</i> same derivation. Rebuild from the commit Builder built (the chip next to the input's name), or you'll compile the parts that changed.</p>
+  </div></section>
+
+  <section class="card step" id="step-remote"><div class="step-n">5</div><div>
+    <h3>Use the server as a remote builder <span class="opt">optional</span></h3>
+    <p>For things that aren't in the cache yet, the client can send its builds to the server over SSH instead of compiling locally.</p>
+    ${codeBlock(builderKey, "shell")}
+    <p>Put that key into <code>builderKey</code> in <code>services/build-server.nix</code> on the server and deploy. Then on the client:</p>
+    ${codeBlock(builderNix, "nix")}
+    ${codeBlock(builderTrust, "shell")}
+    <p class="note">The <code>${esc(b.user)}</code> account can only run <code>nix-daemon --stdio</code>, so this key gives no shell on the server.</p>
+  </div></section>`;
+}
+document.addEventListener("click", (ev) => {
+  const t = ev.target.closest('[data-goto="top"]');
+  if (t) { ev.preventDefault(); showTab("inputs"); window.scrollTo({ top: 0, behavior: "smooth" }); }
+});
+$("#guide").addEventListener("click", (ev) => {
+  const c = ev.target.closest("[data-copy]");
+  if (c) copy(c.dataset.copy, c);
+});
+
+// ---------- boot ----------
+if (location.hash === "#setup") showTab("setup");
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 4000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+</script>
+</body>
+</html>
