@@ -2009,11 +2009,11 @@
         "nixpkgs": "nixpkgs_31"
       },
       "locked": {
-        "lastModified": 1796513585,
-        "narHash": "sha256-95zZujDOrv2IElwK+CCd6oUBhzFEqIJXBKDzReVdIBo=",
+        "lastModified": 1796519063,
+        "narHash": "sha256-S4dAspqXyX8h6hrI2dIguROA9csG8gQEkS+z9ZU2UnQ=",
         "owner": "TimurSl",
         "repo": "unigif",
-        "rev": "858ebc2acee8c1a5f2c50abf5b49fcdce71097e5",
+        "rev": "ac028aa3205271ad6cb221b837940483dfce2f58",
         "type": "github"
       },
       "original": {
