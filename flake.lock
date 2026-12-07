@@ -722,6 +722,22 @@
         "type": "github"
       }
     },
+    "kbzhu-tracker": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796670934,
+        "narHash": "sha256-SfwtLmhvyYr5yptqw0We2uth7hrUvwTlFKnxH3q+7eM=",
+        "owner": "ArtemSl1nko",
+        "repo": "kbzhu-tracker",
+        "rev": "49abf75c1d51dd86040626e93983afe892e419e5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ArtemSl1nko",
+        "repo": "kbzhu-tracker",
+        "type": "github"
+      }
+    },
     "larp-fm": {
       "inputs": {
         "flake-utils": "flake-utils_4",
@@ -1745,6 +1761,7 @@
         "fireshare": "fireshare",
         "hartmanns-youkai-girl-bot": "hartmanns-youkai-girl-bot",
         "hermes-agent": "hermes-agent",
+        "kbzhu-tracker": "kbzhu-tracker",
         "larp-fm": "larp-fm",
         "larpdhqdotorg": "larpdhqdotorg",
         "larpotvorets": "larpotvorets",

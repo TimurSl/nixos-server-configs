@@ -38,5 +38,6 @@
     ./anki-sync-server.nix
     ./obsidian-livesync.nix
     ./fallout-tabletop.nix
+    ./kbzhu-tracker.nix
   ];
 }

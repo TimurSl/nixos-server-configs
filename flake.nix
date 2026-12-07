@@ -40,6 +40,8 @@
     pufferpanel.url = "github:TimurSl/pufferpanel";
     fallout-tabletop-hub.url = "github:ArtemSl1nko/fallout-tabletop-hub";
     fallout-tabletop-hub.inputs.nixpkgs.follows = "nixpkgs";
+    kbzhu-tracker.url = "github:ArtemSl1nko/kbzhu-tracker";
+    kbzhu-tracker.flake = false;
   };
 
   outputs = {
@@ -79,6 +81,7 @@
     unigif,
     pufferpanel,
     fallout-tabletop-hub,
+    kbzhu-tracker,
     ...
   }: let
     system = "x86_64-linux";
@@ -158,7 +161,7 @@
         {system.configurationRevision = self.rev or self.dirtyRev or null;}
       ];
       specialArgs = {
-        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions unigif;
+        inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions unigif kbzhu-tracker;
         lib = nixpkgs.lib // {inherit (customLib) nginx sshKeys systemUser;};
       };
     };
