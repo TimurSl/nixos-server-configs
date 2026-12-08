@@ -22,6 +22,8 @@ in {
     environment = {
       KBZHU_DB_PATH = "/var/lib/kbzhu-tracker/nutrition.db";
       GEMINI_MODEL = "gemini-3.5-flash-lite";
+      DOMAIN = domain;
+      HTTPS_ONLY = "true";
     };
 
     serviceConfig = {
