@@ -18,6 +18,7 @@ in {
     description = "KBZHU tracker (FastAPI + SQLite + Gemini)";
     after = ["network.target"];
     wantedBy = ["multi-user.target"];
+    restartTriggers = ["${config.age.secrets."kbzhu-tracker.env".file}"];
 
     environment = {
       KBZHU_DB_PATH = "/var/lib/kbzhu-tracker/nutrition.db";
