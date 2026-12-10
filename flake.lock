@@ -725,11 +725,11 @@
     "kbzhu-tracker": {
       "flake": false,
       "locked": {
-        "lastModified": 1796718177,
-        "narHash": "sha256-sHF7qsUahm8l67ShPX/QUjl1nHAe+L2oa/MuqcMnj58=",
+        "lastModified": 1796939247,
+        "narHash": "sha256-EiMnv3/qSAvkCXVbBW3xNE4cwh2YmiJCcZ4SNi6QqZc=",
         "owner": "ArtemSl1nko",
         "repo": "kbzhu-tracker",
-        "rev": "6508bdcb598426f143348dc848c791d6e2dab564",
+        "rev": "133842a324d471d184087bd45806a64cdd9b9230",
         "type": "github"
       },
       "original": {
