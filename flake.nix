@@ -42,6 +42,8 @@
     fallout-tabletop-hub.inputs.nixpkgs.follows = "nixpkgs";
     kbzhu-tracker.url = "github:ArtemSl1nko/kbzhu-tracker";
     kbzhu-tracker.flake = false;
+    papich-tts.url = "github:TimurSl/papich-donaty-discord-tts";
+    papich-tts.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {
@@ -82,6 +84,7 @@
     pufferpanel,
     fallout-tabletop-hub,
     kbzhu-tracker,
+    papich-tts,
     ...
   }: let
     system = "x86_64-linux";
@@ -127,6 +130,7 @@
         unigif.nixosModules.default
         pufferpanel.nixosModules.default
         fallout-tabletop-hub.nixosModules.default
+        papich-tts.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [
