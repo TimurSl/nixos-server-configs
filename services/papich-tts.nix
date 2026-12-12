@@ -6,6 +6,9 @@
     # The module passes this file in with systemd LoadCredential, so it can
     # stay root-only (the service itself runs as a DynamicUser).
     discordTokenFile = config.age.secrets."papich-tts-token".path;
+    # Extra secrets as KEY=value lines: STREAMELEMENTS_TOKEN (Бот Максим),
+    # optionally AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, YANDEX_API_KEY, ...
+    environmentFile = config.age.secrets."papich-tts-env".path;
     settings = {
       default_language = "ru";
       default_voice = "polly:Maxim";
@@ -17,6 +20,12 @@
 
   age.secrets."papich-tts-token" = {
     file = ../secrets/papich-tts.token.age;
+    mode = "0400";
+  };
+
+  # Read by systemd as root before the DynamicUser starts, so root-only is fine.
+  age.secrets."papich-tts-env" = {
+    file = ../secrets/papich-tts.env.age;
     mode = "0400";
   };
 }
