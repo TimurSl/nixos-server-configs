@@ -68,4 +68,5 @@ in {
   "secrets/xmpp.turn-secret.age".publicKeys = groups.all;
   "secrets/anki.pass.age".publicKeys = groups.all;
   "secrets/kbzhu-tracker.env.age".publicKeys = groups.all;
+  "secrets/papich-tts.token.age".publicKeys = groups.all;
 }

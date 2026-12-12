@@ -1561,6 +1561,26 @@
         "type": "github"
       }
     },
+    "papich-tts": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797109323,
+        "narHash": "sha256-NGPA0xnoS/LZIPDdKyopTt2997CQy0U/+V6mbwH17jU=",
+        "owner": "TimurSl",
+        "repo": "papich-donaty-discord-tts",
+        "rev": "74d4f19bfa7ec80ea6828ade2b288f8f13a01258",
+        "type": "github"
+      },
+      "original": {
+        "owner": "TimurSl",
+        "repo": "papich-donaty-discord-tts",
+        "type": "github"
+      }
+    },
     "patchouli": {
       "locked": {
         "lastModified": 1786651879,
@@ -1774,6 +1794,7 @@
         "newsbot": "newsbot",
         "nixpkgs": "nixpkgs_23",
         "opendub-online": "opendub-online",
+        "papich-tts": "papich-tts",
         "patchouli": "patchouli",
         "poctik-bot": "poctik-bot",
         "proftpd-flake": "proftpd-flake",
