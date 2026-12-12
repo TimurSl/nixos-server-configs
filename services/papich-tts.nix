@@ -1,4 +1,14 @@
-{config, ...}: {
+{
+  config,
+  lib,
+  ...
+}: let
+  # Optional: KEY=value lines with STREAMELEMENTS_TOKEN (Бот Максим) and
+  # optionally AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, YANDEX_API_KEY, ...
+  # Used as soon as the file exists (agenix -e secrets/papich-tts.env.age).
+  envSecret = ../secrets/papich-tts.env.age;
+  hasEnv = builtins.pathExists envSecret;
+in {
   # Discord donation-style TTS bot ("Бот Максим" & co).
   # Source: https://github.com/TimurSl/papich-donaty-discord-tts
   services.papich-tts = {
@@ -6,9 +16,7 @@
     # The module passes this file in with systemd LoadCredential, so it can
     # stay root-only (the service itself runs as a DynamicUser).
     discordTokenFile = config.age.secrets."papich-tts-token".path;
-    # Extra secrets as KEY=value lines: STREAMELEMENTS_TOKEN (Бот Максим),
-    # optionally AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY, YANDEX_API_KEY, ...
-    environmentFile = config.age.secrets."papich-tts-env".path;
+    environmentFile = lib.mkIf hasEnv config.age.secrets."papich-tts-env".path;
     settings = {
       default_language = "ru";
       default_voice = "polly:Maxim";
@@ -18,14 +26,18 @@
     };
   };
 
-  age.secrets."papich-tts-token" = {
-    file = ../secrets/papich-tts.token.age;
-    mode = "0400";
-  };
-
-  # Read by systemd as root before the DynamicUser starts, so root-only is fine.
-  age.secrets."papich-tts-env" = {
-    file = ../secrets/papich-tts.env.age;
-    mode = "0400";
-  };
+  age.secrets =
+    {
+      "papich-tts-token" = {
+        file = ../secrets/papich-tts.token.age;
+        mode = "0400";
+      };
+    }
+    # Read by systemd as root before the DynamicUser starts, so root-only is fine.
+    // lib.optionalAttrs hasEnv {
+      "papich-tts-env" = {
+        file = envSecret;
+        mode = "0400";
+      };
+    };
 }
