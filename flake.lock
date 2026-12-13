@@ -1568,11 +1568,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797117970,
-        "narHash": "sha256-TqWl1R6KYc7HihUomRR91JhHTz2Qe267kzIiJhW008o=",
+        "lastModified": 1797119388,
+        "narHash": "sha256-34DeeC8X6LwVLotOYbNqiFUf4EVs4XX6giELzGyjf/0=",
         "owner": "TimurSl",
         "repo": "papich-donaty-discord-tts",
-        "rev": "76c222f8503e3735669cd2faa6cdac64a092d808",
+        "rev": "84e18b793a682d1b0c5cfc528c834ecf0ccf7403",
         "type": "github"
       },
       "original": {
