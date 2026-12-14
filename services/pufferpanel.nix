@@ -35,11 +35,23 @@
     exec "$root/steamcmd.sh" "$@"
   '';
 
-  # Don't Starve Together (and other Debian-built servers) look for
-  # libcurl-gnutls.so.4, which nixpkgs ships as libcurl.so.4
+  # Don't Starve Together is built against Debian's libcurl-gnutls.so.4, whose
+  # symbols are versioned CURL_GNUTLS_3. nixpkgs labels them CURL_GNUTLS_4,
+  # so build a copy of curl (gnutls) with the Debian label.
+  curlGnutls3 = pkgs.curlWithGnuTls.overrideAttrs (old: {
+    pname = "curl-gnutls3";
+    postConfigure =
+      (old.postConfigure or "")
+      + ''
+        sed -i 's/CURL_GNUTLS_4/CURL_GNUTLS_3/' lib/libcurl.vers
+        grep -q CURL_GNUTLS_3 lib/libcurl.vers
+      '';
+    doCheck = false;
+  });
+
   libcurlGnutlsCompat = pkgs.runCommand "libcurl-gnutls-compat" {} ''
     mkdir -p $out/lib
-    ln -s ${pkgs.curlWithGnuTls.out}/lib/libcurl.so.4 $out/lib/libcurl-gnutls.so.4
+    ln -s ${curlGnutls3.out}/lib/libcurl.so.4 $out/lib/libcurl-gnutls.so.4
   '';
 
   pufferpanel-fhs = pkgs.buildFHSEnv {
@@ -60,8 +72,7 @@
         openssl
         zlib
 
-        # Don't Starve Together
-        curlWithGnuTls
+        # Don't Starve Together (libcurl-gnutls.so.4 with CURL_GNUTLS_3)
         libcurlGnutlsCompat
       ];
 
