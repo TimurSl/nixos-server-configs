@@ -35,6 +35,13 @@
     exec "$root/steamcmd.sh" "$@"
   '';
 
+  # Don't Starve Together (and other Debian-built servers) look for
+  # libcurl-gnutls.so.4, which nixpkgs ships as libcurl.so.4
+  libcurlGnutlsCompat = pkgs.runCommand "libcurl-gnutls-compat" {} ''
+    mkdir -p $out/lib
+    ln -s ${pkgs.curlWithGnuTls.out}/lib/libcurl.so.4 $out/lib/libcurl-gnutls.so.4
+  '';
+
   pufferpanel-fhs = pkgs.buildFHSEnv {
     name = "pufferpanel-fhs";
 
@@ -52,6 +59,10 @@
         icu
         openssl
         zlib
+
+        # Don't Starve Together
+        curlWithGnuTls
+        libcurlGnutlsCompat
       ];
 
     multiPkgs = pkgs':
@@ -113,14 +124,6 @@ in {
     };
   };
 
-  #systemd.services.pufferpanel.serviceConfig.ExecPaths = [
-  #  "/var/lib/pufferpanel/servers"
-  #];
-
-  #systemd.tmpfiles.rules = [
-  #  "d /var/lib/private/pufferpanel/steamcmd 0755 pufferpanel pufferpanel -"
-  #];
-
   users.users.pufferpanel = {
     isSystemUser = true;
     group = "pufferpanel";
@@ -148,8 +151,10 @@ in {
 
   systemd.tmpfiles.rules = [
     "d /var/lib/pufferpanel/steamcmd 0755 pufferpanel pufferpanel -"
+    # keep everything owned by pufferpanel (fixes leftovers from DynamicUser)
+    "Z /var/lib/pufferpanel - pufferpanel pufferpanel -"
   ];
-  
+
   networking.firewall.allowedTCPPorts = [
     5657
     25565
@@ -160,6 +165,11 @@ in {
     27015
     27016
     27690
+
+    # Don't Starve Together: game, Steam master server, Steam auth
+    10999
+    27018
+    8768
   ];
 
   services.nginx.virtualHosts."puff.zenisoft.net.ua" = {
