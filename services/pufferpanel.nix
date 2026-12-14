@@ -141,6 +141,8 @@ in {
 
     ExecPaths = [
       "/var/lib/pufferpanel/servers"
+      "/var/lib/pufferpanel/binaries"
+      "/var/lib/pufferpanel/steamcmd"
     ];
   };
 
