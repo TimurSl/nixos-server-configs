@@ -44,6 +44,8 @@
     kbzhu-tracker.flake = false;
     papich-tts.url = "github:TimurSl/papich-donaty-discord-tts";
     papich-tts.inputs.nixpkgs.follows = "nixpkgs";
+    nix-autodeploy.url = "git+ssh://git@github.com/TimurSl/nix-autodeploy";
+    nix-autodeploy.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {
@@ -85,8 +87,9 @@
     fallout-tabletop-hub,
     kbzhu-tracker,
     papich-tts,
+    nix-autodeploy,
     ...
-  }: let
+  } @ inputs: let
     system = "x86_64-linux";
     customLib = import ./lib/default.nix {lib = nixpkgs.lib;};
   in {
@@ -131,6 +134,7 @@
         pufferpanel.nixosModules.default
         fallout-tabletop-hub.nixosModules.default
         papich-tts.nixosModules.default
+        nix-autodeploy.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [
@@ -165,6 +169,8 @@
         {system.configurationRevision = self.rev or self.dirtyRev or null;}
       ];
       specialArgs = {
+        # inputs: services/autogen/*.nix from nix-autodeploy read app sources from it
+        inherit inputs;
         inherit cool-pug-bot larpdhqdotorg shulte-game mdgh lavis newsbot hartmanns-youkai-girl-bot lavis-extensions unigif kbzhu-tracker;
         lib = nixpkgs.lib // {inherit (customLib) nginx sshKeys systemUser;};
       };

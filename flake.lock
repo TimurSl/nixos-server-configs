@@ -946,6 +946,26 @@
         "url": "https://codeberg.org/melvi/gooood-morning-night-city-bot"
       }
     },
+    "nix-autodeploy": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797460559,
+        "narHash": "sha256-biw+nBNImais54BusCvmUJ4M59Umgzw+lSXeN33CtyU=",
+        "ref": "main",
+        "rev": "b899773ee0a6bd5dbb5c2653509756253447d8a0",
+        "revCount": 2,
+        "type": "git",
+        "url": "ssh://git@github.com/TimurSl/nix-autodeploy"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/TimurSl/nix-autodeploy"
+      }
+    },
     "nix-minecraft": {
       "inputs": {
         "flake-compat": "flake-compat_3",
@@ -1792,6 +1812,7 @@
         "mailserver": "mailserver",
         "mdgh": "mdgh",
         "newsbot": "newsbot",
+        "nix-autodeploy": "nix-autodeploy",
         "nixpkgs": "nixpkgs_23",
         "opendub-online": "opendub-online",
         "papich-tts": "papich-tts",
