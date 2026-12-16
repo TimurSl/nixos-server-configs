@@ -1,6 +1,8 @@
 {
   config,
   lib,
+  pkgs, 
+  inputs,
   ...
 }: let
   # Optional: KEY=value lines with STREAMELEMENTS_TOKEN (Бот Максим) and
@@ -15,6 +17,16 @@ in {
     enable = true;
     # The module passes this file in with systemd LoadCredential, so it can
     # stay root-only (the service itself runs as a DynamicUser).
+    package =
+          (inputs.papich-tts.packages.${pkgs.stdenv.hostPlatform.system}.papich-tts.override {
+            withSilero = config.services.papich-tts.withSilero;
+          }).overrideAttrs (old: {
+            postPatch = (old.postPatch or "") + ''
+              substituteInPlace src/papich_tts/engines/polly.py \
+                --replace-fail 'headers["Authorization"] = f"Bearer {self.cfg.polly.streamelements_token}"' 'pass' \
+                --replace-fail 'params = {"voice": voice.id, "text": chunk}' 'params = {"voice": voice.id, "text": chunk, "key": self.cfg.polly.streamelements_token or ""}'
+            '';
+          });
     discordTokenFile = config.age.secrets."papich-tts-token".path;
     environmentFile = lib.mkIf hasEnv config.age.secrets."papich-tts-env".path;
     settings = {
