@@ -10,6 +10,8 @@
       google-genai
       pydantic
       python-dotenv
+      pillow
+      cryptography
     ]);
 in
   pkgs.stdenvNoCC.mkDerivation {
@@ -18,12 +20,6 @@ in
     inherit src;
 
     nativeBuildInputs = [pkgs.makeWrapper];
-
-    postPatch = ''
-      substituteInPlace main.py \
-        --replace-fail 'DB_PATH = BASE_DIR / "nutrition.db"' \
-                       'DB_PATH = Path(os.environ.get("KBZHU_DB_PATH", BASE_DIR / "nutrition.db"))'
-    '';
 
     dontBuild = true;
 
