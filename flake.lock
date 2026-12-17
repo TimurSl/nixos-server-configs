@@ -722,6 +722,26 @@
         "type": "github"
       }
     },
+    "junta": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797524497,
+        "narHash": "sha256-N8IlNXXPlGwTiuUoj/prS1x/qGPcOliDB2iF9ZwZULw=",
+        "owner": "TimurSl",
+        "repo": "junta",
+        "rev": "7554e716189a57d01b271e705f396f09c4334fab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "TimurSl",
+        "repo": "junta",
+        "type": "github"
+      }
+    },
     "kbzhu-tracker": {
       "flake": false,
       "locked": {
@@ -1781,6 +1801,7 @@
         "fireshare": "fireshare",
         "hartmanns-youkai-girl-bot": "hartmanns-youkai-girl-bot",
         "hermes-agent": "hermes-agent",
+        "junta": "junta",
         "kbzhu-tracker": "kbzhu-tracker",
         "larp-fm": "larp-fm",
         "larpdhqdotorg": "larpdhqdotorg",
