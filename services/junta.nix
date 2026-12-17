@@ -16,7 +16,7 @@ in {
     port = 8095;
     telegram = lib.mkIf hasToken {
       tokenFile = config.age.secrets."junta-telegram-token".path;
-      chatId = "@CHANGE_ME";
+      chatId = "@politicsmapgame";
     };
   };
 
