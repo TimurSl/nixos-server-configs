@@ -70,4 +70,5 @@ in {
   "secrets/kbzhu-tracker.env.age".publicKeys = groups.all;
   "secrets/papich-tts.token.age".publicKeys = groups.all;
   "secrets/papich-tts.env.age".publicKeys = groups.all;
+  "secrets/junta.telegram-token.age".publicKeys = groups.all;
 }

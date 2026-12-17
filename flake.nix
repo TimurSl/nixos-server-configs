@@ -44,6 +44,8 @@
     kbzhu-tracker.flake = false;
     papich-tts.url = "github:TimurSl/papich-donaty-discord-tts";
     papich-tts.inputs.nixpkgs.follows = "nixpkgs";
+    junta.url = "github:TimurSl/junta";
+    junta.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {
@@ -85,6 +87,7 @@
     fallout-tabletop-hub,
     kbzhu-tracker,
     papich-tts,
+    junta,
     ...
   }: let
     system = "x86_64-linux";
@@ -131,6 +134,7 @@
         pufferpanel.nixosModules.default
         fallout-tabletop-hub.nixosModules.default
         papich-tts.nixosModules.default
+        junta.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [

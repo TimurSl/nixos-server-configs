@@ -40,5 +40,6 @@
     ./fallout-tabletop.nix
     ./kbzhu-tracker.nix
     ./papich-tts.nix
+    ./junta.nix
   ];
 }
