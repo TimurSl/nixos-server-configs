@@ -71,4 +71,6 @@ in {
   "secrets/papich-tts.token.age".publicKeys = groups.all;
   "secrets/papich-tts.env.age".publicKeys = groups.all;
   "secrets/junta.telegram-token.age".publicKeys = groups.all;
+  "secrets/vyborka.telegram-token.age".publicKeys = groups.all;
+  "secrets/vyborka.panel-password.age".publicKeys = groups.all;
 }

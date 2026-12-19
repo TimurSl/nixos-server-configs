@@ -1825,6 +1825,7 @@
         "telegram-automation-bot": "telegram-automation-bot",
         "ttvdropbot": "ttvdropbot",
         "unigif": "unigif",
+        "vyborka": "vyborka",
         "webmaze": "webmaze",
         "wikijs": "wikijs"
       }
@@ -2145,6 +2146,26 @@
       "original": {
         "owner": "pyproject-nix",
         "repo": "uv2nix",
+        "type": "github"
+      }
+    },
+    "vyborka": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797721902,
+        "narHash": "sha256-L3+cBw9pVC4P7uKyVjbroFPcBlPpQodcQEUUlRKyMAE=",
+        "owner": "TimurSl",
+        "repo": "vyborka",
+        "rev": "f110443a880e74a2084a35e044d6c7cde2edd9f3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "TimurSl",
+        "repo": "vyborka",
         "type": "github"
       }
     },

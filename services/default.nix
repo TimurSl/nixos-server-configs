@@ -41,5 +41,6 @@
     ./kbzhu-tracker.nix
     ./papich-tts.nix
 #    ./junta.nix
+    ./vyborka.nix
   ];
 }

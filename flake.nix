@@ -46,6 +46,8 @@
     papich-tts.inputs.nixpkgs.follows = "nixpkgs";
     junta.url = "github:TimurSl/junta";
     junta.inputs.nixpkgs.follows = "nixpkgs";
+    vyborka.url = "github:TimurSl/vyborka";
+    vyborka.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {
@@ -88,6 +90,7 @@
     kbzhu-tracker,
     papich-tts,
     junta,
+    vyborka,
     ...
   } @ inputs: let
     system = "x86_64-linux";
@@ -135,6 +138,7 @@
         fallout-tabletop-hub.nixosModules.default
         papich-tts.nixosModules.default
         junta.nixosModules.default
+        vyborka.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [
