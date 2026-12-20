@@ -2156,11 +2156,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797721902,
-        "narHash": "sha256-L3+cBw9pVC4P7uKyVjbroFPcBlPpQodcQEUUlRKyMAE=",
+        "lastModified": 1797728638,
+        "narHash": "sha256-eLMjULd85NI276g9+uTXzLX1LyMMrpNgxu5JZRJycXY=",
         "owner": "TimurSl",
         "repo": "vyborka",
-        "rev": "f110443a880e74a2084a35e044d6c7cde2edd9f3",
+        "rev": "ed9e66c9d78b900c45479d98be76ea1f520dc493",
         "type": "github"
       },
       "original": {
