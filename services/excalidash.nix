@@ -55,7 +55,6 @@ in {
           + toString (pkgs.writeShellScript "excalidash-pre" ''
                 set -e
 
-                # Копируем схему и node_modules в dataDir откуда Prisma может писать
                 mkdir -p ${dataDir}/app
                 cp -r ${excalidash.backend}/share/excalidash-backend/. ${dataDir}/app/
                 chmod -R u+w ${dataDir}/app

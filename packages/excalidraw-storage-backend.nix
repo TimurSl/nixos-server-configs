@@ -32,11 +32,9 @@ in
 
     buildPhase = ''
       runHook preBuild
-      # Пересобираем sqlite3 нативно
       npm rebuild sqlite3 --build-from-source \
         --sqlite=${pkgs.sqlite.dev} \
         --sqlite_libname=sqlite3
-      # Собираем TypeScript
       npm run build
       runHook postBuild
     '';

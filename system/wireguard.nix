@@ -12,17 +12,14 @@
     privateKeyFile = config.age.secrets."wireguard-server-key".path;
     peers = [
       {
-        # phone
         publicKey = "pLE5TRlnZea3zXYPb8jO+1HbvCX7FXkmTZiRqSCSoVg=";
         allowedIPs = ["10.77.0.2/32"];
       }
       {
-        # spice-must-flow
         publicKey = "1jUtI3aE3LlRs6fj2STqgt76lUiDOWk6rLdZYlBsKCA=";
         allowedIPs = ["10.77.0.3/32"];
       }
       {
-      	# strongbad
       	publicKey = "bAz3bqNuzkgXvB8dBXJBH2HslKXb7djXYLNCwHLzfR8=";
       	allowedIPs = ["10.77.0.4/32"];
       }

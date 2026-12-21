@@ -35,9 +35,6 @@
     exec "$root/steamcmd.sh" "$@"
   '';
 
-  # Don't Starve Together is built against Debian's libcurl-gnutls.so.4, whose
-  # symbols are versioned CURL_GNUTLS_3. nixpkgs labels them CURL_GNUTLS_4,
-  # so build a copy of curl (gnutls) with the Debian label.
   curlGnutls3 = pkgs.curlWithGnuTls.overrideAttrs (old: {
     pname = "curl-gnutls3";
     postConfigure =
@@ -72,7 +69,6 @@
         openssl
         zlib
 
-        # Don't Starve Together (libcurl-gnutls.so.4 with CURL_GNUTLS_3)
         libcurlGnutlsCompat
       ];
 
@@ -142,12 +138,9 @@ in {
   users.groups.pufferpanel = {};
 
   systemd.services.pufferpanel.serviceConfig = {
-    # DynamicUser makes systemd force RestrictSUIDSGID, whose seccomp filter
-    # blocks openat2, so run as a fixed system user instead
     DynamicUser = lib.mkForce false;
     User = "pufferpanel";
     Group = "pufferpanel";
-    # the hardening DynamicUser turned on, except RestrictSUIDSGID
     ProtectSystem = "strict";
     PrivateTmp = true;
     RemoveIPC = true;
@@ -162,7 +155,6 @@ in {
 
   systemd.tmpfiles.rules = [
     "d /var/lib/pufferpanel/steamcmd 0755 pufferpanel pufferpanel -"
-    # keep everything owned by pufferpanel (fixes leftovers from DynamicUser)
     "Z /var/lib/pufferpanel - pufferpanel pufferpanel -"
   ];
 
@@ -177,7 +169,6 @@ in {
     27016
     27690
 
-    # Don't Starve Together: game, Steam master server, Steam auth
     10999
     27018
     8768

@@ -9,7 +9,6 @@
 
       host all all 100.64.0.0/10 reject
 
-      # Docker bridge networks
       host all all 172.16.0.0/12 md5
     '';
   };

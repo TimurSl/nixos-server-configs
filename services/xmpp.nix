@@ -4,14 +4,10 @@
   pkgs,
   ...
 }: let
-  # JIDs look like user@xmpp.zenisoft.net.ua. The apex zenisoft.net.ua is hosted
-  # elsewhere, so the XMPP domain lives on this subdomain (no SRV records needed).
   domain = "xmpp.zenisoft.net.ua";
   mucDomain = "conference.${domain}";
   uploadDomain = "upload.${domain}";
 
-  # true  = anyone can sign up from their client (rate-limited per IP)
-  # false = sign-up only with an invite (prosodyctl mod_invites generate ...)
   openRegistration = true;
 
   admins = ["melvi@${domain}"];
@@ -67,8 +63,6 @@ in {
   services.prosody = {
     enable = true;
 
-    # Adds mod_block_registrations (community) to reserve names like admin@ / abuse@.
-    # Enabled automatically by the NixOS module.
     package = pkgs.prosody.override {
       withCommunityModules = ["block_registrations"];
     };
@@ -81,7 +75,6 @@ in {
       key = "${certDir}/key.pem";
     };
 
-    # nginx terminates HTTPS and proxies to this local port.
     httpInterfaces = ["127.0.0.1" "::1"];
     httpPorts = [httpPort];
     httpsPorts = [];
@@ -96,7 +89,7 @@ in {
       welcome = true;
       limits = true;
       announce = true;
-      proxy65 = false; # HTTP upload covers file transfer; avoids another open port
+      proxy65 = false;
     };
 
     extraModules = [
@@ -133,8 +126,6 @@ in {
 
     httpFileShare = {
       domain = uploadDomain;
-      # Serve uploads under the main host (https://xmpp.zenisoft.net.ua/file_share/...).
-      # Routing by the upload.* Host header returned 404 behind nginx.
       http_host = domain;
       http_external_url = "https://${domain}/";
       size_limit = 100 * 1024 * 1024;
@@ -143,7 +134,6 @@ in {
       expires_after = "1 week";
     };
 
-    # NOTE: this file goes through envsubst, so never write a literal dollar sign here.
     extraConfig = ''
       storage = "sql"
       sql = { driver = "SQLite3", database = "prosody.sqlite" }
@@ -154,10 +144,8 @@ in {
       trusted_proxies = { "127.0.0.1", "::1" }
       http_default_host = "${domain}"
 
-      -- XEP-0368 direct TLS for clients on restrictive networks
       c2s_direct_tls_ports = { 5223 }
 
-      -- Registration
       registration_invite_only = ${lib.boolToString (!openRegistration)}
       registration_throttle_max = 3
       registration_throttle_period = 3600
@@ -177,7 +165,6 @@ in {
         s2sin = { rate = "30kb/s"; burst = "2s" };
       }
 
-      -- STUN/TURN for audio/video calls (coturn below)
       turn_external_secret = "''${TURN_SECRET}"
       turn_external_host = "${domain}"
       turn_external_port = ${toString turnPort}
@@ -191,10 +178,8 @@ in {
     wants = ["acme-${domain}.service"];
     serviceConfig = {
       LoadCredential = ["turn-secret:${config.age.secrets."xmpp-turn-secret".path}"];
-      # The rendered config in /run/prosody contains the TURN secret.
       RuntimeDirectoryMode = "0750";
     };
-    # Runs in the same script as the module's envsubst call.
     preStart = lib.mkBefore ''
       TURN_SECRET="$(< "$CREDENTIALS_DIRECTORY/turn-secret")"
       export TURN_SECRET
@@ -222,8 +207,6 @@ in {
       user-quota=12
       total-quota=1200
 
-      # Don't let the relay be used to reach private/internal networks
-      # (localhost, wireguard, netbird, docker, ...).
       denied-peer-ip=0.0.0.0-0.255.255.255
       denied-peer-ip=10.0.0.0-10.255.255.255
       denied-peer-ip=100.64.0.0-100.127.255.255
@@ -249,8 +232,6 @@ in {
     '';
   };
 
-  # coturn runs with PrivateUsers, so hand it the cert via credentials
-  # (read by systemd as root) instead of group permissions.
   systemd.services.coturn = {
     after = ["acme-${domain}.service"];
     wants = ["acme-${domain}.service"];
@@ -260,13 +241,9 @@ in {
     ];
   };
 
-  # One cert for the XMPP domain and its components, obtained through nginx (HTTP-01).
-  # prosody is a real group member (not just SupplementaryGroups on the unit)
-  # so `sudo prosodyctl ...` can read the key too.
   users.groups.${certGroup}.members = [config.services.nginx.user config.services.prosody.user];
   security.acme.certs.${domain} = {
     group = certGroup;
-    # prosody reloads certs on SIGHUP; coturn has no reload, so it gets restarted.
     reloadServices = ["prosody.service" "coturn.service"];
   };
 
@@ -292,9 +269,9 @@ in {
 
   networking.firewall = {
     allowedTCPPorts = [
-      5222 # c2s
-      5223 # c2s direct TLS
-      5269 # s2s
+      5222
+      5223
+      5269
       turnPort
       turnTlsPort
     ];

@@ -75,11 +75,9 @@ def guarded(name, fn):
     """Ошибка одного источника не должна ломать остальные виджеты."""
     try:
         write(name, fn())
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         write(name, {"items": [], "error": f"{type(e).__name__}: {e}"})
 
-
-# --- Hydra -----------------------------------------------------------------
 
 HYDRA = CONFIG["hydra"]["internalUrl"]
 HYDRA_PUBLIC = CONFIG["hydra"]["publicUrl"]
@@ -103,7 +101,7 @@ def build_item(b):
 def hydra_binaries():
     builds = http_json(f"{HYDRA}/api/latestbuilds?nr=300")
     latest, last_ok = {}, {}
-    for b in builds:  # самые новые первыми
+    for b in builds:
         key = (b.get("project"), b.get("jobset"), b.get("job"))
         if b.get("finished") and key not in latest:
             latest[key] = b
@@ -113,7 +111,6 @@ def hydra_binaries():
     for key in sorted(latest, key=lambda k: "/".join(map(str, k))):
         item = build_item(latest[key])
         ok = last_ok.get(key)
-        # Если последняя сборка упала, показываем, какая версия есть в кэше.
         item["cached"] = split_name(ok.get("nixname"))[1] if ok and ok is not latest[key] else ""
         items.append(item)
     failed = sum(1 for i in items if i["ok"] == "no")
@@ -145,8 +142,6 @@ def hydra_jobsets():
             })
     return {"items": items}
 
-
-# --- Patchouli -------------------------------------------------------------
 
 
 def systemctl_show(unit, props):
@@ -191,8 +186,6 @@ def patchouli():
         })
     return {"items": items}
 
-
-# --- Обновления flake-входов ---------------------------------------------
 
 def load_lock(src):
     if "path" in src:
@@ -242,13 +235,13 @@ def updates():
     for src in CONFIG["locks"]:
         try:
             lock = load_lock(src)
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             items.append({"flake": src["name"], "input": "flake.lock", "state": "error", "detail": str(e)})
             continue
         nodes = lock["nodes"]
         for name, ref in sorted(nodes[lock.get("root", "root")].get("inputs", {}).items()):
             if not isinstance(ref, str):
-                continue  # follows
+                continue
             node = nodes.get(ref, {})
             locked, original = node.get("locked", {}), node.get("original", {})
             item = {
@@ -267,7 +260,7 @@ def updates():
             else:
                 try:
                     upstream = ls_remote(*remote, cache)
-                except Exception as e:  # noqa: BLE001
+                except Exception as e:
                     upstream, item["detail"] = None, str(e)
                 if not upstream:
                     item.setdefault("detail", "нет доступа")
@@ -288,8 +281,6 @@ def updates():
         "summary": f"{len(outdated)} входов можно обновить",
     }
 
-
-# --- Счётчики дней ---------------------------------------------------------
 
 
 def parse_date(text):
@@ -318,8 +309,6 @@ def counters():
         items.append({"text": text, "days": str(days), "past": "yes" if days < 0 else "no"})
     return {"items": items}
 
-
-# --- Оплаты и домены -------------------------------------------------------
 
 
 def add_period(d, every):
@@ -352,7 +341,7 @@ def domain_expiry(domain, cache):
             for e in json.load(r).get("events", []):
                 if e.get("eventAction") == "expiration":
                     expires = e["eventDate"][:10]
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
     if not expires:
         try:
@@ -405,8 +394,6 @@ def payments():
     return {"items": out, "summary": summary}
 
 
-# --- Коммиты Codeberg / GitHub --------------------------------------------
-
 
 def repo_commits(spec, limit):
     host, rest = spec.split(":", 1)
@@ -450,7 +437,7 @@ def commits():
         for spec in CONFIG["gitRepos"]:
             try:
                 found += repo_commits(spec, CONFIG["gitPerRepo"])
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 errors.append(f"{spec}: {e}")
         cache = {"t": NOW, "commits": found, "errors": errors}
         with open(GIT_CACHE, "w") as f:

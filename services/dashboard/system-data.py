@@ -51,7 +51,7 @@ def write(name, data):
 def guarded(name, fn):
     try:
         write(name, fn())
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         write(name, {"items": [], "error": f"{type(e).__name__}: {e}"})
 
 
@@ -71,8 +71,6 @@ def unix_ts(v):
     except ValueError:
         return 0
 
-
-# --- systemd ---------------------------------------------------------------
 
 
 def failed_units():
@@ -114,8 +112,6 @@ def bots():
     return {"items": items, "summary": f"{len(items)} ботов, не работает: {down}"}
 
 
-# --- диск ------------------------------------------------------------------
-
 
 def du(path, *exclude):
     args = ["du", "-sxb", *[f"--exclude={e}" for e in exclude], path]
@@ -156,8 +152,6 @@ def disk():
     }
 
 
-# --- сертификаты -----------------------------------------------------------
-
 
 def certs():
     items = []
@@ -176,8 +170,6 @@ def certs():
     return {"items": items, "summary": f"{len(items)} сертификатов" + (f", проблемных: {bad}" if bad else ", все в порядке")}
 
 
-# --- Docker ----------------------------------------------------------------
-
 
 def docker():
     items = []
@@ -191,8 +183,6 @@ def docker():
         })
     return {"items": items}
 
-
-# --- почта и fail2ban ------------------------------------------------------
 
 
 def security():
@@ -218,8 +208,6 @@ def security():
             })
     return data
 
-
-# --- трафик (vnstat) -------------------------------------------------------
 
 
 def human_bytes(b):
@@ -257,8 +245,6 @@ def traffic():
         "total": human_bytes(total.get("rx", 0) + total.get("tx", 0)),
     }
 
-
-# --- генерации NixOS -------------------------------------------------------
 
 
 def generations():
@@ -318,4 +304,4 @@ if __name__ == "__main__":
         guarded("traffic.json", traffic)
     if CONFIG["docker"]:
         guarded("docker.json", docker)
-    guarded("disk.json", disk)  # последним: du может идти минутами
+    guarded("disk.json", disk)

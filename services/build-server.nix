@@ -35,7 +35,6 @@ in {
     minimumDiskFree = 30;
     minimumDiskFreeEvaluator = 10;
     extraConfig = ''
-      # Конфиг ПК с home-manager и hyprstack тяжёлый, 4 ГБ по умолчанию мало.
       evaluator_max_memory_size = 8192
       max_concurrent_evals = 1
       max_output_size = 4294967296

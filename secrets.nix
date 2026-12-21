@@ -73,4 +73,5 @@ in {
   "secrets/junta.telegram-token.age".publicKeys = groups.all;
   "secrets/vyborka.telegram-token.age".publicKeys = groups.all;
   "secrets/vyborka.panel-password.age".publicKeys = groups.all;
+  "secrets/domashki-bot.env.age".publicKeys = groups.all;
 }

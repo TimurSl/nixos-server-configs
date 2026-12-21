@@ -179,8 +179,6 @@
               )
             }
 
-            # Bash does not automatically reuse command completions for aliases.
-            # Keep the common systemd aliases convenient anyway.
             complete -F _systemd_unit_completion sst sre slogf slu logs
 
             agenix() {

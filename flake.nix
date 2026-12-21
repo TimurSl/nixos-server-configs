@@ -2,6 +2,7 @@
   description = "NixOS configuration";
 
   inputs = {
+    self.submodules = true;
     agenix.url = "github:ryantm/agenix";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     larp-fm.url = "git+https://codeberg.org/larpdHQ/larp.fm";
@@ -48,6 +49,8 @@
     junta.inputs.nixpkgs.follows = "nixpkgs";
     vyborka.url = "github:TimurSl/vyborka";
     vyborka.inputs.nixpkgs.follows = "nixpkgs";
+    domashki-bot.url = "path:./DOMASHKI-BOT";
+    domashki-bot.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = {
@@ -91,6 +94,7 @@
     papich-tts,
     junta,
     vyborka,
+    domashki-bot,
     ...
   } @ inputs: let
     system = "x86_64-linux";
@@ -139,6 +143,7 @@
         papich-tts.nixosModules.default
         junta.nixosModules.default
         vyborka.nixosModules.default
+        domashki-bot.nixosModules.default
 
         ({pkgs, ...}: {
           environment.systemPackages = [

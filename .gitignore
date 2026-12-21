@@ -2,6 +2,5 @@
 result
 .envrc
 
-# Local documentation and regression probes are not part of server configs.
 /docs/
 /tests/

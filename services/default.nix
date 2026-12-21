@@ -5,7 +5,6 @@
     ./n8n.nix
     ./p4.nix
     ./larpfm.nix
-#    ./teamspeak.nix
     ./syncthing.nix
     ./meme-gallery.nix
     ./netbirdclient.nix
@@ -40,7 +39,7 @@
     ./fallout-tabletop.nix
     ./kbzhu-tracker.nix
     ./papich-tts.nix
-#    ./junta.nix
     ./vyborka.nix
+    ./domashki-bot.nix
   ];
 }

@@ -33,7 +33,6 @@ in {
       WorkingDirectory = "/var/lib/telegram-bot-api";
       ExecStart = pkgs.writeShellScript "tg-bot-api-start" ''
         set -e
-        # The env file should contain API_ID and API_HASH
         source ${config.age.secrets."tg-bot-api.env".path}
         exec ${pkgs.telegram-bot-api}/bin/telegram-bot-api \
           --api-id="$API_ID" \

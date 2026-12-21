@@ -33,9 +33,6 @@
       }
       trap cleanup EXIT
 
-      # FTP clients may create files with restrictive modes or the FTP user's
-      # primary group. The public tree is deliberately normalized before nginx
-      # serves it: the FTP user owns it, nginx is the read-only group.
       if [ -d "$public_directory" ]; then
         chown -R -- memes:nginx "$public_directory"
         find "$public_directory" -type d -exec chmod 0750 {} +
@@ -81,9 +78,6 @@
           )
       )
 
-      # Keep originals in /srv/memes/public, but create browser-compatible
-      # JPEGs in the cache. This handles HEIF files with a .png suffix without
-      # modifying the user's library.
       web_files = []
       expected_media = set()
       for relative_path in files:
