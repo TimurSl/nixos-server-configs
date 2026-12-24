@@ -41,5 +41,6 @@
     ./papich-tts.nix
     ./vyborka.nix
     ./domashki-bot.nix
+    ./kartograf.nix
   ];
 }

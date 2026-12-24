@@ -51,6 +51,8 @@
     vyborka.inputs.nixpkgs.follows = "nixpkgs";
     domashki-bot.url = "path:./DOMASHKI-BOT";
     domashki-bot.inputs.nixpkgs.follows = "nixpkgs";
+    kartograf.url = "github:TimurSl/claude-vibecoded-game-2";
+    kartograf.flake = false;
   };
 
   outputs = {

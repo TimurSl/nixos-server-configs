@@ -758,6 +758,22 @@
         "type": "github"
       }
     },
+    "kartograf": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798083628,
+        "narHash": "sha256-dR2gNbsRFcOUhzIS6lcpwfUpKD53JXFiZ5rVki5z1bI=",
+        "owner": "TimurSl",
+        "repo": "claude-vibecoded-game-2",
+        "rev": "ddeb842b67472dccfb7ea0b92b7e40fda3b7d4d4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "TimurSl",
+        "repo": "claude-vibecoded-game-2",
+        "type": "github"
+      }
+    },
     "kbzhu-tracker": {
       "flake": false,
       "locked": {
@@ -1819,6 +1835,7 @@
         "hartmanns-youkai-girl-bot": "hartmanns-youkai-girl-bot",
         "hermes-agent": "hermes-agent",
         "junta": "junta",
+        "kartograf": "kartograf",
         "kbzhu-tracker": "kbzhu-tracker",
         "larp-fm": "larp-fm",
         "larpdhqdotorg": "larpdhqdotorg",
