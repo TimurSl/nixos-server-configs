@@ -761,11 +761,11 @@
     "kartograf": {
       "flake": false,
       "locked": {
-        "lastModified": 1798113988,
-        "narHash": "sha256-QaUkeeb1WeZjUH/5ybCpoxMKI+JrQOcsvnb/UIH5J10=",
+        "lastModified": 1798118710,
+        "narHash": "sha256-4h9qxSgcFLA7UBtd/9CVIAgs3UEPKWq0UPo8d4F3SlE=",
         "owner": "TimurSl",
         "repo": "claude-vibecoded-game-2",
-        "rev": "bfba8523f508d51eb9c8069c2587012a3985107f",
+        "rev": "a4beb3d906f3f7523f0d7c224f3ba11d79db23fa",
         "type": "github"
       },
       "original": {
