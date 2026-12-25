@@ -110,6 +110,7 @@ in {
         gzip
         unzip
         xz
+        wineWow64Packages.stable
       ])
       ++ javaAliases
       ++ [
@@ -172,6 +173,7 @@ in {
     10999
     27018
     8768
+    8777
   ];
 
   services.nginx.virtualHosts."puff.zenisoft.net.ua" = {
