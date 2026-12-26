@@ -146,6 +146,7 @@ in {
     PrivateTmp = true;
     RemoveIPC = true;
     NoNewPrivileges = true;
+    RestrictAddressFamilies = ["AF_NETLINK"];
 
     ExecPaths = [
       "/var/lib/pufferpanel/servers"
