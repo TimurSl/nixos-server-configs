@@ -163,6 +163,7 @@ in {
     5657
     25565
     7777
+    8777
   ];
 
   networking.firewall.allowedUDPPorts = [
@@ -174,6 +175,7 @@ in {
     27018
     8768
     8777
+    7777
   ];
 
   services.nginx.virtualHosts."puff.zenisoft.net.ua" = {
