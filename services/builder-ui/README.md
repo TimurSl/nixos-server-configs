@@ -1,23 +1,39 @@
 # Builder UI
 
-A very small front-end for Hydra. Add a flake, press **Build**, and the result
-lands in the binary cache.
+A small front-end for Hydra. Add a flake, and the server builds everything in its
+`hydraJobs` and puts the result into the binary cache.
 
 - UI: <http://10.77.0.1:3301> (WireGuard only)
-- Hydra (logs, details): <http://10.77.0.1:3300>
+- Hydra (details): <http://10.77.0.1:3300>
 - Binary cache (Harmonia): <http://10.77.0.1:5050>
 
-The page has an **Inputs** tab (add / build / retry / stop / auto / delete) and a
-**Client setup** tab. That tab has the steps below with the real cache key filled in
-and copy buttons.
+## What it shows
+
+- **Left**: every flake Hydra knows about, not only the ones added here, with its
+  state in one line.
+- **Right**: the selected flake. What went wrong and how to fix it, progress and
+  live log of the running build, all packages with build time and cache size,
+  earlier versions.
+- **Top**: whether anything can be built at all. If no builder is connected or the
+  disk is full, a red bar says so.
+
+**Add flake** looks for `flake.nix` and `hydraJobs` before adding anything
+(GitHub, GitLab, Codeberg). **Client setup** has the steps below with the real
+cache key filled in.
 
 ## How it works
 
-- Every input is a flake jobset in the Hydra project `inputs`. Hydra still
-  does the real work: evaluation, building and logs. Builder UI only calls
-  Hydra's REST API.
-- **Build** forces an evaluation and builds everything in the flake's `hydraJobs`.
-- **Auto** makes Hydra check the flake for new commits every 5 minutes.
+- Flakes added here are jobsets of the Hydra project `inputs`. Hydra does the
+  evaluation, building and logs.
+- Builds run on `services.hydra-builder` (see `services/build-server.nix`). Hydra no
+  longer uses `nix.buildMachines`: without this agent the queue is never worked off.
+- State comes from Hydra's REST API, from the queue runner's `/status` (port 3302,
+  local only) and from the cache's narinfo files.
+- Error texts are read from `/jobset/…/errors`. The plain `/jobset/…` JSON always
+  has an empty `errormsg`, even when the last evaluation failed.
+- Progress is read from the log (`[12/340]` from ninja, `[ 42%]` from make). Time
+  left comes from the last successful build of the same package.
+- **Rebuild when the repository changes** makes Hydra check every 5 minutes.
 - On boot, `builder-ui-hydra-user.service` creates (or refreshes) the Hydra admin
   account `builder-ui`. Its random password is kept in
   `/var/lib/builder-ui/hydra-password` and never leaves the server.
@@ -74,8 +90,8 @@ repositories need the server's `hydra` user to have access, e.g. an SSH deploy k
 
 ### 4. Add it and build
 
-Paste the flake URL into Builder, press **Add input** and wait for it to turn green.
-Then rebuild the client from **the same commit** (shown on the card):
+Press **Add flake**, paste the URL and wait for the green check mark.
+Then rebuild the client from **the same commit** (shown next to the URL):
 
 ```sh
 sudo nixos-rebuild switch --flake .#my-pc

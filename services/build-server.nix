@@ -7,6 +7,11 @@
   hydraPort = 3300;
   cachePort = 5050;
 
+  # The defaults clash with other services here: 8080 is the game panel and
+  # 50051 lies inside the FTP passive range.
+  queueRestPort = 3302;
+  queueGrpcPort = 3303;
+
   builderKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM1Z9XKMGmTXyGwvLvA9aLvF3hnJiMZt/EjQO8bkqaA3 root@spice-must-flow";
 
   cacheKeyDir = "/var/lib/nix-cache-key";
@@ -34,22 +39,28 @@ in {
     useSubstitutes = true;
     minimumDiskFree = 30;
     minimumDiskFreeEvaluator = 10;
+    evaluatorSettings.max_concurrent_evals = 1;
+    queueRunner = {
+      rest.port = queueRestPort;
+      grpc.port = queueGrpcPort;
+      settings.maxOutputSize = 4294967296;
+    };
     extraConfig = ''
       evaluator_max_memory_size = 8192
-      max_concurrent_evals = 1
-      max_output_size = 4294967296
     '';
   };
 
-  nix.buildMachines = [
-    {
-      hostName = "localhost";
-      protocol = null;
-      system = "x86_64-linux";
+  # Hydra no longer builds through nix.buildMachines. Without this agent the
+  # queue is never worked off, not even for builds on this very machine.
+  services.hydra-builder = {
+    enable = true;
+    queueRunnerAddr = "http://[::1]:${toString queueGrpcPort}";
+    settings = {
       inherit maxJobs;
+      buildCores = coresPerJob;
       supportedFeatures = buildFeatures;
-    }
-  ];
+    };
+  };
 
   services.postgresql.authentication = lib.mkBefore ''
     local all hydra peer map=hydra

@@ -13,7 +13,8 @@
   passwordFile = "${stateDir}/hydra-password";
 
   hydra = config.services.hydra;
-  buildMachine = lib.head config.nix.buildMachines;
+  queueRunner = hydra.queueRunner.rest;
+  buildAgent = config.services.hydra-builder.settings;
 
   appConfig = pkgs.writeText "builder-ui.json" (builtins.toJSON {
     inherit port passwordFile;
@@ -22,6 +23,9 @@
 
     hydraUrl = "http://127.0.0.1:${toString hydra.port}";
     hydraPublicUrl = hydra.hydraURL;
+    queueRunnerUrl = "http://${queueRunner.address}:${toString queueRunner.port}";
+    cacheLocalUrl = "http://127.0.0.1:${toString cachePort}";
+    minimumDiskFree = hydra.minimumDiskFree;
     hydraUser = user;
     project = "inputs";
     projectDisplayName = "Builder inputs";
@@ -35,8 +39,9 @@
       alias = "pussy-builder";
       user = "builder";
       port = lib.head config.services.openssh.ports;
-      inherit (buildMachine) system maxJobs;
-      features = buildMachine.supportedFeatures;
+      system = pkgs.stdenv.hostPlatform.system;
+      inherit (buildAgent) maxJobs;
+      features = buildAgent.supportedFeatures;
     };
   });
 in {
@@ -79,7 +84,7 @@ in {
     description = "Builder UI, a simple front-end for Hydra";
     wantedBy = ["multi-user.target"];
     requires = ["builder-ui-hydra-user.service"];
-    after = ["network.target" "hydra-server.service" "builder-ui-hydra-user.service"];
+    after = ["network.target" "hydra-server.service" "hydra-queue-runner.service" "builder-ui-hydra-user.service"];
     serviceConfig = {
       User = user;
       Group = user;
