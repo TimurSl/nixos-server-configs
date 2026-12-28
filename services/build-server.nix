@@ -11,6 +11,7 @@
   # 50051 lies inside the FTP passive range.
   queueRestPort = 3302;
   queueGrpcPort = 3303;
+  queueSockets = ["hydra-queue-runner-rest" "hydra-queue-runner-grpc"];
 
   builderKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM1Z9XKMGmTXyGwvLvA9aLvF3hnJiMZt/EjQO8bkqaA3 root@spice-must-flow";
 
@@ -60,6 +61,27 @@ in {
       buildCores = coresPerJob;
       supportedFeatures = buildFeatures;
     };
+  };
+
+  # The queue runner gets its ports from socket units, and NixOS leaves a
+  # changed .socket alone on switch: the old port stays open. Naming the sockets
+  # here makes a port change restart them together with the runner.
+  systemd.services.hydra-queue-runner = {
+    wants = ["hydra-builder.service"];
+    restartTriggers = map toString [queueRestPort queueGrpcPort];
+    serviceConfig.Sockets = map (s: "${s}.socket") queueSockets;
+  };
+
+  # When hydra-check-space stops the runner, close its ports too. Otherwise the
+  # next request (Builder UI polls every few seconds) would start it again.
+  systemd.sockets = lib.genAttrs queueSockets (_: {
+    partOf = ["hydra-queue-runner.service"];
+  });
+
+  systemd.services.hydra-builder = {
+    partOf = ["hydra-queue-runner.service"];
+    wants = ["hydra-queue-runner-grpc.socket"];
+    after = ["hydra-queue-runner-grpc.socket" "hydra-queue-runner.service"];
   };
 
   services.postgresql.authentication = lib.mkBefore ''
