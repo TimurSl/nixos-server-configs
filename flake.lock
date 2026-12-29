@@ -197,6 +197,26 @@
         "type": "github"
       }
     },
+    "calagopus": {
+      "inputs": {
+        "fenix": "fenix",
+        "microvm": "microvm",
+        "nixpkgs": "nixpkgs_34"
+      },
+      "locked": {
+        "lastModified": 1798473163,
+        "narHash": "sha256-YwQrcjIDOspGk2KAJDWhjOYA71mB3uOYAysZRuLk7Q4=",
+        "owner": "calagopus",
+        "repo": "nix",
+        "rev": "38431e97a79f659df4044ced0e8db84790d6a7f0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "calagopus",
+        "repo": "nix",
+        "type": "github"
+      }
+    },
     "caveman": {
       "flake": false,
       "locked": {
@@ -354,6 +374,28 @@
       "original": {
         "owner": "ArtemSl1nko",
         "repo": "fallout-tabletop-hub",
+        "type": "github"
+      }
+    },
+    "fenix": {
+      "inputs": {
+        "nixpkgs": [
+          "calagopus",
+          "nixpkgs"
+        ],
+        "rust-analyzer-src": "rust-analyzer-src"
+      },
+      "locked": {
+        "lastModified": 1798288973,
+        "narHash": "sha256-1ho33fVBwXYfoSXGH1KFuC+WZP7ZDdOdvb2LL6IYo8I=",
+        "owner": "nix-community",
+        "repo": "fenix",
+        "rev": "c29c9fd2322467c490bd254fbc8bd44c25051aa3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "fenix",
         "type": "github"
       }
     },
@@ -979,6 +1021,28 @@
         "url": "https://codeberg.org/melvi/marisa-declarative-game-host"
       }
     },
+    "microvm": {
+      "inputs": {
+        "nixpkgs": [
+          "calagopus",
+          "nixpkgs"
+        ],
+        "spectrum": "spectrum"
+      },
+      "locked": {
+        "lastModified": 1798140963,
+        "narHash": "sha256-GwexaK7LLtI1jiKCI2K31xhmishSUhwZUXqPcvJS9ng=",
+        "owner": "microvm-nix",
+        "repo": "microvm.nix",
+        "rev": "2439516f8a0021296b2ffc10d5cd67f984263ae8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "microvm-nix",
+        "repo": "microvm.nix",
+        "type": "github"
+      }
+    },
     "newsbot": {
       "inputs": {
         "goooodMorningNightCityBot": "goooodMorningNightCityBot",
@@ -1482,6 +1546,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_34": {
+      "locked": {
+        "lastModified": 1798133650,
+        "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs_4": {
       "locked": {
         "lastModified": 1795085501,
@@ -1825,6 +1905,7 @@
         "ai-suite": "ai-suite",
         "authentik-nix": "authentik-nix",
         "because-bot": "because-bot",
+        "calagopus": "calagopus",
         "cool-pug-bot": "cool-pug-bot",
         "cool-ruby-pug": "cool-ruby-pug",
         "domashki-bot": "domashki-bot",
@@ -1862,6 +1943,23 @@
         "vyborka": "vyborka",
         "webmaze": "webmaze",
         "wikijs": "wikijs"
+      }
+    },
+    "rust-analyzer-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798203553,
+        "narHash": "sha256-GWMDMg6hW7gvuNu0fdDHdvH5reKz0qrcKeyAUJiCthg=",
+        "owner": "rust-lang",
+        "repo": "rust-analyzer",
+        "rev": "7a25ec2e3a7927483fe7a61937c6dbc4c47ed87c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-lang",
+        "ref": "nightly",
+        "repo": "rust-analyzer",
+        "type": "github"
       }
     },
     "satori-ftp": {
@@ -1917,6 +2015,22 @@
       "original": {
         "type": "git",
         "url": "https://codeberg.org/melvi/shulte-game-web"
+      }
+    },
+    "spectrum": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1786032750,
+        "narHash": "sha256-+Ba/kIn5BjvV7PN8bWOo7RoqgTY/Yv2M7qeMf3wS2Ag=",
+        "ref": "refs/heads/main",
+        "rev": "77d2389874bb092b8dbf05ecc5b1030372e80e98",
+        "revCount": 1417,
+        "type": "git",
+        "url": "https://spectrum-os.org/git/spectrum"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://spectrum-os.org/git/spectrum"
       }
     },
     "systems": {

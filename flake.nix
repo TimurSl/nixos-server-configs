@@ -39,6 +39,7 @@
     webmaze.url = "github:TimurSl/webmaze";
     unigif.url = "github:TimurSl/unigif";
     pufferpanel.url = "github:TimurSl/pufferpanel";
+    calagopus.url = "github:calagopus/nix";
     fallout-tabletop-hub.url = "github:ArtemSl1nko/fallout-tabletop-hub";
     fallout-tabletop-hub.inputs.nixpkgs.follows = "nixpkgs";
     kbzhu-tracker.url = "github:ArtemSl1nko/kbzhu-tracker";
@@ -91,6 +92,7 @@
     webmaze,
     unigif,
     pufferpanel,
+    calagopus,
     fallout-tabletop-hub,
     kbzhu-tracker,
     papich-tts,
@@ -141,6 +143,7 @@
         webmaze.nixosModules.default
         unigif.nixosModules.default
         pufferpanel.nixosModules.default
+        calagopus.nixosModules.default
         fallout-tabletop-hub.nixosModules.default
         papich-tts.nixosModules.default
         junta.nixosModules.default

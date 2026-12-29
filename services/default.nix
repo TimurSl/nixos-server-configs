@@ -25,6 +25,7 @@
     ./koishi.nix
     ./larpotvorets.nix
     ./pufferpanel.nix
+    ./calagopus.nix
     ./dotasoundpadbot.nix
     ./open-dub.nix
     ./webmaze.nix
