@@ -18,6 +18,24 @@
   # called just "panel" and "wings", and building against our nixpkgs would miss
   # their binary cache and compile everything.
   packages = inputs.calagopus.packages.${pkgs.stdenv.hostPlatform.system};
+
+  # Wings hides the trash of a server behind an empty 4k tmpfs. Podman, unlike
+  # Docker, first copies the directory into it, so one deleted file is enough to
+  # keep the server from starting with "No space left on device". This hook takes
+  # the copy option off that mount before the container is created.
+  trashHook = pkgs.writeText "calagopus-trash.json" (builtins.toJSON {
+    version = "1.0.0";
+    hook = {
+      path = lib.getExe pkgs.jq;
+      args = [
+        "jq"
+        "-c"
+        ''(.mounts[]? | select(.destination == "/home/container/.trash") | .options) -= ["tmpcopyup"]''
+      ];
+    };
+    when.always = true;
+    stages = ["precreate"];
+  });
 in {
   age.secrets."calagopus.env".file = ../secrets/calagopus.env.age;
 
@@ -46,6 +64,12 @@ in {
     dns.interfaces = [bridge];
   };
 
+  environment.etc."containers/oci/hooks.d/calagopus-trash.json".source = trashHook;
+  virtualisation.containers.containersConf.settings.engine.hooks_dir = ["/etc/containers/oci/hooks.d"];
+
+  # Podman only reads its hook directories when the service starts.
+  systemd.services.podman.restartTriggers = [trashHook];
+
   users.users.${user} = {
     isSystemUser = true;
     group = user;
@@ -64,6 +88,7 @@ in {
     wants = ["network-online.target" "calagopus-panel.service"];
     requires = ["podman.socket"];
     after = ["network-online.target" "podman.socket" "calagopus-panel.service"];
+    restartTriggers = [trashHook];
 
     path = with pkgs; [
       nftables
