@@ -46,7 +46,6 @@ in {
     10998
     27019
     8769
-    27515
   ];
 
   networking.firewall.extraInputRules = ''

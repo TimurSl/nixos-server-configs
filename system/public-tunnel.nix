@@ -36,8 +36,6 @@ in {
 
   networking.firewall.allowedUDPPorts = [listenPort];
 
-  boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
-
   networking.nftables.tables.public-tunnel = {
     family = "ip";
     content = ''
