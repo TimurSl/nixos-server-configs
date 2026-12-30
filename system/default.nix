@@ -4,6 +4,7 @@
     ./boot.nix
     ./network.nix
     ./wireguard.nix
+    ./public-tunnel.nix
     ./time-locale.nix
     ./users.nix
     ./packages.nix

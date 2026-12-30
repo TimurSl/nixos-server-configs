@@ -26,7 +26,7 @@
     ];
   };
 
-  networking.firewall.allowedUDPPorts = [51820 10810];
+  networking.firewall.allowedUDPPorts = [51820];
 
   boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
 
@@ -34,13 +34,5 @@
     enable = true;
     externalInterface = "ens18";
     internalInterfaces = ["wg0"];
-
-    forwardPorts = [
-      {
-        sourcePort = 10810;
-        proto = "udp";
-        destination = "10.77.0.3:10810";
-      }
-    ];
   };
 }
