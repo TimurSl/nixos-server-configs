@@ -24,7 +24,7 @@
     ./lavis.nix
     ./koishi.nix
     ./larpotvorets.nix
-    ./pufferpanel.nix
+#    ./pufferpanel.nix
     ./calagopus.nix
     ./dotasoundpadbot.nix
     ./open-dub.nix
